@@ -1,0 +1,744 @@
+{% extends "base.html" %}
+{% block body %}
+
+<style>
+:root {
+  --background-light: #c5d4ee;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --card-light: #fff;
+  --card-dark: #1a2332;
+  --text-primary-light: #2c3e50;
+  --text-primary-dark: #e8edf5;
+  --border-light: #e4e8ef;
+  --border-dark: #2d3e56;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  background: var(--background-light); 
+  font-family: Arial, sans-serif; 
+  color: #333; 
+}
+body.dark-mode { 
+  background: var(--background-dark); 
+  color: var(--text-primary-dark);
+}
+
+.main-content {
+  margin-left: 72px;
+  margin-top: 56px;
+  width: 100%;
+  max-width: calc(100vw - 72px);
+  transition: margin-left 0.3s;
+  min-height: calc(100vh - 56px);
+  background: var(--background-light);
+  padding: 20px;
+}
+.sidebar:hover ~ .main-content { margin-left: 260px; max-width: calc(100vw - 260px); }
+.dark-mode .main-content { background: var(--background-dark); }
+
+.dashboard-header {
+    background: var(--card-light);
+    padding: 20px 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(22, 36, 59, 0.2);
+    margin-bottom: 20px;
+}
+.dark-mode .dashboard-header {
+    background: var(--card-dark);
+    box-shadow: 0 2px 8px rgba(10, 24, 48, 0.5);
+}
+
+.dashboard-header h1 {
+    color: var(--text-primary-light);
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+.dark-mode .dashboard-header h1 { color: var(--text-primary-dark); }
+
+.subtitle {
+    color: #7f8c8d;
+    font-size: 14px;
+}
+
+.filters-section {
+    background: var(--card-light);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(22, 36, 59, 0.2);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+}
+.dark-mode .filters-section { 
+    background: var(--card-dark); 
+    box-shadow: 0 2px 8px rgba(10, 24, 48, 0.5);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.filter-group label {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary-light);
+}
+.dark-mode .filter-group label { color: var(--text-primary-dark); }
+
+.filter-group input {
+    padding: 10px;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    font-size: 14px;
+    background: var(--card-light);
+    color: var(--text-primary-light);
+}
+.dark-mode .filter-group input {
+    background: #1f2937;
+    border-color: #3d4d65;
+    color: var(--text-primary-dark);
+}
+
+.apply-filter-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    height: 42px;
+}
+.apply-filter-btn:hover {
+    background: #2980b9;
+    transform: translateY(-1px);
+}
+
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--card-light);
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(22, 36, 59, 0.2);
+    border-left: 5px solid;
+    transition: all 0.3s ease;
+}
+.dark-mode .stat-card { 
+    background: var(--card-dark);
+    box-shadow: 0 2px 8px rgba(10, 24, 48, 0.5);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(22, 36, 59, 0.3);
+}
+
+.stat-card.total { border-left-color: #3498db; }
+.stat-card.dg { border-left-color: #e67e22; }
+.stat-card.battery { border-left-color: #f39c12; }
+.stat-card.both { border-left-color: #9b59b6; }
+.stat-card.backup-total { border-left-color: #27ae60; }
+
+.stat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.stat-card h3 {
+    color: #7f8c8d;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-icon {
+    font-size: 24px;
+}
+
+.stat-card .value {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--text-primary-light);
+    margin-bottom: 8px;
+    line-height: 1;
+}
+.dark-mode .stat-card .value { color: var(--text-primary-dark); }
+
+.stat-card .label {
+    font-size: 13px;
+    color: #95a5a6;
+    margin-bottom: 10px;
+}
+
+.percentage-bar {
+    width: 100%;
+    height: 6px;
+    background: #ecf0f1;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+.dark-mode .percentage-bar { background: #2c3e50; }
+
+.percentage-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3498db, #2ecc71);
+    transition: width 0.5s ease;
+}
+
+.percentage-fill.dg { background: linear-gradient(90deg, #e67e22, #d35400); }
+.percentage-fill.battery { background: linear-gradient(90deg, #f39c12, #f1c40f); }
+.percentage-fill.both { background: linear-gradient(90deg, #9b59b6, #8e44ad); }
+
+.percentage-text {
+    font-size: 12px;
+    color: #7f8c8d;
+    margin-top: 5px;
+    font-weight: 600;
+}
+
+.view-details-btn {
+    background: transparent;
+    color: #3498db;
+    border: none;
+    padding: 8px 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: 8px;
+}
+.view-details-btn:hover { color: #2980b9; }
+
+.sites-list-section {
+    background: var(--card-light);
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(22, 36, 59, 0.2);
+    margin-top: 20px;
+}
+.dark-mode .sites-list-section { 
+    background: var(--card-dark);
+    box-shadow: 0 2px 8px rgba(10, 24, 48, 0.5);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--border-light);
+}
+.dark-mode .section-header { border-bottom-color: var(--border-dark); }
+
+.section-header h2 {
+    color: var(--text-primary-light);
+    font-size: 22px;
+}
+.dark-mode .section-header h2 { color: var(--text-primary-dark); }
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    padding: 10px 20px;
+    border: 2px solid var(--border-light);
+    background: var(--card-light);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+    color: var(--text-primary-light);
+}
+.dark-mode .tab-btn {
+    border-color: var(--border-dark);
+    background: #1f2937;
+    color: var(--text-primary-dark);
+}
+
+.tab-btn:hover {
+    background: #f8f9fa;
+}
+.dark-mode .tab-btn:hover { background: #232f42; }
+
+.tab-btn.active {
+    background: #3498db;
+    color: white;
+    border-color: #3498db;
+}
+
+.sites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+.site-card {
+    background: var(--card-light);
+    border: 1px solid var(--border-light);
+    padding: 15px;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+.dark-mode .site-card {
+    background: #1f2937;
+    border-color: var(--border-dark);
+}
+
+.site-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+}
+
+.site-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 10px;
+}
+
+.site-id {
+    font-weight: 700;
+    color: var(--text-primary-light);
+    font-size: 14px;
+}
+.dark-mode .site-id { color: var(--text-primary-dark); }
+
+.backup-type-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.backup-type-badge.dg {
+    background: #fdebd0;
+    color: #b9770e;
+}
+.backup-type-badge.battery {
+    background: #fff3cd;
+    color: #856404;
+}
+.backup-type-badge.both {
+    background: #e8daef;
+    color: #7d3c98;
+}
+
+.site-name {
+    color: #3498db;
+    cursor: pointer;
+    font-size: 13px;
+    margin-bottom: 10px;
+    text-decoration: underline;
+}
+.site-name:hover { color: #2980b9; }
+
+.duration-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: #7f8c8d;
+}
+
+.duration-row {
+    display: flex;
+    justify-content: space-between;
+}
+
+.duration-label {
+    font-weight: 600;
+}
+
+.duration-value {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    color: var(--text-primary-light);
+}
+.dark-mode .duration-value { color: var(--text-primary-dark); }
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #3498db;
+    font-size: 16px;
+}
+
+.no-data {
+    text-align: center;
+    padding: 40px;
+    color: #95a5a6;
+    font-size: 16px;
+}
+
+.export-btn {
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.export-btn:hover {
+    background: #229954;
+    transform: translateY(-1px);
+}
+
+.back-btn {
+    background: #89C2D9;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.back-btn:hover { 
+    background: #61A5C2;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .stats-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .filters-section {
+        flex-direction: column;
+    }
+    
+    .sites-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<main class="main-content">
+    <div class="dashboard-header">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <h1>🔋 DG & Battery Backup Usage Dashboard</h1>
+                <div class="subtitle">Track how many sites went on DG or Battery backup</div>
+            </div>
+            <a href="{% url 'index' %}" class="back-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="filters-section">
+        <div class="filter-group">
+            <label>📅 Select Date:</label>
+            <input type="date" id="targetDate" value="">
+        </div>
+        
+        <button class="apply-filter-btn" onclick="fetchBackupCount()">
+            🔍 Check Backup Usage
+        </button>
+    </div>
+
+    <div class="stats-cards">
+        <div class="stat-card total">
+            <div class="stat-card-header">
+                <h3>Total Sites</h3>
+                <span class="stat-icon">📊</span>
+            </div>
+            <div class="value" id="totalSites">0</div>
+            <div class="label">Sites analyzed for the day</div>
+        </div>
+        
+        <div class="stat-card dg">
+            <div class="stat-card-header">
+                <h3>Sites on DG</h3>
+                <span class="stat-icon">⚡</span>
+            </div>
+            <div class="value" id="dgSites">0</div>
+            <div class="label">Sites that went on DG only</div>
+            <div class="percentage-bar">
+                <div class="percentage-fill dg" id="dgPercentageFill"></div>
+            </div>
+            <div class="percentage-text" id="dgPercentage">0%</div>
+            <button class="view-details-btn" onclick="showTabContent('dg')">View Sites →</button>
+        </div>
+        
+        <div class="stat-card battery">
+            <div class="stat-card-header">
+                <h3>Sites on Battery</h3>
+                <span class="stat-icon">🔋</span>
+            </div>
+            <div class="value" id="batterySites">0</div>
+            <div class="label">Sites that went on Battery only</div>
+            <div class="percentage-bar">
+                <div class="percentage-fill battery" id="batteryPercentageFill"></div>
+            </div>
+            <div class="percentage-text" id="batteryPercentage">0%</div>
+            <button class="view-details-btn" onclick="showTabContent('battery')">View Sites →</button>
+        </div>
+        
+        <div class="stat-card both">
+            <div class="stat-card-header">
+                <h3>Both DG & Battery</h3>
+                <span class="stat-icon">⚡🔋</span>
+            </div>
+            <div class="value" id="bothSites">0</div>
+            <div class="label">Sites that used both backups</div>
+            <div class="percentage-bar">
+                <div class="percentage-fill both" id="bothPercentageFill"></div>
+            </div>
+            <div class="percentage-text" id="bothPercentage">0%</div>
+            <button class="view-details-btn" onclick="showTabContent('both')">View Sites →</button>
+        </div>
+        
+        <div class="stat-card backup-total">
+            <div class="stat-card-header">
+                <h3>Total With Backup</h3>
+                <span class="stat-icon">✅</span>
+            </div>
+            <div class="value" id="totalBackupSites">0</div>
+            <div class="label">All sites with backup usage</div>
+            <div class="percentage-bar">
+                <div class="percentage-fill" id="totalBackupPercentageFill"></div>
+            </div>
+            <div class="percentage-text" id="totalBackupPercentage">0%</div>
+        </div>
+    </div>
+
+    <div class="sites-list-section">
+        <div class="section-header">
+            <h2>Sites List - <span id="selectedDate">Today</span></h2>
+            <button class="export-btn" onclick="exportToExcel()">
+                📥 Export to Excel
+            </button>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="all" onclick="showTabContent('all')">
+                All Sites (<span id="tabCountAll">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="dg" onclick="showTabContent('dg')">
+                DG Only (<span id="tabCountDG">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="battery" onclick="showTabContent('battery')">
+                Battery Only (<span id="tabCountBattery">0</span>)
+            </button>
+            <button class="tab-btn" data-tab="both" onclick="showTabContent('both')">
+                Both (<span id="tabCountBoth">0</span>)
+            </button>
+        </div>
+
+        <div id="sitesContent">
+            <div class="loading">Loading data...</div>
+        </div>
+    </div>
+</main>
+
+<script>
+let backupData = null;
+let currentTab = 'all';
+
+// Set today's date as default
+document.getElementById('targetDate').valueAsDate = new Date();
+
+// Fetch data on page load
+document.addEventListener('DOMContentLoaded', function() {
+    fetchBackupCount();
+});
+
+async function fetchBackupCount() {
+    const targetDate = document.getElementById('targetDate').value;
+    
+    if (!targetDate) {
+        alert('Please select a date');
+        return;
+    }
+    
+    document.getElementById('sitesContent').innerHTML = '<div class="loading">Loading data...</div>';
+    
+    try {
+        const params = new URLSearchParams({ date: targetDate });
+        
+        const response = await fetch(`/api/sites-went-on-backup-count/?${params.toString()}`);
+        const data = await response.json();
+        
+        backupData = data;
+        updateDashboard(data);
+        showTabContent(currentTab);
+    } catch (error) {
+        console.error('Error fetching backup data:', error);
+        document.getElementById('sitesContent').innerHTML = 
+            '<div class="no-data">❌ Error loading data. Please try again.</div>';
+    }
+}
+
+function updateDashboard(data) {
+    const totalSites = data.total_sites || 0;
+    const dgCount = data.sites_went_on_dg || 0;
+    const batteryCount = data.sites_went_on_battery || 0;
+    const bothCount = data.sites_went_on_both || 0;
+    const totalBackup = data.total_sites_with_backup || 0;
+    
+    // Update stat cards
+    document.getElementById('totalSites').textContent = totalSites;
+    document.getElementById('dgSites').textContent = dgCount;
+    document.getElementById('batterySites').textContent = batteryCount;
+    document.getElementById('bothSites').textContent = bothCount;
+    document.getElementById('totalBackupSites').textContent = totalBackup;
+    
+    // Calculate and update percentages
+    const dgPercent = totalSites > 0 ? ((dgCount / totalSites) * 100).toFixed(1) : 0;
+    const batteryPercent = totalSites > 0 ? ((batteryCount / totalSites) * 100).toFixed(1) : 0;
+    const bothPercent = totalSites > 0 ? ((bothCount / totalSites) * 100).toFixed(1) : 0;
+    const totalBackupPercent = totalSites > 0 ? ((totalBackup / totalSites) * 100).toFixed(1) : 0;
+    
+    document.getElementById('dgPercentage').textContent = `${dgPercent}% of total sites`;
+    document.getElementById('batteryPercentage').textContent = `${batteryPercent}% of total sites`;
+    document.getElementById('bothPercentage').textContent = `${bothPercent}% of total sites`;
+    document.getElementById('totalBackupPercentage').textContent = `${totalBackupPercent}% of total sites`;
+    
+    // Update percentage bars
+    document.getElementById('dgPercentageFill').style.width = `${dgPercent}%`;
+    document.getElementById('batteryPercentageFill').style.width = `${batteryPercent}%`;
+    document.getElementById('bothPercentageFill').style.width = `${bothPercent}%`;
+    document.getElementById('totalBackupPercentageFill').style.width = `${totalBackupPercent}%`;
+    
+    // Update tab counts
+    document.getElementById('tabCountAll').textContent = totalBackup;
+    document.getElementById('tabCountDG').textContent = dgCount;
+    document.getElementById('tabCountBattery').textContent = batteryCount;
+    document.getElementById('tabCountBoth').textContent = bothCount;
+    
+    // Update selected date display
+    document.getElementById('selectedDate').textContent = data.date_display || 'Today';
+}
+
+function showTabContent(tab) {
+    currentTab = tab;
+    
+    // Update active tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('data-tab') === tab) {
+            btn.classList.add('active');
+        }
+    });
+    
+    if (!backupData) {
+        document.getElementById('sitesContent').innerHTML = 
+            '<div class="no-data">No data available</div>';
+        return;
+    }
+    
+    let sitesToShow = [];
+    
+    if (tab === 'all') {
+        sitesToShow = [
+            ...backupData.sites_on_dg_list.map(s => ({...s, type: 'dg'})),
+            ...backupData.sites_on_battery_list.map(s => ({...s, type: 'battery'})),
+            ...backupData.sites_on_both_list.map(s => ({...s, type: 'both'}))
+        ];
+    } else if (tab === 'dg') {
+        sitesToShow = backupData.sites_on_dg_list.map(s => ({...s, type: 'dg'}));
+    } else if (tab === 'battery') {
+        sitesToShow = backupData.sites_on_battery_list.map(s => ({...s, type: 'battery'}));
+    } else if (tab === 'both') {
+        sitesToShow = backupData.sites_on_both_list.map(s => ({...s, type: 'both'}));
+    }
+    
+    if (sitesToShow.length === 0) {
+        document.getElementById('sitesContent').innerHTML = 
+            '<div class="no-data">📭 No sites found in this category</div>';
+        return;
+    }
+    
+    const sitesHTML = `
+        <div class="sites-grid">
+            ${sitesToShow.map(site => createSiteCard(site)).join('')}
+        </div>
+    `;
+    
+    document.getElementById('sitesContent').innerHTML = sitesHTML;
+}
+
+function createSiteCard(site) {
+    const badgeText = site.type === 'dg' ? 'DG' : 
+                      site.type === 'battery' ? 'Battery' : 
+                      'DG + Battery';
+    
+    return `
+        <div class="site-card">
+            <div class="site-card-header">
+                <div class="site-id">${site.site_id}</div>
+                <span class="backup-type-badge ${site.type}">${badgeText}</span>
+            </div>
+            <div class="site-name" onclick="viewSiteDetails('${site.site_id}', '${site.site_name}', '${site.imei}')">
+                ${site.site_name}
+            </div>
+            <div class="duration-info">
+                ${site.dg_duration && site.dg_duration !== '00:00:00' ? `
+                    <div class="duration-row">
+                        <span class="duration-label">⚡ DG Duration:</span>
+                        <span class="duration-value">${site.dg_duration}</span>
+                    </div>
+                ` : ''}
+                ${site.battery_duration && site.battery_duration !== '00:00:00' ? `
+                    <div class="duration-row">
+                        <span class="duration-label">🔋 Battery Duration:</span>
+                        <span class="duration-value">${site.battery_duration}</span>
+                    </div>
+                ` : ''}
+                <div class="duration-row">
+                    <span class="duration-label">🔌 Mains Duration:</span>
+                    <span class="duration-value">${site.mains_duration || '00:00:00'}</span>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function viewSiteDetails(siteId, siteName, imei) {
+    const identifier = imei || siteId;
+    const encodedIdentifier = encodeURIComponent(identifier);
+    const encodedSiteName = encodeURIComponent(siteName);
+    window.open(`/site-run-hours-detail/${encodedIdentifier}/?site_name=${encodedSiteName}`);
+}
+
+function exportToExcel() {
+    if (!backupData) {
+        alert('No data to export');
+        return;
+    }
+    
+    alert('Excel export functionality will be implemented in the backend');
+}
+</script>
+
+{% endblock body %}

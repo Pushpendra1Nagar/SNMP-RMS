@@ -1,0 +1,902 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORION Alarm Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #f8f9fa;
+  --surface:   #ffffff;
+  --border:    #e2e8f0;
+  --border2:   #cbd5e1;
+  --text:      #1e293b;
+  --text-muted:#64748b;
+  --text-light:#94a3b8;
+  --primary:   #2563eb;
+  --alarm:     #dc2626;
+  --alarm-bg:  #fef2f2;
+  --alarm-bdr: #fecaca;
+  --ok:        #16a34a;
+  --ok-bg:     #f0fdf4;
+  --warn:      #d97706;
+  --warn-bg:   #fffbeb;
+  --mono:      'JetBrains Mono', monospace;
+  --sans:      'Inter', sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.brand {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--primary);
+  letter-spacing: -0.3px;
+}
+
+.hdr-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+}
+
+.hdr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.hdr-label {
+  font-size: 10px;
+  color: var(--text-light);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.hdr-value {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.hdr-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.conn-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.conn-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text-light);
+  transition: all 0.3s;
+}
+.conn-dot.live  { background: var(--ok); box-shadow: 0 0 6px var(--ok); animation: pulse 2s infinite; }
+.conn-dot.error { background: var(--alarm); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+.hdr-time {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.nav-links { display: flex; gap: 2px; }
+.nav-link {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.nav-link:hover { background: var(--bg); color: var(--text); }
+.nav-link.active { background: #eff6ff; color: var(--primary); }
+
+.btn-refresh {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-refresh:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── KPI ROW ── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.kpi-card {
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+  transition: background 0.2s;
+}
+.kpi-card:last-child { border-right: none; }
+.kpi-card.alarming   { background: var(--alarm-bg); }
+
+.kpi-name {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.kpi-num {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1;
+  transition: color 0.2s;
+}
+.kpi-card.alarming .kpi-num { color: var(--alarm); }
+.kpi-sub {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+.kpi-table {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-light);
+  margin-top: 6px;
+}
+
+/* ── TABS ── */
+.tabs {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  position: relative;
+  top: 1px;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+.tab-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text-light);
+  border: 1px solid var(--border);
+  min-width: 22px;
+  text-align: center;
+}
+.tab-count.hot {
+  background: #fef2f2;
+  color: var(--alarm);
+  border-color: var(--alarm-bdr);
+}
+
+/* ── PANEL TOOLBAR ── */
+.panel-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip.active { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+.chip.c-alarm        { border-color: var(--alarm-bdr); color: var(--alarm); }
+.chip.c-alarm.active { background: var(--alarm-bg); }
+
+.result-info {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-left: 4px;
+}
+
+.search-input {
+  margin-left: auto;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-family: var(--sans);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  width: 220px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--primary); background: var(--surface); }
+.search-input::placeholder { color: var(--text-light); }
+
+/* ── ALARM GRID ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+.alarm-grid {
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.alarm-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: all 0.15s;
+}
+.alarm-cell:hover { border-color: var(--border2); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.alarm-cell.firing {
+  background: var(--alarm-bg);
+  border-color: var(--alarm-bdr);
+}
+
+.cell-name {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  word-break: break-word;
+}
+.alarm-cell.firing .cell-name { color: var(--alarm); font-weight: 500; }
+
+.cell-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.3px;
+}
+.badge-ok    { background: var(--ok-bg); color: var(--ok); }
+.badge-alarm { background: var(--alarm-bg); color: var(--alarm); border: 1px solid var(--alarm-bdr); }
+
+/* ── STATE MSG ── */
+.state-msg {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  color: var(--text-light);
+  font-size: 13px;
+  gap: 10px;
+}
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── HISTORY TABLE ── */
+.table-wrap {
+  padding: 16px 20px;
+  overflow-x: auto;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+table.data-table th {
+  background: var(--bg);
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+table.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+}
+table.data-table tr:last-child td { border-bottom: none; }
+table.data-table tr:hover td { background: var(--bg); }
+table.data-table tr.row-alarm td { background: var(--alarm-bg); }
+
+.mono-sm { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+.alarm-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.alarm-tag {
+  font-size: 11px;
+  background: var(--alarm-bg);
+  color: var(--alarm);
+  border: 1px solid var(--alarm-bdr);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.ok-text { color: var(--text-light); font-size: 12px; }
+
+/* ── UNKNOWN ALARMS TABLE ── */
+.status-open   { color: var(--alarm); font-weight: 600; font-size: 11px; }
+.status-closed { color: var(--ok);    font-weight: 600; font-size: 11px; }
+.oid-cell { font-family: var(--mono); font-size: 11px; color: var(--text-muted); max-width: 260px; word-break: break-all; }
+.val-cell { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.val-alarm { color: var(--alarm); }
+.val-ok    { color: var(--ok); }
+.duration-cell { font-size: 11px; color: var(--text-light); white-space: nowrap; }
+
+/* ── ERROR BANNER ── */
+.err-banner {
+  display: none;
+  position: fixed;
+  bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid var(--alarm-bdr);
+  color: var(--alarm);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  max-width: 560px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">ORION</div>
+  <nav class="nav-links">
+    <a href="{% url 'live_dashboad' %}"      class="nav-link active">🔔 Alarms</a>
+    <a href="{% url 'dashboard_snmp' %}"     class="nav-link">🚨 Live Alarms</a>
+    <a href="{% url 'parameters_snmp' %}"    class="nav-link">📊 Parameters</a>
+  </nav>
+  <div class="hdr-divider"></div>
+  <div class="hdr-field">
+    <div class="hdr-label">Site ID</div>
+    <div class="hdr-value" id="hdrSite">—</div>
+  </div>
+  <div class="hdr-field">
+    <div class="hdr-label">IMEI</div>
+    <div class="hdr-value" id="hdrImei" style="font-size:11px">—</div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-time" id="hdrTime">—</div>
+    <div class="conn-badge">
+      <div class="conn-dot" id="connDot"></div>
+      <span id="connLabel" style="font-size:12px;color:var(--text-muted)">Connecting</span>
+    </div>
+    <button class="btn-refresh" onclick="loadAll()">↺ Refresh</button>
+  </div>
+</header>
+
+<!-- KPI ROW -->
+<div class="kpi-row">
+  <div class="kpi-card" id="kpi-smps_sps">
+    <div class="kpi-name">SMPS / SPS</div>
+    <div class="kpi-num" id="kpiNum-smps_sps">—</div>
+    <div class="kpi-sub" id="kpiSub-smps_sps">loading...</div>
+    <div class="kpi-table">orion_smps_sps_alarms</div>
+  </div>
+  <div class="kpi-card" id="kpi-ipms">
+    <div class="kpi-name">IPMS</div>
+    <div class="kpi-num" id="kpiNum-ipms">—</div>
+    <div class="kpi-sub" id="kpiSub-ipms">loading...</div>
+    <div class="kpi-table">orion_ipms_alarms</div>
+  </div>
+  <div class="kpi-card" id="kpi-lib">
+    <div class="kpi-name">LIB Battery</div>
+    <div class="kpi-num" id="kpiNum-lib">—</div>
+    <div class="kpi-sub" id="kpiSub-lib">loading...</div>
+    <div class="kpi-table">orion_lib_alarms</div>
+  </div>
+  <div class="kpi-card" id="kpi-smps_lib">
+    <div class="kpi-name">SMPS LIB</div>
+    <div class="kpi-num" id="kpiNum-smps_lib">—</div>
+    <div class="kpi-sub" id="kpiSub-smps_lib">loading...</div>
+    <div class="kpi-table">orion_smps_lib_alarms</div>
+  </div>
+  <div class="kpi-card" id="kpi-unknown">
+    <div class="kpi-name">Unknown OIDs</div>
+    <div class="kpi-num" id="kpiNum-unknown">—</div>
+    <div class="kpi-sub" id="kpiSub-unknown">loading...</div>
+    <div class="kpi-table">unknown_alarms</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('smps_sps',this)">
+    SMPS / SPS <span class="tab-count" id="tc-smps_sps">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('ipms',this)">
+    IPMS <span class="tab-count" id="tc-ipms">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('lib',this)">
+    LIB Alarms <span class="tab-count" id="tc-lib">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('smps_lib',this)">
+    SMPS LIB <span class="tab-count" id="tc-smps_lib">0</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('history',this)">
+    History
+  </button>
+  <button class="tab-btn" onclick="switchTab('unknown',this)">
+    Unknown Alarms <span class="tab-count" id="tc-unknown">0</span>
+  </button>
+</div>
+
+<!-- ── SMPS/SPS PANEL ── -->
+<div class="panel active" id="panel-smps_sps">
+  <div class="panel-bar">
+    <button class="chip active" onclick="setFilter('smps_sps','all',this)">All</button>
+    <button class="chip c-alarm" onclick="setFilter('smps_sps','alarm',this)">Active Alarms</button>
+    <button class="chip" onclick="setFilter('smps_sps','clear',this)">Clear Only</button>
+    <span class="result-info" id="ri-smps_sps"></span>
+    <input class="search-input" type="text" placeholder="Search column name..." oninput="doSearch('smps_sps',this.value)">
+  </div>
+  <div class="alarm-grid" id="grid-smps_sps">
+    <div class="state-msg"><div class="spinner"></div>Loading...</div>
+  </div>
+</div>
+
+<!-- ── IPMS PANEL ── -->
+<div class="panel" id="panel-ipms">
+  <div class="panel-bar">
+    <button class="chip active" onclick="setFilter('ipms','all',this)">All</button>
+    <button class="chip c-alarm" onclick="setFilter('ipms','alarm',this)">Active Alarms</button>
+    <button class="chip" onclick="setFilter('ipms','clear',this)">Clear Only</button>
+    <span class="result-info" id="ri-ipms"></span>
+    <input class="search-input" type="text" placeholder="Search column name..." oninput="doSearch('ipms',this.value)">
+  </div>
+  <div class="alarm-grid" id="grid-ipms">
+    <div class="state-msg"><div class="spinner"></div>Loading...</div>
+  </div>
+</div>
+
+<!-- ── LIB PANEL ── -->
+<div class="panel" id="panel-lib">
+  <div class="panel-bar">
+    <button class="chip active" onclick="setFilter('lib','all',this)">All</button>
+    <button class="chip c-alarm" onclick="setFilter('lib','alarm',this)">Active Alarms</button>
+    <button class="chip" onclick="setFilter('lib','clear',this)">Clear Only</button>
+    <span class="result-info" id="ri-lib"></span>
+    <input class="search-input" type="text" placeholder="Search column name..." oninput="doSearch('lib',this.value)">
+  </div>
+  <div class="alarm-grid" id="grid-lib">
+    <div class="state-msg"><div class="spinner"></div>Loading...</div>
+  </div>
+</div>
+
+<!-- ── SMPS LIB PANEL ── -->
+<div class="panel" id="panel-smps_lib">
+  <div class="panel-bar">
+    <button class="chip active" onclick="setFilter('smps_lib','all',this)">All</button>
+    <button class="chip c-alarm" onclick="setFilter('smps_lib','alarm',this)">Active Alarms</button>
+    <button class="chip" onclick="setFilter('smps_lib','clear',this)">Clear Only</button>
+    <span class="result-info" id="ri-smps_lib"></span>
+    <input class="search-input" type="text" placeholder="Search column name..." oninput="doSearch('smps_lib',this.value)">
+  </div>
+  <div class="alarm-grid" id="grid-smps_lib">
+    <div class="state-msg"><div class="spinner"></div>Loading...</div>
+  </div>
+</div>
+
+<!-- ── HISTORY PANEL ── -->
+<div class="panel" id="panel-history">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Site ID</th>
+          <th>IMEI</th>
+          <th>Active Alarms</th>
+          <th>Unknown OID stored</th>
+        </tr>
+      </thead>
+      <tbody id="histBody">
+        <tr><td colspan="5"><div class="state-msg"><div class="spinner"></div>Loading...</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ── UNKNOWN ALARMS PANEL ── -->
+<div class="panel" id="panel-unknown">
+  <div class="panel-bar">
+    <button class="chip active" onclick="setUnknownFilter('all',this)">All</button>
+    <button class="chip c-alarm" onclick="setUnknownFilter('open',this)">Open (no end time)</button>
+    <button class="chip" onclick="setUnknownFilter('closed',this)">Closed</button>
+    <span class="result-info" id="ri-unknown"></span>
+    <input class="search-input" type="text" placeholder="Search OID..." oninput="searchUnknown(this.value)">
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>OID</th>
+          <th>Start Value</th>
+          <th>End Value</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Duration</th>
+        </tr>
+      </thead>
+      <tbody id="unknownBody">
+        <tr><td colspan="7"><div class="state-msg"><div class="spinner"></div>Loading...</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="err-banner" id="errBanner"></div>
+
+<script>
+/* ── CONFIG: Django API endpoint ── */
+const API_URL = '/api/dashboard/'
+
+const META = new Set(['id','site_id','imei','created_at','updated_at','unknown_alarm','sw_version'])
+
+/* ── STATE ── */
+const rows       = {}
+const filters    = { smps_sps:'all', ipms:'all', lib:'all', smps_lib:'all' }
+const searches   = { smps_sps:'',   ipms:'',   lib:'',   smps_lib:'' }
+let unknownRows  = []
+let unknownFilter = 'all'
+let unknownSearch = ''
+
+/* ── CLOCK ── */
+setInterval(() => {
+  document.getElementById('hdrTime').textContent =
+    new Date().toLocaleTimeString('en-GB') + ' · ' +
+    new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})
+}, 1000)
+
+/* ── CONN STATUS ── */
+function setConn(state) {
+  const dot   = document.getElementById('connDot')
+  const label = document.getElementById('connLabel')
+  const states = {
+    live:    { cls:'live',  text:'Live',       color:'var(--ok)' },
+    error:   { cls:'error', text:'Error',      color:'var(--alarm)' },
+    loading: { cls:'',      text:'Syncing...', color:'var(--text-muted)' },
+  }
+  const s = states[state] || states.loading
+  dot.className     = 'conn-dot ' + s.cls
+  label.textContent = s.text
+  label.style.color = s.color
+}
+
+function showErr(msg) {
+  const b = document.getElementById('errBanner')
+  b.textContent = msg
+  b.style.display = 'block'
+  setTimeout(() => b.style.display = 'none', 7000)
+}
+
+/* ── LOAD ALL (from Django API) ── */
+async function loadAll() {
+  setConn('loading')
+  try {
+    const res = await fetch(API_URL)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = await res.json()
+
+    if (data.error) throw new Error(data.error)
+
+    // Alarm tables (single row each)
+    const keyMap = {
+      smps_sps: data.smps_sps,
+      ipms:     data.ipms,
+      lib:      data.lib,
+      smps_lib: data.smps_lib,
+    }
+    for (const [key, row] of Object.entries(keyMap)) {
+      rows[key] = (row && Object.keys(row).length > 0) ? row : null
+      if (rows[key]) {
+        const r = rows[key]
+        if (r.site_id && !String(r.site_id).includes('UNKNOWN'))
+          document.getElementById('hdrSite').textContent = r.site_id
+        if (r.imei && !String(r.imei).includes('UNKNOWN'))
+          document.getElementById('hdrImei').textContent = r.imei
+      }
+      renderGrid(key)
+      updateKpi(key)
+    }
+
+    // Unknown alarms
+    unknownRows = data.unknown || []
+    const openCount = unknownRows.filter(r => !r.end_time).length
+    document.getElementById('kpiNum-unknown').textContent = openCount
+    document.getElementById('kpiSub-unknown').textContent = `${openCount} open / ${unknownRows.length} total`
+    document.getElementById('kpi-unknown').classList.toggle('alarming', openCount > 0)
+    document.getElementById('tc-unknown').textContent = openCount
+    document.getElementById('tc-unknown').className   = 'tab-count' + (openCount > 0 ? ' hot' : '')
+    renderUnknown()
+
+    // History (from smps_sps data — uses live_alarms from API)
+    renderHistory(data.smps_sps ? [data.smps_sps] : [])
+
+    setConn('live')
+  } catch(e) {
+    setConn('error')
+    showErr('Error: ' + e.message)
+    console.error(e)
+  }
+}
+
+/* ── RENDER HISTORY ── */
+function renderHistory(histData) {
+  const tbody = document.getElementById('histBody')
+  if (!histData || !histData.length) {
+    tbody.innerHTML = `<tr><td colspan="5">
+      <div class="state-msg">No history found</div></td></tr>`
+    return
+  }
+
+  tbody.innerHTML = histData.map(row => {
+    const active = Object.entries(row)
+      .filter(([c,v]) => !META.has(c) && Number(v) === 1)
+    const ts = row.created_at
+      ? new Date(row.created_at).toLocaleString('en-GB')
+      : '—'
+
+    return `<tr class="${active.length ? 'row-alarm' : ''}">
+      <td class="mono-sm">${ts}</td>
+      <td>${row.site_id || '—'}</td>
+      <td class="mono-sm">${row.imei || '—'}</td>
+      <td>
+        ${active.length
+          ? `<div class="alarm-tags">${active.map(([c]) =>
+              `<span class="alarm-tag">${c.replace(/_/g,' ')}</span>`).join('')}</div>`
+          : `<span class="ok-text">All clear</span>`}
+      </td>
+      <td class="mono-sm" style="color:var(--warn);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+          title="${row.unknown_alarm||''}">
+        ${row.unknown_alarm || '—'}
+      </td>
+    </tr>`
+  }).join('')
+}
+
+/* ── RENDER ALARM GRID ── */
+function renderGrid(key) {
+  const grid   = document.getElementById(`grid-${key}`)
+  const row    = rows[key]
+  const filter = filters[key]
+  const q      = searches[key].toLowerCase()
+
+  if (!row) {
+    grid.innerHTML = `<div class="state-msg">No data found</div>`
+    document.getElementById(`ri-${key}`).textContent = ''
+    return
+  }
+
+  let pairs = Object.entries(row).filter(([c]) => !META.has(c))
+  const total  = pairs.length
+  const active = pairs.filter(([,v]) => Number(v) === 1).length
+
+  if (filter === 'alarm') pairs = pairs.filter(([,v]) => Number(v) === 1)
+  if (filter === 'clear') pairs = pairs.filter(([,v]) => Number(v) !== 1)
+  if (q) pairs = pairs.filter(([c]) => c.toLowerCase().includes(q))
+
+  document.getElementById(`ri-${key}`).textContent =
+    `${active} active / ${total} total`
+
+  if (!pairs.length) {
+    grid.innerHTML = `<div class="state-msg">${
+      filter === 'alarm' ? 'No active alarms ✓' : 'No results'}</div>`
+    return
+  }
+
+  pairs.sort((a,b) => Number(b[1]) - Number(a[1]))
+
+  grid.innerHTML = pairs.map(([col, val]) => {
+    const on = Number(val) === 1
+    return `<div class="alarm-cell ${on ? 'firing' : ''}">
+      <div class="cell-name">${col.replace(/_/g,' ')}</div>
+      <span class="cell-badge ${on ? 'badge-alarm' : 'badge-ok'}">${on ? 'ALARM' : 'OK'}</span>
+    </div>`
+  }).join('')
+}
+
+/* ── UPDATE KPI ── */
+function updateKpi(key) {
+  const row   = rows[key]
+  const numEl = document.getElementById(`kpiNum-${key}`)
+  const subEl = document.getElementById(`kpiSub-${key}`)
+  const kpiEl = document.getElementById(`kpi-${key}`)
+  const tcEl  = document.getElementById(`tc-${key}`)
+
+  if (!row) { numEl.textContent = '—'; subEl.textContent = 'no data'; return }
+
+  const pairs  = Object.entries(row).filter(([c]) => !META.has(c))
+  const active = pairs.filter(([,v]) => Number(v) === 1).length
+  const total  = pairs.length
+
+  numEl.textContent = active
+  subEl.textContent = `active of ${total} columns`
+  kpiEl.classList.toggle('alarming', active > 0)
+
+  if (tcEl) {
+    tcEl.textContent = active
+    tcEl.className   = 'tab-count' + (active > 0 ? ' hot' : '')
+  }
+}
+
+/* ── RENDER UNKNOWN ALARMS ── */
+function renderUnknown() {
+  const tbody = document.getElementById('unknownBody')
+  const q     = unknownSearch.toLowerCase()
+
+  let data = [...unknownRows]
+  if (unknownFilter === 'open')   data = data.filter(r => !r.end_time)
+  if (unknownFilter === 'closed') data = data.filter(r =>  r.end_time)
+  if (q) data = data.filter(r => r.oid && r.oid.toLowerCase().includes(q))
+
+  document.getElementById('ri-unknown').textContent = `${data.length} rows shown`
+
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="7">
+      <div class="state-msg">No records found</div></td></tr>`
+    return
+  }
+
+  tbody.innerHTML = data.map(r => {
+    const open     = !r.end_time
+    const startVal = Number(r.start_value)
+    const endVal   = r.end_value !== null ? Number(r.end_value) : null
+
+    let dur = '—'
+    if (r.start_time) {
+      const start = new Date(r.start_time)
+      const end   = r.end_time ? new Date(r.end_time) : new Date()
+      const secs  = Math.floor((end - start) / 1000)
+      if (secs < 60)        dur = `${secs}s`
+      else if (secs < 3600) dur = `${Math.floor(secs/60)}m ${secs%60}s`
+      else                  dur = `${Math.floor(secs/3600)}h ${Math.floor((secs%3600)/60)}m`
+      if (open) dur += ' ↑'
+    }
+
+    const fmtTime = t => t ? new Date(t).toLocaleString('en-GB') : '—'
+
+    return `<tr>
+      <td>
+        <span class="${open ? 'status-open' : 'status-closed'}">
+          ${open ? '● OPEN' : '✓ CLOSED'}
+        </span>
+      </td>
+      <td class="oid-cell">${r.oid || '—'}</td>
+      <td class="val-cell ${startVal === 1 ? 'val-alarm' : 'val-ok'}">${r.start_value}</td>
+      <td class="val-cell ${endVal === 0 ? 'val-ok' : endVal === 1 ? 'val-alarm' : ''}">
+        ${r.end_value !== null ? r.end_value : '—'}
+      </td>
+      <td class="mono-sm">${fmtTime(r.start_time)}</td>
+      <td class="mono-sm">${fmtTime(r.end_time)}</td>
+      <td class="duration-cell">${dur}</td>
+    </tr>`
+  }).join('')
+}
+
+/* ── UI CONTROLS ── */
+function switchTab(key, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+  btn.classList.add('active')
+  document.getElementById(`panel-${key}`).classList.add('active')
+}
+
+function setFilter(key, val, btn) {
+  filters[key] = val
+  btn.closest('.panel-bar').querySelectorAll('.chip').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  renderGrid(key)
+}
+
+function doSearch(key, val) { searches[key] = val; renderGrid(key) }
+
+function setUnknownFilter(val, btn) {
+  unknownFilter = val
+  btn.closest('.panel-bar').querySelectorAll('.chip').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  renderUnknown()
+}
+
+function searchUnknown(val) { unknownSearch = val; renderUnknown() }
+
+/* ── AUTO-REFRESH (poll every 30s — no Supabase realtime) ── */
+loadAll()
+setInterval(loadAll, 30000)
+</script>
+</body>
+</html>

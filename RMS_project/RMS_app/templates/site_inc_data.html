@@ -1,0 +1,634 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<style>
+    :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #ffffff;
+        --card-dark: #141f34;
+        --card-text-light: #233344;
+        --card-text-dark: #d5d9e4;
+        --card-border-light: #e4e8ef;
+        --card-border-dark: #364665;
+        --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+        --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+        --secondary-color: #3498db;
+        --secondary-color-dark: #5dade2;
+        --primary-color: #667eea;
+        --success-color: #38ef7d;
+        --error-color: #eb3349;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: var(--background-light);
+        color: var(--card-text-light);
+        transition: background 0.4s, color 0.4s;
+    }
+
+    body.dark-mode {
+        background: var(--background-dark);
+        color: var(--card-text-dark);
+    }
+
+    .main-content {
+        margin-left: 72px;
+        margin-top: 56px;
+        padding: 30px;
+        width: calc(100vw - 72px);
+        transition: margin-left 0.3s ease;
+        min-height: calc(100vh - 56px);
+    }
+
+    .sidebar:hover ~ .main-content {
+        margin-left: 250px;
+        width: calc(100vw - 250px);
+    }
+
+    .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        background: var(--card-light);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+
+    .dark-mode .container {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border-color: var(--card-border-dark);
+    }
+
+    /* Page Header */
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--card-border-light);
+    }
+
+    .dark-mode .page-header {
+        border-bottom-color: var(--card-border-dark);
+    }
+
+    .page-header h2 {
+        color: var(--card-text-light);
+        font-size: 28px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .dark-mode .page-header h2 {
+        color: var(--card-text-dark);
+    }
+
+    .page-header h2 i {
+        font-size: 32px;
+        color: var(--primary-color);
+    }
+
+    .db-table {
+        background: rgba(137, 194, 217, 0.1);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        color: var(--card-text-light);
+        border: 1px solid var(--card-border-light);
+        margin-top: 10px;
+        display: inline-block;
+    }
+
+    .dark-mode .db-table {
+        background: rgba(137, 194, 217, 0.2);
+        color: var(--card-text-dark);
+        border-color: var(--card-border-dark);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .action-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+    }
+
+    .file-input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-input-label {
+        background: var(--card-light);
+        color: var(--card-text-light);
+        padding: 12px 20px;
+        border: 2px solid var(--card-border-light);
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .dark-mode .file-input-label {
+        background: var(--card-dark);
+        color: var(--card-text-dark);
+        border-color: var(--card-border-dark);
+    }
+
+    .file-input-label:hover {
+        border-color: var(--primary-color);
+        background: rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        white-space: nowrap;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #764ba2 100%);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(56, 239, 125, 0.3);
+    }
+
+    /* Messages */
+    .messages {
+        text-align: center;
+        margin: 20px auto 30px;
+        max-width: 800px;
+    }
+
+    .message {
+        font-weight: bold;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 1px solid transparent;
+        transition: all 0.3s;
+    }
+
+    .message.success {
+        background: rgba(56, 239, 125, 0.1);
+        color: #155724;
+        border-color: rgba(56, 239, 125, 0.2);
+    }
+
+    .dark-mode .message.success {
+        background: rgba(56, 239, 125, 0.2);
+        color: #d4edda;
+        border-color: rgba(56, 239, 125, 0.3);
+    }
+
+    .message.error {
+        background: rgba(235, 51, 73, 0.1);
+        color: #721c24;
+        border-color: rgba(235, 51, 73, 0.2);
+    }
+
+    .dark-mode .message.error {
+        background: rgba(235, 51, 73, 0.2);
+        color: #f8d7da;
+        border-color: rgba(235, 51, 73, 0.3);
+    }
+
+    /* Table Container */
+    .table-section {
+        background: var(--card-light);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+        margin-bottom: 25px;
+    }
+
+    .dark-mode .table-section {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border-color: var(--card-border-dark);
+    }
+
+    .table-container {
+        overflow-x: auto;
+        max-height: 70vh;
+        border-radius: 8px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    table th {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #764ba2 100%);
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 12px 15px;
+        text-align: center;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        border: none;
+    }
+
+    table td {
+        padding: 10px 12px;
+        text-align: center;
+        border-bottom: 1px solid var(--card-border-light);
+        color: var(--card-text-light);
+    }
+
+    .dark-mode table td {
+        border-bottom-color: var(--card-border-dark);
+        color: var(--card-text-dark);
+    }
+
+    table tbody tr:nth-child(even) {
+        background: rgba(137, 194, 217, 0.05);
+    }
+
+    .dark-mode table tbody tr:nth-child(even) {
+        background: rgba(137, 194, 217, 0.1);
+    }
+
+    table tbody tr:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transition: background-color 0.2s;
+    }
+
+    table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Footer Note */
+    .footer-note {
+        text-align: center;
+        font-size: 13px;
+        color: var(--card-text-light);
+        opacity: 0.8;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--card-border-light);
+    }
+
+    .dark-mode .footer-note {
+        color: var(--card-text-dark);
+        border-top-color: var(--card-border-dark);
+    }
+
+    .footer-note strong {
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--card-text-light);
+        opacity: 0.7;
+    }
+
+    .dark-mode .empty-state {
+        color: var(--card-text-dark);
+    }
+
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .main-content {
+            margin-left: 0;
+            width: 100vw;
+            padding: 15px;
+        }
+
+        body {
+            margin: 15px;
+        }
+
+        .container {
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .action-form {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .file-input-label {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-container {
+            max-height: 60vh;
+        }
+
+        table {
+            font-size: 12px;
+        }
+
+        table th,
+        table td {
+            padding: 8px 10px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h2 {
+            font-size: 22px;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .page-header h2 i {
+            font-size: 28px;
+        }
+    }
+</style>
+
+<!-- Add Remix Icon CDN -->
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+
+<div class="main-content">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2>
+                <i class="ri-file-excel-2-line"></i>
+                Site INC Excel Import / Export
+            </h2>
+            <div class="db-table">
+                <i class="ri-database-2-line"></i> rms_site_inc_data
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <!-- Import Form -->
+            <form method="post" enctype="multipart/form-data" class="action-form">
+                {% csrf_token %}
+                <div class="file-input-wrapper">
+                    <input type="file" name="file" accept=".xlsx,.xls" required class="file-input" id="fileInput">
+                    <label for="fileInput" class="file-input-label">
+                        <i class="ri-file-upload-line"></i>
+                        Choose Excel File
+                    </label>
+                </div>
+                <button type="submit" name="import_excel" class="btn btn-primary">
+                    <i class="ri-upload-cloud-2-line"></i>
+                    Import Excel
+                </button>
+            </form>
+
+            <!-- Export Form -->
+            <form method="post" class="action-form">
+                {% csrf_token %}
+                <button type="submit" name="export_excel" class="btn btn-success">
+                    <i class="ri-download-cloud-2-line"></i>
+                    Export Excel
+                </button>
+            </form>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                        <i class="{% if message.tags == 'error' %}ri-error-warning-line{% else %}ri-checkbox-circle-line{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Table Section -->
+        <div class="table-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                                <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                {% for value in row %}
+                                    <td>{{ value }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{{ columns|length }}">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">
+                                            <i class="ri-database-line"></i>
+                                        </div>
+                                        <h3>No data found</h3>
+                                        <p>Import an Excel file to see data here</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Footer Note -->
+        <div class="footer-note">
+            <i class="ri-information-line"></i>
+            Showing latest 50 rows from <strong>rms_site_inc_data</strong> table
+        </div>
+    </div>
+</div>
+
+<script>
+    // Theme initialization
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check for saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Update file input label with filename
+        const fileInput = document.getElementById('fileInput');
+        const fileInputLabel = document.querySelector('.file-input-label');
+        
+        if (fileInput && fileInputLabel) {
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const fileName = this.files[0].name;
+                    fileInputLabel.innerHTML = `
+                        <i class="ri-file-excel-line"></i>
+                        ${fileName}
+                    `;
+                } else {
+                    fileInputLabel.innerHTML = `
+                        <i class="ri-file-upload-line"></i>
+                        Choose Excel File
+                    `;
+                }
+            });
+        }
+
+        // Add animation to success messages
+        const successMessages = document.querySelectorAll('.message.success');
+        successMessages.forEach(message => {
+            message.style.animation = 'fadeIn 0.5s ease-in-out';
+        });
+
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+            
+            .btn-primary:hover {
+                animation: pulse 0.3s ease-in-out;
+            }
+        `;
+        document.head.appendChild(style);
+    });
+
+    // Add hover effect to table rows
+    document.addEventListener('DOMContentLoaded', function() {
+        const tableRows = document.querySelectorAll('table tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = 'rgba(102, 126, 234, 0.15)';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = '';
+                if (this.rowIndex % 2 === 0) {
+                    this.style.backgroundColor = 'rgba(137, 194, 217, 0.05)';
+                }
+            });
+        });
+    });
+
+    // Add file type validation
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const fileInput = this.querySelector('input[type="file"]');
+                if (fileInput) {
+                    const fileName = fileInput.value.toLowerCase();
+                    if (fileName) {
+                        const allowedExtensions = /(\.xlsx|\.xls)$/i;
+                        if (!allowedExtensions.exec(fileName)) {
+                            e.preventDefault();
+                            alert('Please select a valid Excel file (.xlsx or .xls)');
+                            fileInput.value = '';
+                            const fileInputLabel = document.querySelector('.file-input-label');
+                            if (fileInputLabel) {
+                                fileInputLabel.innerHTML = `
+                                    <i class="ri-file-upload-line"></i>
+                                    Choose Excel File
+                                `;
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock body %}

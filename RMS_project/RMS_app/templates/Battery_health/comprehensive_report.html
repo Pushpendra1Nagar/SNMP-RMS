@@ -1,0 +1,1631 @@
+{% extends "base.html" %}
+{% block body %}
+<!DOCTYPE html>
+<style>
+/* ============================================================
+   BATTERY HEALTH REPORT — DESIGN SYSTEM (LIGHT + DARK)
+   ============================================================ */
+:root {
+  /* ── Light theme (default) ── */
+  --bg:              #c5d4ee;
+  --bg-card:         #ffffff;
+  --bg-card-hover:   #f4f7fc;
+  --bg-surface:      #eef2f9;
+  --bg-input:        #f8fafd;
+
+  /* Borders */
+  --border:          #e4e8ef;
+  --border-strong:   #c8d0e0;
+
+  /* Text */
+  --text-primary:    #1a2540;
+  --text-secondary:  #4a5878;
+  --text-muted:      #8a96b0;
+
+  /* Category colours — same in both themes */
+  --c-healthy:       #16a34a;
+  --c-critical:      #dc2626;
+  --c-poor:          #ea580c;
+  --c-insufficient:  #ca8a04;
+  --c-inefficient:   #0891b2;
+  --c-nodata:        #6b7280;
+
+  /* Accent */
+  --accent:          #2a6f97;
+  --accent-light:    rgba(42,111,151,0.12);
+  --accent-pill-text:#1a4f70;
+
+  /* Shadows */
+  --shadow-card:     0 2px 12px rgba(22,36,59,0.12);
+  --shadow-glow:     0 0 0 2px var(--accent);
+
+  /* Header gradient */
+  --header-bg:       linear-gradient(135deg, #dce8f5 0%, #c5d4ee 100%);
+  --header-border:   #b8cce0;
+
+  /* Filter bar */
+  --filterbar-bg:    #eef2f9;
+  --filterbar-border:#dde4f0;
+
+  /* KPI card bg */
+  --kpi-card-bg:     #ffffff;
+  --kpi-card-hover:  #f0f5fc;
+
+  /* KPI number dimmed for light */
+  --kpi-healthy-num:    #16a34a;
+  --kpi-critical-num:   #dc2626;
+  --kpi-poor-num:       #ea580c;
+  --kpi-insufficient-num: #ca8a04;
+  --kpi-inefficient-num:  #0891b2;
+  --kpi-nodata-num:     #6b7280;
+
+  /* Status bar backgrounds (light) */
+  --status-verified-bg:   rgba(22,163,74,0.08);
+  --status-verified-bd:   rgba(22,163,74,0.25);
+  --status-measured-bg:   rgba(42,111,151,0.08);
+  --status-measured-bd:   rgba(42,111,151,0.25);
+  --status-acceptable-bg: rgba(8,145,178,0.08);
+  --status-acceptable-bd: rgba(8,145,178,0.25);
+  --status-monitor-bg:    rgba(202,138,4,0.08);
+  --status-monitor-bd:    rgba(202,138,4,0.25);
+  --status-review-bg:     rgba(220,38,38,0.08);
+  --status-review-bd:     rgba(220,38,38,0.25);
+  --status-nodata-bg:     rgba(107,114,128,0.08);
+  --status-nodata-bd:     rgba(107,114,128,0.2);
+
+  /* Info-box surface */
+  --infobox-bg:      #f4f7fc;
+  --infobox-border:  #dde4f0;
+
+  /* Conditions */
+  --cond-bg:         #f4f7fc;
+  --cond-border:     #dde4f0;
+  --cond-text:       #6b7280;
+
+  /* Voltage row */
+  --volt-row-bg:     rgba(42,111,151,0.06);
+  --volt-row-bd:     rgba(42,111,151,0.18);
+  --volt-value-color:#1a4f70;
+
+  /* Rate boxes */
+  --rate-dis-bg:     rgba(220,38,38,0.06);
+  --rate-dis-bd:     rgba(220,38,38,0.18);
+  --rate-chg-bg:     rgba(22,163,74,0.06);
+  --rate-chg-bd:     rgba(22,163,74,0.18);
+
+  /* Recommendations */
+  --rec-bg:          rgba(202,138,4,0.06);
+  --rec-bd:          rgba(202,138,4,0.18);
+  --rec-title:       #92400e;
+  --rec-arrow:       #ca8a04;
+  --rec-text:        #4a5878;
+
+  /* Modal */
+  --modal-bg:        #ffffff;
+  --modal-option-bg: #f4f7fc;
+  --modal-overlay:   rgba(0,0,0,0.4);
+
+  /* Export menu */
+  --export-bg:       #ffffff;
+
+  /* Scrollbar */
+  --scroll-thumb:    #b8cce0;
+  --scroll-thumb-h:  #8aaec8;
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+
+  /* Transitions */
+  --t: 0.2s ease;
+}
+
+/* ── Dark theme ── */
+body.dark-mode {
+  --bg:              #0f1117;
+  --bg-card:         #181c27;
+  --bg-card-hover:   #1e2333;
+  --bg-surface:      #1a1f2e;
+  --bg-input:        #12151f;
+
+  --border:          rgba(255,255,255,0.07);
+  --border-strong:   rgba(255,255,255,0.13);
+
+  --text-primary:    #e8ecf4;
+  --text-secondary:  #8a93b0;
+  --text-muted:      #555e7a;
+
+  --accent:          #6366f1;
+  --accent-light:    rgba(99,102,241,0.15);
+  --accent-pill-text:#a5b4fc;
+
+  --shadow-card:     0 4px 24px rgba(0,0,0,0.4);
+
+  --header-bg:       linear-gradient(135deg, #1e2235 0%, #161927 100%);
+  --header-border:   rgba(255,255,255,0.07);
+
+  --filterbar-bg:    #1a1f2e;
+  --filterbar-border:rgba(255,255,255,0.07);
+
+  --kpi-card-bg:     #181c27;
+  --kpi-card-hover:  #1e2333;
+
+  --kpi-healthy-num:    #22c55e;
+  --kpi-critical-num:   #ef4444;
+  --kpi-poor-num:       #f97316;
+  --kpi-insufficient-num: #eab308;
+  --kpi-inefficient-num:  #06b6d4;
+  --kpi-nodata-num:     #6b7280;
+
+  --status-verified-bg:   rgba(34,197,94,0.08);
+  --status-verified-bd:   rgba(34,197,94,0.2);
+  --status-measured-bg:   rgba(99,102,241,0.08);
+  --status-measured-bd:   rgba(99,102,241,0.2);
+  --status-acceptable-bg: rgba(6,182,212,0.08);
+  --status-acceptable-bd: rgba(6,182,212,0.2);
+  --status-monitor-bg:    rgba(234,179,8,0.08);
+  --status-monitor-bd:    rgba(234,179,8,0.2);
+  --status-review-bg:     rgba(239,68,68,0.08);
+  --status-review-bd:     rgba(239,68,68,0.2);
+  --status-nodata-bg:     rgba(107,114,128,0.08);
+  --status-nodata-bd:     rgba(107,114,128,0.2);
+
+  --infobox-bg:      #1a1f2e;
+  --infobox-border:  rgba(255,255,255,0.07);
+
+  --cond-bg:         #1a1f2e;
+  --cond-border:     rgba(255,255,255,0.07);
+  --cond-text:       #555e7a;
+
+  --volt-row-bg:     rgba(99,102,241,0.06);
+  --volt-row-bd:     rgba(99,102,241,0.15);
+  --volt-value-color:#a5b4fc;
+
+  --rate-dis-bg:     rgba(239,68,68,0.07);
+  --rate-dis-bd:     rgba(239,68,68,0.15);
+  --rate-chg-bg:     rgba(34,197,94,0.07);
+  --rate-chg-bd:     rgba(34,197,94,0.15);
+
+  --rec-bg:          rgba(234,179,8,0.06);
+  --rec-bd:          rgba(234,179,8,0.15);
+  --rec-title:       #facc15;
+  --rec-arrow:       #facc15;
+  --rec-text:        #8a93b0;
+
+  --modal-bg:        #181c27;
+  --modal-option-bg: #1a1f2e;
+  --modal-overlay:   rgba(0,0,0,0.7);
+
+  --export-bg:       #181c27;
+
+  --scroll-thumb:    #2a3050;
+  --scroll-thumb-h:  #3a4268;
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ---- Layout ---- */
+.main-content {
+  margin-left: 72px;
+  margin-top: 1px;
+  width: calc(100vw - 72px);
+  min-height: calc(100vh - 56px);
+  transition: margin-left 0.3s, width 0.3s;
+}
+.sidebar:hover ~ .main-content {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0 !important;
+    width: 100vw !important;
+    margin-top: 56px;
+  }
+}
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loadingScreen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  transition: opacity 0.4s ease;
+}
+#loadingScreen.hidden { opacity: 0; pointer-events: none; }
+.loader-ring {
+  width: 56px; height: 56px;
+  border: 3px solid rgba(99,102,241,0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text { color: var(--text-secondary); font-size: 14px; letter-spacing: 0.05em; }
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+.page-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+@media (min-width: 769px) { .page-header { padding: 28px 40px; } }
+
+.page-header h1 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 769px) { .page-header h1 { font-size: 22px; gap: 10px; } }
+.page-header h1 span.emoji { font-size: 24px; }
+.header-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* ============================================================
+   FILTER BAR
+   ============================================================ */
+.filter-bar {
+  background: var(--filterbar-bg);
+  border-bottom: 1px solid var(--filterbar-border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (min-width: 769px) { .filter-bar { padding: 12px 40px; } }
+
+.filter-bar-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-pill-text);
+  cursor: default;
+}
+.filter-pill .pill-remove {
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity var(--t);
+  font-size: 14px;
+  line-height: 1;
+}
+.filter-pill .pill-remove:hover { opacity: 1; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+@media (min-width: 480px) { .btn { padding: 7px 16px; } }
+.btn-label-mobile { display: none; }
+@media (min-width: 480px) { .btn-label-mobile { display: inline; } }
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+.btn-ghost:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { filter: brightness(1.1); }
+
+.btn-danger {
+  background: transparent;
+  border-color: rgba(220,38,38,0.3);
+  color: #dc2626;
+}
+body.dark-mode .btn-danger { border-color: rgba(239,68,68,0.3); color: #f87171; }
+.btn-danger:hover {
+  background: rgba(220,38,38,0.08);
+  border-color: #dc2626;
+}
+body.dark-mode .btn-danger:hover { background: rgba(239,68,68,0.1); border-color: #ef4444; }
+
+.btn-success {
+  background: rgba(22,163,74,0.10);
+  border-color: rgba(22,163,74,0.3);
+  color: #16a34a;
+}
+body.dark-mode .btn-success {
+  background: rgba(34,197,94,0.12);
+  border-color: rgba(34,197,94,0.3);
+  color: #4ade80;
+}
+.btn-success:hover { background: rgba(22,163,74,0.18); }
+body.dark-mode .btn-success:hover { background: rgba(34,197,94,0.2); }
+
+.filter-spacer { flex: 1; }
+
+/* ============================================================
+   KPI CARDS
+   ============================================================ */
+.kpi-section {
+  padding: 16px;
+  background: var(--bg);
+}
+@media (min-width: 769px) { .kpi-section { padding: 24px 40px 0; } }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 600px)  { .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+@media (min-width: 1200px) { .kpi-grid { grid-template-columns: repeat(6, 1fr); } }
+
+.kpi-card {
+  position: relative;
+  background: var(--kpi-card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  cursor: pointer;
+  transition: all var(--t);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 769px) { .kpi-card { padding: 20px; } }
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  transition: height var(--t);
+}
+.kpi-card:hover { background: var(--kpi-card-hover); transform: translateY(-2px); }
+.kpi-card:hover::before { height: 4px; }
+
+.kpi-card.active {
+  background: var(--kpi-card-hover);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-card);
+}
+.kpi-card.active::before { height: 4px; background: var(--accent) !important; }
+
+.kpi-card.healthy::before    { background: var(--c-healthy); }
+.kpi-card.critically::before { background: var(--c-critical); }
+.kpi-card.poor::before       { background: var(--c-poor); }
+.kpi-card.insufficient::before { background: var(--c-insufficient); }
+.kpi-card.inefficient::before  { background: var(--c-inefficient); }
+.kpi-card.nodata::before       { background: var(--c-nodata); }
+
+.kpi-number {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 6px;
+  transition: color var(--t);
+}
+@media (min-width: 769px) { .kpi-number { font-size: 36px; } }
+
+.kpi-card.healthy    .kpi-number { color: var(--kpi-healthy-num); }
+.kpi-card.critically .kpi-number { color: var(--kpi-critical-num); }
+.kpi-card.poor       .kpi-number { color: var(--kpi-poor-num); }
+.kpi-card.insufficient .kpi-number { color: var(--kpi-insufficient-num); }
+.kpi-card.inefficient  .kpi-number { color: var(--kpi-inefficient-num); }
+.kpi-card.nodata       .kpi-number { color: var(--kpi-nodata-num); }
+.kpi-card.active .kpi-number { color: var(--accent) !important; }
+
+.kpi-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.active-badge {
+  display: none;
+  position: absolute;
+  top: 10px; right: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+.kpi-card.active .active-badge { display: block; }
+
+/* ============================================================
+   RESULTS BAR
+   ============================================================ */
+.results-bar {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+@media (min-width: 769px) { .results-bar { padding: 16px 40px; } }
+.results-count { font-weight: 700; color: var(--text-primary); font-size: 15px; }
+
+/* ============================================================
+   CARDS GRID
+   ============================================================ */
+.cards-area { padding: 0 16px 32px; }
+@media (min-width: 769px) { .cards-area { padding: 0 40px 40px; } }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 700px) {
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+}
+
+/* Empty state */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-muted);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+.empty-state p { font-size: 15px; }
+
+/* ---- Site Card ---- */
+.site-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: all var(--t);
+  display: none;
+  flex-direction: column;
+  box-shadow: var(--shadow-card);
+}
+.site-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+  transform: translateY(-2px);
+}
+body.dark-mode .site-card:hover { box-shadow: var(--shadow-card); }
+
+.site-card.healthy              { border-left: 3px solid var(--c-healthy); }
+.site-card.critically-replace   { border-left: 3px solid var(--c-critical); }
+.site-card.poor-replace         { border-left: 3px solid var(--c-poor); }
+.site-card.insufficient         { border-left: 3px solid var(--c-insufficient); }
+.site-card.inefficient          { border-left: 3px solid var(--c-inefficient); }
+.site-card.no-data              { border-left: 3px solid var(--c-nodata); }
+
+/* card header */
+.sc-header {
+  padding: 16px 18px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+.sc-title { flex: 1; min-width: 0; }
+.sc-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.sc-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sc-meta .dot { color: var(--border-strong); }
+
+.sc-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.badge-healthy             { background: rgba(22,163,74,0.12);  color: #15803d; border: 1px solid rgba(22,163,74,0.25); }
+.badge-critically-replace  { background: rgba(220,38,38,0.12);  color: #b91c1c; border: 1px solid rgba(220,38,38,0.25); }
+.badge-poor-replace        { background: rgba(234,88,12,0.12);  color: #c2410c; border: 1px solid rgba(234,88,12,0.25); }
+.badge-insufficient        { background: rgba(202,138,4,0.12);  color: #92400e; border: 1px solid rgba(202,138,4,0.25); }
+.badge-inefficient         { background: rgba(8,145,178,0.12);  color: #0e7490; border: 1px solid rgba(8,145,178,0.25); }
+.badge-no-data             { background: rgba(107,114,128,0.12); color: #4b5563; border: 1px solid rgba(107,114,128,0.2); }
+
+body.dark-mode .badge-healthy            { background: rgba(34,197,94,0.15);  color: #4ade80; border-color: transparent; }
+body.dark-mode .badge-critically-replace { background: rgba(239,68,68,0.15);  color: #f87171; border-color: transparent; }
+body.dark-mode .badge-poor-replace       { background: rgba(249,115,22,0.15); color: #fb923c; border-color: transparent; }
+body.dark-mode .badge-insufficient       { background: rgba(234,179,8,0.15);  color: #facc15; border-color: transparent; }
+body.dark-mode .badge-inefficient        { background: rgba(6,182,212,0.15);  color: #22d3ee; border-color: transparent; }
+body.dark-mode .badge-no-data            { background: rgba(107,114,128,0.15); color: #9ca3af; border-color: transparent; }
+
+/* card body */
+.sc-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-card); }
+
+.sc-row   { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sc-row-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 480px) { .sc-row-3 { grid-template-columns: 1fr 1fr 1fr; } }
+
+/* info box */
+.info-box {
+  background: var(--infobox-bg);
+  border: 1px solid var(--infobox-border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+}
+.info-box-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.info-box-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.info-box-value.good  { color: var(--c-healthy); }
+.info-box-value.warn  { color: var(--c-poor); }
+.info-box-value.bad   { color: var(--c-critical); }
+.info-box-value.info  { color: var(--c-inefficient); }
+.info-box-value.muted { color: var(--text-muted); }
+
+/* status bar */
+.status-bar {
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+}
+.status-bar.verified   { background: var(--status-verified-bg);   border: 1px solid var(--status-verified-bd); }
+.status-bar.measured   { background: var(--status-measured-bg);   border: 1px solid var(--status-measured-bd); }
+.status-bar.acceptable { background: var(--status-acceptable-bg); border: 1px solid var(--status-acceptable-bd); }
+.status-bar.monitor    { background: var(--status-monitor-bg);    border: 1px solid var(--status-monitor-bd); }
+.status-bar.review     { background: var(--status-review-bg);     border: 1px solid var(--status-review-bd); }
+.status-bar.no-data    { background: var(--status-nodata-bg);     border: 1px solid var(--status-nodata-bd); }
+
+.status-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.status-content { flex: 1; min-width: 0; }
+.status-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+.status-msg { color: var(--text-secondary); line-height: 1.4; }
+
+.status-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.sm-box { text-align: center; }
+.sm-val { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.sm-lbl { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 1px; }
+
+/* conditions */
+.conditions-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+@media (max-width: 480px) { .conditions-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.cond-item {
+  background: var(--cond-bg);
+  border: 1px solid var(--cond-border);
+  border-radius: var(--r-sm);
+  padding: 7px 6px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--cond-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.cond-icon { font-size: 13px; }
+.cond-item.met   { border-color: rgba(22,163,74,0.35);  color: var(--c-healthy); }
+body.dark-mode .cond-item.met { border-color: rgba(34,197,94,0.3); }
+.cond-item.met .cond-icon { color: var(--c-healthy); }
+.cond-item.unmet { border-color: rgba(220,38,38,0.2); color: var(--text-muted); }
+body.dark-mode .cond-item.unmet { border-color: rgba(239,68,68,0.2); }
+.cond-item.unmet .cond-icon { color: var(--c-critical); }
+
+/* voltage row */
+.voltage-row {
+  background: var(--volt-row-bg);
+  border: 1px solid var(--volt-row-bd);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 12px;
+}
+.volt-item { display: flex; flex-direction: column; gap: 1px; }
+.volt-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.volt-value { font-size: 14px; font-weight: 700; color: var(--volt-value-color); }
+
+/* rate boxes */
+.rate-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 360px) { .rate-row { grid-template-columns: 1fr; } }
+
+.rate-box {
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rate-box.discharge { background: var(--rate-dis-bg); border: 1px solid var(--rate-dis-bd); }
+.rate-box.charge    { background: var(--rate-chg-bg); border: 1px solid var(--rate-chg-bd); }
+.rate-icon { font-size: 18px; }
+.rate-info { flex: 1; }
+.rate-lbl { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.rate-val { font-size: 13px; font-weight: 700; }
+.rate-box.discharge .rate-val { color: var(--c-critical); }
+.rate-box.charge    .rate-val { color: var(--c-healthy); }
+
+.rate-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.rate-box.discharge .rate-badge { background: rgba(220,38,38,0.15); color: var(--c-critical); }
+.rate-box.charge    .rate-badge { background: rgba(22,163,74,0.15);  color: var(--c-healthy); }
+body.dark-mode .rate-box.discharge .rate-badge { background: rgba(239,68,68,0.2); color: #f87171; }
+body.dark-mode .rate-box.charge    .rate-badge { background: rgba(34,197,94,0.2); color: #4ade80; }
+
+/* section label */
+.sc-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* expand button */
+.expand-btn {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.expand-btn:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* recommendations */
+.recommendations {
+  background: var(--rec-bg);
+  border: 1px solid var(--rec-bd);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+}
+.rec-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rec-title);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rec-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.rec-list li {
+  font-size: 11px;
+  color: var(--rec-text);
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.5;
+}
+.rec-list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--rec-arrow);
+  font-weight: bold;
+}
+
+/* ============================================================
+   BATTERY TYPE MODAL
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: var(--modal-overlay);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+
+.modal-box {
+  background: var(--modal-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  padding: 24px;
+  max-width: 440px;
+  width: 94%;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+  animation: modal-in 0.2s ease;
+}
+body.dark-mode .modal-box { box-shadow: 0 24px 64px rgba(0,0,0,0.6); }
+@media (min-width: 480px) { .modal-box { padding: 32px; } }
+@keyframes modal-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.modal-title { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.modal-sub   { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.modal-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+.modal-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background: var(--modal-option-bg);
+  border: 2px solid var(--border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: all var(--t);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.modal-option:hover { border-color: var(--accent); background: var(--accent-light); }
+.modal-option.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+
+.modal-option-icon {
+  width: 40px; height: 40px;
+  background: var(--bg-card);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.modal-option.selected .modal-option-icon { background: var(--accent-light); }
+.modal-option-sub { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
+.modal-option.selected .modal-option-sub { color: var(--text-secondary); }
+
+/* ============================================================
+   EXPORT DROPDOWN
+   ============================================================ */
+.export-wrapper { position: relative; }
+.export-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--export-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+  min-width: 220px;
+  overflow: hidden;
+  z-index: 100;
+}
+.export-menu.open { display: block; }
+.export-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background var(--t);
+  border-bottom: 1px solid var(--border);
+}
+.export-item:last-child { border-bottom: none; }
+.export-item:hover { background: var(--bg-card-hover); color: var(--text-primary); }
+.export-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-h); }
+</style>
+
+<main class="main-content">
+  {% include "filters/filters.html" %}
+
+  <!-- ============ LOADING SCREEN ============ -->
+  <div id="loadingScreen">
+    <div class="loader-ring"></div>
+    <div class="loader-text" id="loadingMsg">Fetching battery health data…</div>
+  </div>
+
+  <!-- ============ BATTERY TYPE MODAL ============ -->
+  <div id="filterModal" class="modal-overlay active">
+    <div class="modal-box">
+      <div class="modal-title">🔋 Select Battery Type</div>
+      <div class="modal-sub">Choose which battery type you want to analyse</div>
+      <div class="modal-options">
+        <div class="modal-option selected" data-filter="all" onclick="selectModalFilter(this)">
+          <div class="modal-option-icon">🔋</div>
+          <div>
+            <div>All Batteries</div>
+            <div class="modal-option-sub">Show both VRLA and Lithium</div>
+          </div>
+        </div>
+        <div class="modal-option" data-filter="vrla" onclick="selectModalFilter(this)">
+          <div class="modal-option-icon">⚡</div>
+          <div>
+            <div>VRLA Batteries</div>
+            <div class="modal-option-sub">Valve-regulated lead-acid</div>
+          </div>
+        </div>
+        <div class="modal-option" data-filter="lithium" onclick="selectModalFilter(this)">
+          <div class="modal-option-icon">🔌</div>
+          <div>
+            <div>Lithium Batteries</div>
+            <div class="modal-option-sub">Li-ion / LiFePO₄</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-accent" style="width:100%;justify-content:center;padding:12px;" onclick="applyBatteryFilter()">
+        Continue →
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ PAGE HEADER ============ -->
+  <div class="page-header">
+    <div>
+      <h1><span class="emoji">🔋</span> Battery Health Assessment</h1>
+      <div class="header-meta">Comprehensive health report · Last 60 days analysis</div>
+    </div>
+    <div class="export-wrapper">
+      <button class="btn btn-success" onclick="toggleExportMenu()">
+        <i class="bi bi-download"></i> <span class="btn-label-mobile">Export Excel</span>
+        <i class="bi bi-chevron-down"></i>
+      </button>
+      <div id="exportMenu" class="export-menu">
+        <div class="export-item" onclick="exportToExcel('all')">
+          <div class="export-dot" style="background:#6b7280"></div> All Batteries
+        </div>
+        <div class="export-item" onclick="exportToExcel('healthy')">
+          <div class="export-dot" style="background:#22c55e"></div> Healthy &amp; Sufficient
+        </div>
+        <div class="export-item" onclick="exportToExcel('critically-replace')">
+          <div class="export-dot" style="background:#ef4444"></div> Critically: To be Replaced
+        </div>
+        <div class="export-item" onclick="exportToExcel('poor-replace')">
+          <div class="export-dot" style="background:#f97316"></div> Poor: To be Replaced
+        </div>
+        <div class="export-item" onclick="exportToExcel('insufficient')">
+          <div class="export-dot" style="background:#eab308"></div> Insufficient Capacity
+        </div>
+        <div class="export-item" onclick="exportToExcel('inefficient')">
+          <div class="export-dot" style="background:#06b6d4"></div> Inefficient Operation
+        </div>
+        <div class="export-item" onclick="exportToExcel('no-data')">
+          <div class="export-dot" style="background:#6b7280"></div> Insufficient Data
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FILTER BAR ============ -->
+  <div class="filter-bar">
+    <span class="filter-bar-label">Showing</span>
+    <span class="filter-pill" id="batteryTypePill">
+      <i class="bi bi-battery-charging"></i>
+      <span id="batteryTypeText">All Batteries</span>
+    </span>
+    <span class="filter-pill" id="categoryPill" style="display:none">
+      <i class="bi bi-funnel-fill"></i>
+      <span id="categoryText"></span>
+      <span class="pill-remove" onclick="clearCategoryFilter()">×</span>
+    </span>
+    <div class="filter-spacer"></div>
+    <button class="btn btn-ghost" onclick="showBatteryModal()">
+      <i class="bi bi-sliders"></i> <span class="btn-label-mobile">Battery Type</span>
+    </button>
+    <button class="btn btn-danger" onclick="clearAllFilters()">
+      <i class="bi bi-x-circle"></i> <span class="btn-label-mobile">Clear All</span>
+    </button>
+  </div>
+
+  <!-- ============ KPI CARDS ============ -->
+  <div class="kpi-section">
+    <div class="kpi-grid">
+      <div class="kpi-card healthy" onclick="toggleCategoryFilter('healthy')">
+        <div class="active-badge">Active</div>
+        <div class="kpi-number" id="stat-healthy">—</div>
+        <div class="kpi-label">Healthy &amp; Sufficient</div>
+      </div>
+      <div class="kpi-card critically" onclick="toggleCategoryFilter('critically-replace')">
+        <div class="active-badge">Active</div>
+        <div class="kpi-number" id="stat-critically">—</div>
+        <div class="kpi-label">Critically: Replace</div>
+      </div>
+      <div class="kpi-card poor" onclick="toggleCategoryFilter('poor-replace')">
+        <div class="active-badge">Active</div>
+        <div class="kpi-number" id="stat-poor">—</div>
+        <div class="kpi-label">Poor: Replace</div>
+      </div>
+      <div class="kpi-card insufficient" onclick="toggleCategoryFilter('insufficient')">
+        <div class="active-badge">Active</div>
+        <div class="kpi-number" id="stat-insufficient">—</div>
+        <div class="kpi-label">Insufficient Capacity</div>
+      </div>
+      <div class="kpi-card inefficient" onclick="toggleCategoryFilter('inefficient')">
+        <div class="active-badge">Active</div>
+        <div class="kpi-number" id="stat-inefficient">—</div>
+        <div class="kpi-label">Inefficient Operation</div>
+      </div>
+      <div class="kpi-card nodata" onclick="toggleCategoryFilter('no-data')">
+        <div class="active-badge">Active</div>
+        <div class="kpi-number" id="stat-nodata">—</div>
+        <div class="kpi-label">Insufficient Data</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULTS BAR ============ -->
+  <div class="results-bar">
+    <span class="results-count" id="visibleCount">—</span>
+    <span>sites shown</span>
+  </div>
+
+  <!-- ============ CARDS AREA ============ -->
+  <div class="cards-area">
+    <div class="cards-grid" id="cardsGrid">
+      <!-- populated by JS -->
+    </div>
+  </div>
+</main>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let sitesData = [];
+let activeBatteryFilter = 'all';
+let activeCategoryFilter = 'all';
+let pendingBatteryFilter = 'all';
+
+// ============================================================
+// DARK MODE SYNC
+// Listen for the dark-mode class on body (set by the shared
+// sidebar/navbar toggle that exists in base.html)
+// ============================================================
+function syncDarkMode() {
+  // The base layout toggles 'dark-mode' on <body>.
+  // This page just reads it — no extra work needed since all
+  // styles are driven by CSS variables on body.dark-mode.
+}
+
+// Re-run in case the toggle fires after page load
+const _darkObserver = new MutationObserver(syncDarkMode);
+_darkObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+// ============================================================
+// LOADING
+// ============================================================
+function showLoading(msg) {
+  const s = document.getElementById('loadingScreen');
+  document.getElementById('loadingMsg').textContent = msg || 'Loading…';
+  s.classList.remove('hidden');
+  s.style.display = 'flex';
+}
+function hideLoading() {
+  const s = document.getElementById('loadingScreen');
+  s.classList.add('hidden');
+  setTimeout(() => { s.style.display = 'none'; }, 400);
+}
+
+// ============================================================
+// FETCH
+// ============================================================
+async function fetchData() {
+  showLoading('Fetching battery health data…');
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('client_ctmids')) {
+    const value = params.get('client_ctmids');
+    params.delete('client_ctmids');
+    params.set('ctmids', value);
+  }
+  const url = `/api/battery-health-report/?${params.toString()}`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    sitesData = data.sites || [];
+    setStatNumbers({
+      healthy:            sitesData.filter(s => s.site_category === 'healthy').length,
+      critically_replace: sitesData.filter(s => s.site_category === 'critically-replace').length,
+      poor_replace:       sitesData.filter(s => s.site_category === 'poor-replace').length,
+      insufficient:       sitesData.filter(s => s.site_category === 'insufficient').length,
+      inefficient:        sitesData.filter(s => s.site_category === 'inefficient').length,
+      no_data:            sitesData.filter(s => s.site_category === 'no-data').length,
+    });
+    renderCards();
+    applyFilters();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('cardsGrid').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">⚠️</div><p>Failed to load data. Please refresh.</p></div>';
+  } finally {
+    hideLoading();
+  }
+}
+
+// ============================================================
+// KPI NUMBERS
+// ============================================================
+function setStatNumbers(stats) {
+  document.getElementById('stat-healthy').textContent      = stats.healthy;
+  document.getElementById('stat-critically').textContent   = stats.critically_replace;
+  document.getElementById('stat-poor').textContent         = stats.poor_replace;
+  document.getElementById('stat-insufficient').textContent = stats.insufficient;
+  document.getElementById('stat-inefficient').textContent  = stats.inefficient;
+  document.getElementById('stat-nodata').textContent       = stats.no_data;
+}
+
+function recalcStatNumbers() {
+  if (activeBatteryFilter === 'all') {
+    setStatNumbers({
+      healthy:            sitesData.filter(s => s.site_category === 'healthy').length,
+      critically_replace: sitesData.filter(s => s.site_category === 'critically-replace').length,
+      poor_replace:       sitesData.filter(s => s.site_category === 'poor-replace').length,
+      insufficient:       sitesData.filter(s => s.site_category === 'insufficient').length,
+      inefficient:        sitesData.filter(s => s.site_category === 'inefficient').length,
+      no_data:            sitesData.filter(s => s.site_category === 'no-data').length,
+    });
+    return;
+  }
+  const filtered = sitesData.filter(s => {
+    const bt = (s.battery_type || '').toLowerCase();
+    if (activeBatteryFilter === 'vrla')    return bt.includes('vrla');
+    if (activeBatteryFilter === 'lithium') return bt.includes('lithium') || bt.includes('li');
+    return true;
+  });
+  setStatNumbers({
+    healthy:            filtered.filter(s => s.site_category === 'healthy').length,
+    critically_replace: filtered.filter(s => s.site_category === 'critically-replace').length,
+    poor_replace:       filtered.filter(s => s.site_category === 'poor-replace').length,
+    insufficient:       filtered.filter(s => s.site_category === 'insufficient').length,
+    inefficient:        filtered.filter(s => s.site_category === 'inefficient').length,
+    no_data:            filtered.filter(s => s.site_category === 'no-data').length,
+  });
+}
+
+// ============================================================
+// RENDER CARDS
+// ============================================================
+function batteryTypeAttr(bt) {
+  bt = (bt || '').toLowerCase();
+  if (bt.includes('lithium') || bt.includes('li')) return 'lithium';
+  if (bt.includes('vrla')) return 'vrla';
+  return 'other';
+}
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  if (!sitesData.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">🔋</div><p>No battery sites found.</p></div>';
+    return;
+  }
+  grid.innerHTML = sitesData.map(site => buildCardHTML(site)).join('');
+}
+
+function buildCardHTML(site) {
+  const cat = site.site_category || 'no-data';
+  const bta = batteryTypeAttr(site.battery_type);
+  const conditions = site.assessment?.conditions_met || {};
+  const capPct = site.assessment?.capacity_analysis?.percentage || 0;
+
+  const badgeClass = {
+    'healthy':            'badge-healthy',
+    'critically-replace': 'badge-critically-replace',
+    'poor-replace':       'badge-poor-replace',
+    'insufficient':       'badge-insufficient',
+    'inefficient':        'badge-inefficient',
+    'no-data':            'badge-no-data',
+  }[cat] || 'badge-no-data';
+
+  const btLower = (site.battery_type || '').toLowerCase();
+  let btColor = 'color:var(--text-muted)';
+  if (btLower.includes('lithium') || btLower.includes('li')) btColor = 'color:#7c3aed';
+  else if (btLower.includes('vrla')) btColor = 'color:#2563eb';
+
+  // age box colours
+  let ageBg = 'rgba(107,114,128,0.08)';
+  let ageBorder = 'rgba(107,114,128,0.2)';
+  let ageColor = 'var(--text-muted)';
+  let ageBadge = '';
+  if (site.battery_age) {
+    if (site.battery_age > 5) {
+      ageBg = 'rgba(220,38,38,0.07)'; ageBorder = 'rgba(220,38,38,0.2)';
+      ageColor = 'var(--c-critical)';
+      ageBadge = `<span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(220,38,38,0.12);color:var(--c-critical);margin-top:4px;display:inline-block;">Replace</span>`;
+    } else if (site.battery_age > 3) {
+      ageBg = 'rgba(202,138,4,0.07)'; ageBorder = 'rgba(202,138,4,0.2)';
+      ageColor = 'var(--c-insufficient)';
+      ageBadge = `<span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(202,138,4,0.12);color:var(--c-insufficient);margin-top:4px;display:inline-block;">Monitor</span>`;
+    } else {
+      ageBg = 'rgba(22,163,74,0.07)'; ageBorder = 'rgba(22,163,74,0.2)';
+      ageColor = 'var(--c-healthy)';
+      ageBadge = `<span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;background:rgba(22,163,74,0.12);color:var(--c-healthy);margin-top:4px;display:inline-block;">Good</span>`;
+    }
+  }
+
+  // backup status
+  const bvs = site.backup_verification_status || 'no_data';
+  const bvClass = {
+    'verified': 'verified', 'exceeds_specification': 'verified',
+    'measured_only': 'measured', 'acceptable': 'acceptable',
+    'monitor': 'monitor', 'review': 'review',
+    'no_sessions': 'no-data', 'no_data': 'no-data',
+  }[bvs] || 'no-data';
+  const bvIcon = {
+    'verified': '✓', 'exceeds_specification': '✓',
+    'measured_only': '📊', 'acceptable': '✓',
+    'monitor': 'ⓘ', 'review': '⚠',
+  }[bvs] || '?';
+
+  let metricsHTML = '';
+  if (site.total_sessions_analyzed > 0) {
+    metricsHTML = `
+      <div class="status-metrics">
+        <div class="sm-box"><div class="sm-val">${site.longest_session_hours?.toFixed(1) ?? '—'} h</div><div class="sm-lbl">Longest</div></div>
+        <div class="sm-box"><div class="sm-val">${site.avg_session_hours?.toFixed(2) ?? '—'} h</div><div class="sm-lbl">Average</div></div>
+        <div class="sm-box"><div class="sm-val">${site.total_sessions_analyzed}</div><div class="sm-lbl">Sessions</div></div>
+      </div>`;
+  }
+
+  // charge/discharge rates
+  let ratesHTML = '';
+  const cr = site.charge_discharge_rates;
+  if (cr && cr.has_data) {
+    ratesHTML = `
+      <div>
+        <div class="sc-section-label"><i class="bi bi-lightning-charge"></i> Charge / Discharge</div>
+        <div class="rate-row">
+          <div class="rate-box discharge">
+            <div class="rate-icon">↓</div>
+            <div class="rate-info">
+              <div class="rate-lbl">Discharge</div>
+              <div class="rate-val">${cr.discharge_rate_per_10min.toFixed(4)} V/10min</div>
+            </div>
+            ${cr.time_to_depletion_hours ? `<span class="rate-badge">${cr.time_to_depletion_hours.toFixed(1)}h</span>` : ''}
+          </div>
+          <div class="rate-box charge">
+            <div class="rate-icon">↑</div>
+            <div class="rate-info">
+              <div class="rate-lbl">Charge</div>
+              <div class="rate-val">${cr.charge_rate_per_hour.toFixed(2)} V/hr</div>
+            </div>
+            ${cr.charge_duration ? `<span class="rate-badge">${cr.charge_duration.toFixed(1)}h</span>` : ''}
+          </div>
+        </div>
+        ${(cr.max_voltage > 0) ? `
+        <div class="voltage-row" style="margin-top:8px;">
+          <div class="volt-item"><div class="volt-label">Max V</div><div class="volt-value">${cr.max_voltage.toFixed(2)}</div></div>
+          <div class="volt-item"><div class="volt-label">Min V</div><div class="volt-value">${cr.min_voltage.toFixed(2)}</div></div>
+          <div class="volt-item"><div class="volt-label">Range</div><div class="volt-value">${(cr.max_voltage - cr.min_voltage).toFixed(2)}</div></div>
+          ${cr.discharge_efficiency && cr.discharge_efficiency !== 'N/A' ? `<div class="volt-item"><div class="volt-label">Efficiency</div><div class="volt-value" style="font-size:12px;">${cr.discharge_efficiency}</div></div>` : ''}
+        </div>` : ''}
+      </div>`;
+  }
+
+  // recommendations
+  let recHTML = '';
+  if (site.assessment?.recommendations?.length) {
+    recHTML = `
+      <div class="recommendations">
+        <div class="rec-title"><i class="bi bi-lightbulb"></i> Recommendations</div>
+        <ul class="rec-list">
+          ${site.assessment.recommendations.map(r => `<li>${r}</li>`).join('')}
+        </ul>
+      </div>`;
+  }
+
+  // conditions
+  const condDefs = [
+    { key: 'battery_type_identified', label: 'Type ID' },
+    { key: 'capacity_adequate',       label: 'Capacity' },
+    { key: 'backup_adequate',         label: 'Backup' },
+    { key: 'aging_acceptable',        label: 'Aging' },
+    { key: 'configuration_efficient', label: 'Config' },
+  ];
+  const condsHTML = condDefs.map(c => `
+    <div class="cond-item ${conditions[c.key] ? 'met' : 'unmet'}">
+      <span class="cond-icon">${conditions[c.key] ? '✓' : '✗'}</span>
+      <span>${c.label}</span>
+    </div>`).join('');
+
+  const banks = site.number_of_battery_banks || 0;
+  const parallel = (site.parallel || '').toLowerCase();
+  const parallelLabel = (parallel === 'yes' || parallel === 'y') ? '⚡ Parallel' : '→ Series';
+
+
+
+
+  let idcHTML = '';
+  const idc = site.latest_idc;
+  if (idc && idc.idc_sum !== undefined) {
+    idcHTML = `
+      <div>
+        <div class="sc-section-label"><i class="bi bi-speedometer2"></i> Latest Load Current</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+          <div class="info-box">
+            <div class="info-box-label">chanel 1</div>
+            <div class="info-box-value">${idc.idc1.toFixed(2)}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">chanel 2</div>
+            <div class="info-box-value">${idc.idc2.toFixed(2)}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">chanel 3</div>
+            <div class="info-box-value">${idc.idc3.toFixed(2)}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">cchanel 4</div>
+            <div class="info-box-value">${idc.idc4.toFixed(2)}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">Total</div>
+            <div class="info-box-value info">${idc.idc_sum.toFixed(2)}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+  
+  
+  
+
+
+
+  return `
+    <div class="site-card ${cat}" data-battery-type="${bta}">
+      <div class="sc-header">
+        <div class="sc-title">
+          <div class="sc-name" title="${site.site_name}">${site.site_name}</div>
+          <div class="sc-meta">
+            <span>ID: ${site.site_global_id || '—'}</span>
+            <span class="dot">·</span>
+            <span>${site.site_type || '—'}</span>
+            <span class="dot">·</span>
+            <span>${site.tenant_count} tenant${site.tenant_count !== 1 ? 's' : ''}${site.unique_operators && site.unique_operators.length ? ' (' + site.unique_operators.join(', ') + ')' : ''}</span>
+            <span class="dot">·</span>
+            <span>${site.has_dg ? 'DG' : 'Non-DG'}</span>
+          </div>
+        </div>
+        <span class="sc-badge ${badgeClass}">${site.assessment?.category || 'Unknown'}</span>
+      </div>
+
+      <div class="sc-body">
+        <div class="sc-row-3">
+          <div class="info-box">
+            <div class="info-box-label">Battery Type</div>
+            <div class="info-box-value" style="${btColor}">${site.battery_type || 'Unknown'}</div>
+          </div>
+          <div class="info-box" style="background:${ageBg};border-color:${ageBorder}">
+            <div class="info-box-label">Age</div>
+            <div class="info-box-value" style="color:${ageColor}">${site.year_display || site.year || 'N/A'}</div>
+            ${ageBadge}
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">Banks</div>
+            <div class="info-box-value info">${banks} bank${banks !== 1 ? 's' : ''}</div>
+            ${banks > 1 ? `<div style="font-size:9px;color:var(--c-inefficient);margin-top:2px;">${parallelLabel}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="sc-row-3">
+          <div class="info-box">
+            <div class="info-box-label">Installed</div>
+            <div class="info-box-value">${site.total_ah ? site.total_ah.toFixed(0) : '—'} AH</div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">Coverage</div>
+            <div class="info-box-value ${capPct >= 80 ? 'good' : capPct > 0 ? 'bad' : 'muted'}">
+              ${capPct > 0 ? capPct + '%' : '—'}
+            </div>
+          </div>
+          <div class="info-box">
+            <div class="info-box-label">Avg EB / day</div>
+            <div class="info-box-value ${site.avg_eb_hours > 0 ? '' : 'muted'}">
+              ${site.avg_eb_hours > 0 ? site.avg_eb_hours.toFixed(1) + ' h' : '—'}
+            </div>
+          </div>
+        </div>
+
+        <div class="status-bar ${bvClass}">
+          <div class="status-icon">${bvIcon}</div>
+          <div class="status-content">
+            <div class="status-title">${bvs.replace(/_/g,' ').toUpperCase()}</div>
+            <div class="status-msg">${site.backup_verification_message || 'No data available'}</div>
+            ${metricsHTML}
+          </div>
+        </div>
+
+        ${ratesHTML}
+
+        <div>
+          <div class="sc-section-label"><i class="bi bi-check2-circle"></i> Conditions</div>
+          <div class="conditions-grid">${condsHTML}</div>
+        </div>
+        
+        
+        ${idcHTML}
+        
+        <button class="expand-btn" onclick="goToDCM('${site.imei_number}')">
+          <i class="bi bi-box-arrow-up-right"></i> View Detailed DCEM Report
+        </button>
+
+        <button class="expand-btn" onclick="toggleDetails(this)">
+          <i class="bi bi-chevron-down"></i> View Recommendations
+        </button>
+        <div class="card-details" style="display:none">
+          ${recHTML || '<div style="font-size:12px;color:var(--text-muted);padding:8px 0;">No recommendations.</div>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function applyFilters() {
+  const cards = document.querySelectorAll('.site-card');
+  let count = 0;
+  cards.forEach(card => {
+    const bt  = card.dataset.batteryType;
+    const cc  = getCategoryFromCard(card);
+    const matchBT  = activeBatteryFilter === 'all'
+      || (activeBatteryFilter === 'vrla'    && bt === 'vrla')
+      || (activeBatteryFilter === 'lithium' && bt === 'lithium');
+    const matchCat = activeCategoryFilter === 'all' || cc === activeCategoryFilter;
+    if (matchBT && matchCat) { card.style.display = 'flex'; count++; }
+    else { card.style.display = 'none'; }
+  });
+  document.getElementById('visibleCount').textContent = count;
+  recalcStatNumbers();
+  updateActiveKPI();
+  updateFilterPills();
+}
+
+function getCategoryFromCard(card) {
+  for (const c of ['healthy','critically-replace','poor-replace','insufficient','inefficient','no-data']) {
+    if (card.classList.contains(c)) return c;
+  }
+  return 'other';
+}
+
+function toggleCategoryFilter(category) {
+  activeCategoryFilter = (activeCategoryFilter === category) ? 'all' : category;
+  applyFilters();
+}
+function clearCategoryFilter() { activeCategoryFilter = 'all'; applyFilters(); }
+
+function clearAllFilters() {
+  activeBatteryFilter  = 'all';
+  activeCategoryFilter = 'all';
+  pendingBatteryFilter = 'all';
+  document.querySelectorAll('.modal-option').forEach(o => o.classList.remove('selected'));
+  document.querySelector('.modal-option[data-filter="all"]').classList.add('selected');
+  applyFilters();
+}
+
+function updateActiveKPI() {
+  const catToKpi = {
+    'healthy': 'healthy', 'critically-replace': 'critically',
+    'poor-replace': 'poor', 'insufficient': 'insufficient',
+    'inefficient': 'inefficient', 'no-data': 'nodata',
+  };
+  document.querySelectorAll('.kpi-card').forEach(kc => kc.classList.remove('active'));
+  if (activeCategoryFilter !== 'all') {
+    const kpiClass = catToKpi[activeCategoryFilter];
+    if (kpiClass) document.querySelector(`.kpi-card.${kpiClass}`)?.classList.add('active');
+  }
+}
+
+function updateFilterPills() {
+  const btLabels = { all: 'All Batteries', vrla: 'VRLA Only', lithium: 'Lithium Only' };
+  const btIcons  = { all: 'bi-battery-charging', vrla: 'bi-battery-half', lithium: 'bi-lightning-charge' };
+  const pill = document.getElementById('batteryTypePill');
+  pill.innerHTML = `<i class="bi ${btIcons[activeBatteryFilter]}"></i> <span>${btLabels[activeBatteryFilter]}</span>`;
+
+  const catLabels = {
+    'healthy': 'Healthy', 'critically-replace': 'Critical',
+    'poor-replace': 'Poor', 'insufficient': 'Insufficient',
+    'inefficient': 'Inefficient', 'no-data': 'No Data',
+  };
+  const catPill = document.getElementById('categoryPill');
+  if (activeCategoryFilter !== 'all') {
+    document.getElementById('categoryText').textContent = catLabels[activeCategoryFilter] || activeCategoryFilter;
+    catPill.style.display = 'inline-flex';
+  } else {
+    catPill.style.display = 'none';
+  }
+}
+
+// ============================================================
+// BATTERY TYPE MODAL
+// ============================================================
+function selectModalFilter(el) {
+  document.querySelectorAll('.modal-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  pendingBatteryFilter = el.dataset.filter;
+}
+function applyBatteryFilter() {
+  activeBatteryFilter  = pendingBatteryFilter;
+  activeCategoryFilter = 'all';
+  document.getElementById('filterModal').classList.remove('active');
+  applyFilters();
+}
+function showBatteryModal() {
+  document.querySelectorAll('.modal-option').forEach(o => {
+    o.classList.toggle('selected', o.dataset.filter === activeBatteryFilter);
+  });
+  pendingBatteryFilter = activeBatteryFilter;
+  document.getElementById('filterModal').classList.add('active');
+}
+
+// ============================================================
+// EXPAND / COLLAPSE CARD
+// ============================================================
+function toggleDetails(btn) {
+  const details = btn.nextElementSibling;
+  const open = details.style.display !== 'none';
+  details.style.display = open ? 'none' : 'block';
+  btn.innerHTML = open
+    ? '<i class="bi bi-chevron-down"></i> View Recommendations'
+    : '<i class="bi bi-chevron-up"></i> Hide Recommendations';
+}
+
+
+function goToDCM(imei) {
+  if (!imei) {
+    alert('IMEI not available for this site.');
+    return;
+  }
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1; // JS months are 0-indexed
+  const url = `/dcem/monthly-report/?imei=${encodeURIComponent(imei)}&year=${year}&month=${month}`;
+  window.location.href = url;
+}
+
+
+
+// ============================================================
+// EXPORT
+// ============================================================
+function toggleExportMenu() { document.getElementById('exportMenu').classList.toggle('open'); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('.export-wrapper')) {
+    document.getElementById('exportMenu')?.classList.remove('open');
+  }
+});
+function exportToExcel(category) {
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('client_ctmids')) {
+    const value = params.get('client_ctmids');
+    params.delete('client_ctmids');
+    params.set('ctmids', value);
+  }
+  params.set('export_category', category);
+  
+  if (activeBatteryFilter !== 'all') {
+    params.set('battery_type', activeBatteryFilter);
+  }
+  
+  window.location.href = `/battery-health/export/?${params.toString()}`;
+  document.getElementById('exportMenu').classList.remove('open');
+}// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', fetchData);
+</script>
+</main>
+{% endblock body %}

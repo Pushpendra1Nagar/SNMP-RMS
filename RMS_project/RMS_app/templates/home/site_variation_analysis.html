@@ -1,0 +1,2079 @@
+<!-- ==================== SITE VARIATION ANALYSIS TEMPLATE WITH REAL-TIME ALARMS ==================== -->
+<!-- File: home/site_variation_analysis.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block div_class %}container-fluid{% endblock %}
+
+{% block body %}
+
+<!-- Remixicon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.min.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.2.1/dist/chartjs-plugin-zoom.min.js"></script>
+<style>
+    :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #fff;
+        --card-dark: #141f34;
+        --card-text-light: #233344;
+        --card-text-dark: #d5d9e4;
+        --card-border-light: #e4e8ef;
+        --card-border-dark: #364665;
+        --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+        --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+        --accent-primary: #89C2D9;
+        --accent-secondary: #61A5C2;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        background: var(--background-light);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        color: var(--card-text-light);
+    }
+    body.dark-mode {
+        background: var(--background-dark);
+        color: var(--card-text-dark);
+    }
+    hr {
+        margin: 0 !important;
+        background-color: #014F86 !important;
+        opacity: 0.25;
+    }
+    .main-content {
+        margin-left: 72px;
+        margin-top: -22px;
+        width: 100%;
+        max-width: calc(100vw - 72px);
+        transition: margin-left 0.3s;
+        background: var(--background-light);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+    }
+    .sidebar:hover ~ .main-content {
+        margin-left: 260px;
+        max-width: calc(100vw - 260px);
+    }
+    .dark-mode .main-content {
+        background: var(--background-dark);
+    }
+    .header-section {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .header-section {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .header-section h1 {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--card-text-light);
+        margin-bottom: 8px;
+    }
+    .dark-mode .header-section h1 {
+        color: var(--card-text-dark);
+    }
+    .header-section p {
+        color: #666;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+    .dark-mode .header-section p {
+        color: #999;
+    }
+    .filter-section {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .filter-section {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .filter-section h5 {
+        margin-bottom: 20px;
+        color: var(--card-text-light);
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .dark-mode .filter-section h5 {
+        color: var(--card-text-dark);
+    }
+    .form-control, .btn {
+        border-radius: 8px;
+        padding: 10px 16px;
+        border: 2px solid var(--card-border-light);
+        transition: all 0.3s;
+        background: var(--card-light);
+        color: var(--card-text-light);
+    }
+    .dark-mode .form-control {
+        background: #1e2936;
+        border-color: var(--card-border-dark);
+        color: var(--card-text-dark);
+    }
+    .form-control:focus {
+        border-color: var(--accent-secondary);
+        box-shadow: 0 0 0 0.2rem rgba(97, 165, 194, 0.25);
+        background: var(--card-light);
+    }
+    .dark-mode .form-control:focus {
+        background: #1e2936;
+    }
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: var(--card-text-light);
+    }
+    .dark-mode .form-label {
+        color: var(--card-text-dark);
+    }
+    .form-check-input {
+        cursor: pointer;
+    }
+    .btn-analyze {
+        background: var(--accent-secondary);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 10px 24px;
+        transition: all 0.3s;
+    }
+    .btn-analyze:hover {
+        background: #4A8BBE;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(97, 165, 194, 0.3);
+    }
+    .site-info-card {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .site-info-card {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .site-info-card h5 {
+        margin-bottom: 20px;
+        color: var(--card-text-light);
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .dark-mode .site-info-card h5 {
+        color: var(--card-text-dark);
+    }
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    .dark-mode .info-item {
+        background: #1e2936;
+    }
+    .info-item i {
+        font-size: 1.3rem;
+        margin-right: 12px;
+        color: var(--accent-secondary);
+    }
+    .info-item strong {
+        min-width: 90px;
+        color: #666;
+        font-size: 0.85rem;
+    }
+    .dark-mode .info-item strong {
+        color: #999;
+    }
+    .info-item div:last-child {
+        color: var(--card-text-light);
+    }
+    .dark-mode .info-item div:last-child {
+        color: var(--card-text-dark);
+    }
+    .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+    .stat-box {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 14px 10px;   /* was 20px */
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+    text-align: center;
+}
+    .stat-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(22, 36, 59, 0.3);
+    }
+    .dark-mode .stat-box {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .dark-mode .stat-box:hover {
+        box-shadow: 0 4px 12px rgba(10, 24, 48, 0.2);
+    }
+    .stat-box .icon {
+    font-size: 1.4rem;   /* was 2rem */
+    margin-bottom: 8px;
+    opacity: 0.3;
+    color: var(--accent-secondary);
+}
+    .stat-box .value {
+    font-size: 1.3rem;   /* was 2rem */
+    font-weight: 700;
+    color: var(--card-text-light);
+    margin-bottom: 5px;
+}
+    .dark-mode .stat-box .value {
+        color: var(--card-text-dark);
+    }
+    .stat-box .label {
+    color: #666;
+    font-size: 0.7rem;   /* was 0.85rem */
+}
+    .dark-mode .stat-box .label {
+        color: #999;
+    }
+    .chart-card {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .chart-card {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .chart-card h5 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--card-text-light);
+    }
+    .dark-mode .chart-card h5 {
+        color: var(--card-text-dark);
+    }
+    .chart-container {
+        position: relative;
+        height: 400px;
+        width: 100%;
+    }
+    .zoom-controls {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    .zoom-btn {
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: 2px solid var(--accent-secondary);
+        background: var(--card-light);
+        color: var(--accent-secondary);
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    .zoom-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+    .dark-mode .zoom-btn {
+        background: var(--card-dark);
+    }
+    .zoom-btn:hover:not(:disabled) {
+        background: var(--accent-secondary);
+        color: white;
+    }
+    .timeline-card {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .timeline-card {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    .loading-content {
+        text-align: center;
+        color: white;
+    }
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid rgba(255,255,255,0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    .table-responsive {
+        overflow-x: auto;
+    }
+    .table {
+        margin: 0;
+    }
+    .table thead th {
+        background: #A9D6E5;
+        font-weight: 600;
+        color: var(--card-text-light);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px;
+        border: none;
+    }
+    .dark-mode .table thead th {
+        background: #364665;
+        color: var(--card-text-dark);
+    }
+    .table tbody tr {
+        border-bottom: 1px solid var(--card-border-light);
+    }
+    .dark-mode .table tbody tr {
+        border-bottom: 1px solid var(--card-border-dark);
+    }
+    
+    .table tbody tr:hover {
+        background: rgba(137, 194, 217, 0.1);
+    }
+    .dark-mode .table tbody tr:hover {
+        background: rgba(137, 194, 217, 0.15);
+    }
+    .dark-mode .table tbody tr:hover td {
+        color: var(--card-text-dark);
+    }
+    .table td {
+        padding: 12px;
+        font-size: 0.85rem;
+        color: var(--card-text-light);
+    }
+    .dark-mode .table td {
+        color: var(--card-text-dark);
+    }
+    .badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+    .bg-danger {
+        background: rgba(220, 53, 69, 0.1) !important;
+        color: #dc3545 !important;
+    }
+    .bg-success {
+        background: rgba(40, 167, 69, 0.1) !important;
+        color: #28a745 !important;
+    }
+    .bg-warning {
+        background: rgba(255, 193, 7, 0.1) !important;
+        color: #ffc107 !important;
+    }
+    .bg-info {
+        background: rgba(23, 162, 184, 0.1) !important;
+        color: #17a2b8 !important;
+    }
+    .bg-primary {
+        background: rgba(97, 165, 194, 0.1) !important;
+        color: var(--accent-secondary) !important;
+    }
+    .modal-content {
+        background: var(--card-light);
+        border: 1px solid var(--card-border-light);
+        border-radius: 12px;
+    }
+    .dark-mode .modal-content {
+        background: var(--card-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .modal-header {
+        border-bottom: 1px solid var(--card-border-light);
+        padding: 20px;
+    }
+    .dark-mode .modal-header {
+        border-bottom: 1px solid var(--card-border-dark);
+    }
+    .modal-title {
+        color: var(--card-text-light);
+        font-weight: 600;
+    }
+    .dark-mode .modal-title {
+        color: var(--card-text-dark);
+    }
+    .modal-body {
+        padding: 20px;
+    }
+    .modal-footer {
+        border-top: 1px solid var(--card-border-light);
+        padding: 20px;
+    }
+    .dark-mode .modal-footer {
+        border-top: 1px solid var(--card-border-dark);
+    }
+    .date-filter-checkbox {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 2px solid var(--card-border-light);
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .dark-mode .date-filter-checkbox {
+        background: #1e2936;
+        border-color: var(--card-border-dark);
+    }
+    .date-filter-checkbox:hover {
+        border-color: var(--accent-secondary);
+    }
+    .date-filter-checkbox.selected {
+        background: var(--accent-secondary);
+        color: white;
+        border-color: var(--accent-secondary);
+    }
+    .date-filter-checkbox input {
+        margin-right: 8px;
+    }
+    .priority-badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 5px;
+    }
+    .priority-1 { background: #dc3545; color: white; }
+    .priority-2 { background: #ffc107; color: #000; }
+    .priority-3 { background: #17a2b8; color: white; }
+    .priority-4 { background: #6c757d; color: white; }
+    .alarm-source-badge {
+        font-size: 0.7rem;
+        padding: 2px 6px;
+        border-radius: 8px;
+        margin-left: 5px;
+    }
+    .source-rms {
+        background: rgba(97, 165, 194, 0.2);
+        color: var(--accent-secondary);
+        border: 1px solid var(--accent-secondary);
+    }
+    .source-realtime {
+        background: rgba(40, 167, 69, 0.2);
+        color: #28a745;
+        border: 1px solid #28a745;
+    }
+    .realtime-alarm-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+        animation: pulse 2s infinite;
+    }
+    .realtime-alarm-indicator.active {
+        background: #28a745;
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    /* PAGINATION FIX: new styles for pagination controls */
+    .pagination-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .pagination-info {
+        font-size: 0.85rem;
+        color: #666;
+    }
+    .dark-mode .pagination-info {
+        color: #999;
+    }
+    .pagination-buttons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    .page-size-select {
+        width: auto;
+        min-width: 110px;
+        padding: 6px 10px !important;
+        font-size: 0.8rem !important;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1100px) {
+        .main-content {
+            margin-left: 72px;
+            max-width: calc(100vw - 72px);
+        }
+        .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+    }
+        .stat-box .value {
+            font-size: 1.8rem;
+        }
+        .chart-container {
+            height: 500px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+            padding: 15px;
+        }
+        .sidebar:hover ~ .main-content {
+            margin-left: 0 !important;
+            max-width: 100% !important;
+        }
+        .header-section, .filter-section, .site-info-card, .chart-card, .timeline-card {
+            padding: 20px;
+        }
+        .header-section h1 {
+            font-size: 20px;
+        }
+        .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 15px;
+    }
+        .stat-box .value {
+            font-size: 1.6rem;
+        }
+        .stat-box .icon {
+            font-size: 1.5rem;
+        }
+        .chart-container {
+            height: 400px;
+        }
+        .zoom-controls {
+            gap: 8px;
+        }
+        .zoom-btn {
+            padding: 5px 10px;
+            font-size: 0.75rem;
+        }
+        .table thead th,
+        .table td {
+            font-size: 0.75rem;
+            padding: 10px 8px;
+        }
+    }
+
+    @media (max-width: 500px) {
+        .main-content {
+            padding: 10px;
+        }
+        .header-section, .filter-section, .site-info-card, .chart-card, .timeline-card {
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .header-section h1 {
+            font-size: 18px;
+        }
+        .header-section p {
+            font-size: 0.85rem;
+        }
+        .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+        .stat-box {
+            padding: 15px;
+        }
+        .stat-box .value {
+            font-size: 1.4rem;
+        }
+        .stat-box .label {
+            font-size: 0.75rem;
+        }
+        .stat-box .icon {
+            font-size: 1.3rem;
+        }
+        .chart-container {
+            height: 350px;
+        }
+        .form-control, .btn {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+        .btn-analyze {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+        .zoom-btn {
+            padding: 4px 8px;
+            font-size: 0.7rem;
+        }
+        .info-item {
+            padding: 10px;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .info-item i {
+            margin-bottom: 5px;
+        }
+        .table thead th,
+        .table td {
+            font-size: 0.7rem;
+            padding: 8px 6px;
+        }
+        .pagination-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .pagination-buttons {
+            justify-content: center;
+        }
+    }
+    
+        .initial-message-card {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px 15px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    text-align: center;
+}
+
+.dark-mode .initial-message-card {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+}
+
+.initial-message-card i {
+    font-size: 4rem;
+    color: var(--accent-secondary);
+    margin-bottom: 20px;
+    opacity: 0.6;
+}
+
+.initial-message-card h3 {
+    color: var(--card-text-light);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.dark-mode .initial-message-card h3 {
+    color: var(--card-text-dark);
+}
+
+.initial-message-card p {
+    color: #666;
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+.dark-mode .initial-message-card p {
+    color: #999;
+}
+
+.initial-message-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.initial-message-card ul li {
+    padding: 8px 0;
+    color: var(--card-text-light);
+}
+
+.dark-mode .initial-message-card ul li {
+    color: var(--card-text-dark);
+}
+
+.initial-message-card ul li i {
+    font-size: 1rem;
+    color: var(--accent-secondary);
+    margin-right: 10px;
+}
+
+.ul-flex{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+
+</style>
+
+<main class="main-content">
+     {% include "filters/filters.html" %}
+    <div class="header-section">
+        <h1><i class="fas fa-chart-line"></i> Site Variation Analysis</h1>
+        <p>Real-time monitoring of battery voltage, power status transitions, alarm durations and correlations with real-time alarm data</p>
+    </div>
+    
+    <div id="initialMessage" class="initial-message-card">
+    <i class="fas fa-search-location"></i>
+    <!--<h3>Welcome to Site Variation Analysis</h3>-->
+    <p>Please provide at least one of the following identifiers to analyze site data:</p>
+    <ul class="ul-flex">
+        <li><i class="fas fa-check-circle"></i> Site ID</li>
+        <li><i class="fas fa-check-circle"></i> Global ID</li>
+        <li><i class="fas fa-check-circle"></i> IMEI</li>
+        <li><i class="fas fa-check-circle"></i> Site Name</li>
+        
+    </ul>
+    <p style="margin-top: 20px; font-size: 0.9rem;">
+        Use the filters above to enter your search criteria and click the Search button
+    </p>
+</div>
+
+  
+<div id="resultsSection" style="display: none;">
+        <div class="site-info-card">
+            <h5><i class="fas fa-info-circle"></i> Site Information</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>Site ID</strong>
+                            <div id="info_site_id">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-item">
+                        <i class="fas fa-building"></i>
+                        <div>
+                            <strong>Site Name</strong>
+                            <div id="info_site_name">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-item">
+                        <i class="fas fa-globe"></i>
+                        <div>
+                            <strong>Global ID</strong>
+                            <div id="info_global_id">-</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-item">
+                        <i class="fas fa-sim-card"></i>
+                        <div>
+                            <strong>IMEI</strong>
+                            <div id="info_imei">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-calendar-check"></i></div>
+                <div class="value" id="stat_days_available">0</div>
+                <div class="label">Days of Data Available</div>
+            </div>
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-database"></i></div>
+                <div class="value" id="stat_data_since" style="font-size: 1.3rem;">-</div>
+                <div class="label">Data Available Since</div>
+            </div>
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="value" id="stat_mains_fail">0</div>
+                <div class="label">Mains Fail Events</div>
+            </div>
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-battery-three-quarters"></i></div>
+                <div class="value" id="stat_battery_events">0</div>
+                <div class="label">Battery Mode Events</div>
+            </div>
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-gas-pump"></i></div>
+                <div class="value" id="stat_dg_events">0</div>
+                <div class="label">DG Run Events</div>
+            </div>
+            <!--<div class="stat-box">-->
+            <!--    <div class="icon"><i class="fas fa-bell"></i></div>-->
+            <!--    <div class="value" id="stat_realtime_alarms">0</div>-->
+            <!--    <div class="label">Real-Time Alarms</div>-->
+            <!--</div>-->
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-battery-half"></i></div>
+                <div class="value" id="stat_avg_voltage">0V</div>
+                <div class="label">Average Battery Voltage</div>
+            </div>
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-arrow-up"></i></div>
+                <div class="value" id="stat_max_voltage">0V</div>
+                <div class="label">Maximum Voltage</div>
+            </div>
+            <div class="stat-box">
+                <div class="icon"><i class="fas fa-arrow-down"></i></div>
+                <div class="value" id="stat_min_voltage">0V</div>
+                <div class="label">Minimum Voltage</div>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h5 style="margin: 0;"><i class="fas fa-chart-area"></i> Battery Voltage, Power Status & Alarm Duration Timeline</h5>
+                    <small id="dataPointsInfo" style="color: #666; font-size: 0.8rem; display: block; margin-top: 5px;">
+                        <i class="fas fa-check-circle"></i> Displaying all data points. Use scroll wheel or pinch to zoom, drag to pan.
+                    </small>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <label class="form-label" style="margin: 0;">Date:</label>
+                    <select id="dateFilter" class="form-control" style="width: auto; min-width: 150px;">
+                        <option value="all">All Dates</option>
+                    </select>
+                    <label class="form-label" style="margin: 0;">Hour:</label>
+                    <select id="hourFilter" class="form-control" style="width: auto; min-width: 120px;">
+                        <option value="all">All Hours</option>
+                    </select>
+                    <button class="btn btn-analyze" id="exportBtn" style="padding: 8px 16px;">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                    <button class="btn btn-analyze" id="viewDetailedTimelineBtn" style="padding: 6px 12px;">
+                        <i class="fas fa-external-link-alt"></i> View Detailed Timeline
+                    </button>
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <span style="color: #28a745; font-weight: 600;"><i class="fas fa-circle"></i> Mains</span>
+                <span style="color: #ffc107; font-weight: 600; margin-left: 20px;"><i class="fas fa-circle"></i> Battery</span>
+                <span style="color: #dc3545; font-weight: 600; margin-left: 20px;"><i class="fas fa-circle"></i> DG</span>
+                <span style="color: #ff6b6b; font-weight: 600; margin-left: 20px;"><i class="fas fa-hourglass-half"></i> Alarm Duration</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="voltageChart"></canvas>
+            </div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" id="zoomIn"><i class="fas fa-search-plus"></i> Zoom In</button>
+                <button class="zoom-btn" id="zoomOut"><i class="fas fa-search-minus"></i> Zoom Out</button>
+                <button class="zoom-btn" id="resetZoom"><i class="fas fa-compress-arrows-alt"></i> Reset Zoom</button>
+                <button class="zoom-btn" id="panLeft"><i class="fas fa-arrow-left"></i> Pan Left</button>
+                <button class="zoom-btn" id="panRight"><i class="fas fa-arrow-right"></i> Pan Right</button>
+            </div>
+        </div>
+
+        <div class="modal fade" id="detailedTimelineModal" tabindex="-1" aria-labelledby="detailedTimelineModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="detailedTimelineModalLabel">
+                            <i class="fas fa-filter"></i> Detailed Event Timeline Filters
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label">Select Date Range</label>
+                                    <div id="dateRangeFilters" class="d-flex flex-wrap gap-2">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="selectAllDates">
+                                        <label class="form-check-label" for="selectAllDates">
+                                            Select All Dates
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-analyze" id="viewTimelineWithFilters">
+                            <i class="fas fa-external-link-alt"></i> View Detailed Timeline
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="timeline-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                <h5 style="margin: 0;"><i class="fas fa-list"></i> Detailed Alarm Log</h5>
+                <!-- PAGINATION FIX: page size selector -->
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label class="form-label" style="margin: 0;">Per page:</label>
+                    <select id="alarmPageSizeSelect" class="form-control page-size-select">
+                        <option value="50">50</option>
+                        <option value="100" selected>100</option>
+                        <option value="200">200</option>
+                        <option value="500">500</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Alarm Type</th>
+                            <th>Status</th>
+                            <th>Duration</th>
+                            <th>Battery Voltage</th>
+                            <th>Source</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alarmTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- PAGINATION FIX: pagination controls block -->
+            <div class="pagination-controls" id="alarmPaginationControls">
+                <div class="pagination-info" id="alarmPageInfo">No data</div>
+                <div class="pagination-buttons">
+                    <button class="zoom-btn" id="firstAlarmPage" disabled><i class="fas fa-angle-double-left"></i></button>
+                    <button class="zoom-btn" id="prevAlarmPage" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+                    <button class="zoom-btn" id="nextAlarmPage" disabled>Next <i class="fas fa-chevron-right"></i></button>
+                    <button class="zoom-btn" id="lastAlarmPage" disabled><i class="fas fa-angle-double-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="loadingOverlay" class="loading-screen" style="display: none;">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <h4>Analyzing Site Data...</h4>
+        <p>Please wait while we fetch and correlate voltage and alarm data</p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    let voltageChart = null;
+    let allTimelineEvents = [];
+    let currentData = null;
+    let allCorrelationData = [];
+    let allAlarmDurations = [];
+    let availableDates = [];
+    let selectedDates = [];
+
+    // PAGINATION FIX: new state variables
+    let currentAlarmPage = 1;
+    let alarmPageSize = 100;
+    let totalAlarmPages = 1;
+    let totalAlarmEvents = 0;
+    let currentFilters = {}; // remembers last-used filters so pagination clicks can refetch without re-reading the DOM
+    
+    document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        const today = new Date();
+        const fiveDaysAgo = new Date(today);
+        fiveDaysAgo.setDate(today.getDate() - 4);
+        
+        const endDateInput = document.getElementById('filter-date-to');
+        const startDateInput = document.getElementById('filter-date-from');
+        
+        if (endDateInput && !endDateInput.value) {
+            endDateInput.valueAsDate = today;
+        }
+        if (startDateInput && !startDateInput.value) {
+            startDateInput.valueAsDate = fiveDaysAgo;
+        }
+    }, 500);
+});
+    
+    document.getElementById('viewDetailedTimelineBtn').addEventListener('click', function() {
+        showDetailedTimelineModal();
+    });
+
+    function showDetailedTimelineModal() {
+        if (!currentData) {
+            alert('Please analyze a site first to view detailed timeline.');
+            return;
+        }
+        availableDates = extractAvailableDates(allCorrelationData);
+        populateDateFilters(availableDates);
+        const modal = new bootstrap.Modal(document.getElementById('detailedTimelineModal'));
+        modal.show();
+    }
+
+    function extractAvailableDates(correlationData) {
+        const uniqueDates = new Set();
+        correlationData.forEach(d => {
+            const date = new Date(d.timestamp).toLocaleDateString('en-CA');
+            uniqueDates.add(date);
+        });
+        return Array.from(uniqueDates).sort();
+    }
+
+    function populateDateFilters(dates) {
+        const container = document.getElementById('dateRangeFilters');
+        container.innerHTML = '';
+        dates.forEach(date => {
+            const dateObj = new Date(date + 'T00:00:00');
+            const displayDate = dateObj.toLocaleDateString('en-US', {
+                weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+            });
+            const checkboxId = `date_${date.replace(/-/g, '')}`;
+            const checkboxDiv = document.createElement('div');
+            checkboxDiv.className = 'date-filter-checkbox';
+            checkboxDiv.innerHTML = `
+                <input type="checkbox" class="form-check-input date-checkbox" id="${checkboxId}" value="${date}">
+                <label class="form-check-label" for="${checkboxId}">${displayDate}</label>
+            `;
+            container.appendChild(checkboxDiv);
+        });
+        document.querySelectorAll('.date-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('change', function() { updateSelectedDates(); });
+        });
+        document.getElementById('selectAllDates').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.date-checkbox');
+            checkboxes.forEach(checkbox => { checkbox.checked = this.checked; });
+            updateSelectedDates();
+        });
+        updateSelectedDates();
+    }
+
+    function updateSelectedDates() {
+        selectedDates = [];
+        document.querySelectorAll('.date-checkbox:checked').forEach(checkbox => {
+            selectedDates.push(checkbox.value);
+        });
+        const totalDates = document.querySelectorAll('.date-checkbox').length;
+        const checkedDates = document.querySelectorAll('.date-checkbox:checked').length;
+        document.getElementById('selectAllDates').checked = totalDates > 0 && totalDates === checkedDates;
+    }
+
+    document.getElementById('viewTimelineWithFilters').addEventListener('click', function() {
+        navigateToDetailedTimeline();
+    });
+
+function navigateToDetailedTimeline() {
+    if (selectedDates.length === 0) {
+        alert('Please select at least one date to view the detailed timeline.');
+        return;
+    }
+    
+    const detailedTimelineData = {
+        site_info: currentData.site_info,
+        selected_dates: selectedDates,
+        correlation_data: allCorrelationData.filter(d => {
+            const dataDate = new Date(d.timestamp).toLocaleDateString('en-CA');
+            return selectedDates.includes(dataDate);
+        }),
+        date_range: currentData.date_range,
+        filters: {
+            site_id: document.getElementById('filter-site-id')?.value || '',
+            global_id: document.getElementById('filter-global-id')?.value || '',
+            imei: document.getElementById('filter-imei')?.value || '',
+            site_name: document.getElementById('filter-site-name')?.value || '',
+            start_date: document.getElementById('filter-date-from')?.value || '',
+            end_date: document.getElementById('filter-date-to')?.value || '',
+            alarm_type: document.getElementById('filter-alarm-type')?.value || 'all'
+        }
+    };
+    
+    sessionStorage.setItem('detailedTimelineData', JSON.stringify(detailedTimelineData));
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('detailedTimelineModal'));
+    modal.hide();
+    window.open('/detailed-event-timeline/');
+}
+
+    document.getElementById('dateFilter').addEventListener('change', applyChartFilters);
+    document.getElementById('hourFilter').addEventListener('change', applyChartFilters);
+    
+    function applyChartFilters() {
+        const selectedDate = document.getElementById('dateFilter').value;
+        const selectedHour = document.getElementById('hourFilter').value;
+        let filteredData = allCorrelationData;
+        if (selectedDate !== 'all') {
+            filteredData = filteredData.filter(d => {
+                const dataDate = new Date(d.timestamp).toLocaleDateString('en-CA');
+                return dataDate === selectedDate;
+            });
+        }
+        if (selectedHour !== 'all') {
+            const hourNum = parseInt(selectedHour);
+            filteredData = filteredData.filter(d => {
+                const dataHour = new Date(d.timestamp).getHours();
+                return dataHour === hourNum;
+            });
+        }
+        if (selectedDate !== 'all') {
+            populateHourFilter(selectedDate);
+        } else {
+            populateHourFilter(null);
+        }
+        renderVoltageChart(filteredData);
+    }
+    
+    function populateHourFilter(selectedDate) {
+        const hourFilter = document.getElementById('hourFilter');
+        const currentHour = hourFilter.value;
+        hourFilter.innerHTML = '<option value="all">All Hours</option>';
+        let dataToCheck = allCorrelationData;
+        if (selectedDate) {
+            dataToCheck = allCorrelationData.filter(d => {
+                const dataDate = new Date(d.timestamp).toLocaleDateString('en-CA');
+                return dataDate === selectedDate;
+            });
+        }
+        const uniqueHours = new Set();
+        dataToCheck.forEach(d => {
+            const hour = new Date(d.timestamp).getHours();
+            uniqueHours.add(hour);
+        });
+        const sortedHours = Array.from(uniqueHours).sort((a, b) => a - b);
+        sortedHours.forEach(hour => {
+            const option = document.createElement('option');
+            option.value = hour;
+            option.textContent = `${hour.toString().padStart(2, '0')}:00 - ${hour.toString().padStart(2, '0')}:59`;
+            hourFilter.appendChild(option);
+        });
+        if (sortedHours.includes(parseInt(currentHour))) {
+            hourFilter.value = currentHour;
+        }
+    }
+    
+    // Zoom controls
+    document.getElementById('zoomIn').addEventListener('click', () => {
+        if (voltageChart) voltageChart.zoom(1.2);
+    });
+    document.getElementById('zoomOut').addEventListener('click', () => {
+        if (voltageChart) voltageChart.zoom(0.8);
+    });
+    document.getElementById('resetZoom').addEventListener('click', () => {
+        if (voltageChart) voltageChart.resetZoom();
+    });
+    document.getElementById('panLeft').addEventListener('click', () => {
+        if (voltageChart) voltageChart.pan({x: 100}, undefined, 'default');
+    });
+    document.getElementById('panRight').addEventListener('click', () => {
+        if (voltageChart) voltageChart.pan({x: -100}, undefined, 'default');
+    });
+
+    // PAGINATION FIX: builds URLSearchParams from currentFilters (used by pagination clicks)
+    function buildParamsFromCurrentFilters(page, pageSize) {
+        const params = new URLSearchParams();
+        if (currentFilters.siteId) params.append('site_id', currentFilters.siteId);
+        if (currentFilters.globalId) params.append('global_id', currentFilters.globalId);
+        if (currentFilters.imei) params.append('imei', currentFilters.imei);
+        if (currentFilters.siteName) params.append('site_name', currentFilters.siteName);
+        if (currentFilters.startDate) params.append('start_date', currentFilters.startDate);
+        if (currentFilters.endDate) params.append('end_date', currentFilters.endDate);
+        params.append('include_realtime_alarms', currentFilters.includeRealtimeAlarms);
+        params.append('page', page);
+        params.append('page_size', pageSize);
+        return params;
+    }
+
+    // PAGINATION FIX: fetchSiteData now takes a page argument, defaults to 1 (new search)
+    async function fetchSiteData(page = 1) {
+        const siteId = document.getElementById('filter-site-id')?.value || '';
+        const globalId = document.getElementById('filter-global-id')?.value || '';
+        const imei = document.getElementById('filter-imei')?.value || '';
+        const siteName = document.getElementById('filter-site-name')?.value || '';
+        const startDate = document.getElementById('filter-date-from')?.value || '';
+        const endDate = document.getElementById('filter-date-to')?.value || '';
+        const alarmType = document.getElementById('filter-alarm-type')?.value || 'all';
+
+        const includeRealtimeAlarms = (alarmType === 'all' || alarmType === 'tpms');
+
+        if (!siteId && !globalId && !imei && !siteName) {
+            alert('Please provide at least one filter (Site ID, Global ID, or IMEI)');
+            return;
+        }
+
+        // PAGINATION FIX: remember filters for reuse by pagination controls
+        currentFilters = { siteId, globalId, imei, siteName, startDate, endDate, includeRealtimeAlarms };
+        currentAlarmPage = page;
+
+        const params = buildParamsFromCurrentFilters(page, alarmPageSize);
+
+        document.getElementById('loadingOverlay').style.display = 'flex';
+
+        try {
+            const response = await fetch(`/api/site-variation-data/?${params.toString()}`);
+
+            if (response.status === 401) {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                alert('Session expired. Please login again.');
+                window.location.replace('');
+                return;
+            }
+
+            const data = await response.json();
+            currentData = data;
+            displayResults(data);
+            document.getElementById('resultsSection').style.display = 'block';
+
+            // PAGINATION FIX: on a fresh search (page 1), also grab the full unpaginated
+            // alarm set separately so the chart's duration bars aren't limited to page 1 only
+            if (page === 1) {
+                fetchAllAlarmsForChart();
+            }
+        } catch (error) {
+            if (error.message && error.message.toLowerCase().includes('unauthorized')) {
+                document.getElementById('loadingOverlay').style.display = 'none';
+                alert('Session expired. Please login again.');
+                window.location.replace('');
+                return;
+            }
+        } finally {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+    }
+
+    // PAGINATION FIX: fetches ALL alarms (unpaginated) purely to feed chart duration bars.
+    // Table stays paginated separately via fetchAlarmTablePage().
+    async function fetchAllAlarmsForChart() {
+        const params = buildParamsFromCurrentFilters(1, 100000); // effectively "all"
+
+        try {
+            const response = await fetch(`/api/site-variation-data/?${params.toString()}`);
+            const data = await response.json();
+            allAlarmDurations = data.detailed_alarms; // full list, used only for chart bars
+            renderVoltageChart(allCorrelationData);   // re-render chart now that full alarm data is available
+        } catch (error) {
+            console.error('Could not fetch full alarm set for chart:', error);
+        }
+    }
+
+    // PAGINATION FIX: lightweight fetch that only refreshes the alarm table + pagination controls
+    async function fetchAlarmTablePage(page) {
+        const params = buildParamsFromCurrentFilters(page, alarmPageSize);
+
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        try {
+            const response = await fetch(`/api/site-variation-data/?${params.toString()}`);
+            const data = await response.json();
+            currentAlarmPage = data.pagination.current_page;
+            totalAlarmPages = data.pagination.total_pages;
+            totalAlarmEvents = data.pagination.total_events;
+            renderAlarmTable(data.detailed_alarms);
+            renderPaginationControls(data.pagination);
+            if (currentData) {
+                currentData.detailed_alarms = data.detailed_alarms; // keep PDF export in sync with visible page
+            }
+        } catch (error) {
+            console.error('Error fetching alarm page:', error);
+        } finally {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+    }
+
+    // PAGINATION FIX: renders the Prev/Next/First/Last buttons + page info text
+    function renderPaginationControls(pagination) {
+        const infoEl = document.getElementById('alarmPageInfo');
+        const firstBtn = document.getElementById('firstAlarmPage');
+        const prevBtn = document.getElementById('prevAlarmPage');
+        const nextBtn = document.getElementById('nextAlarmPage');
+        const lastBtn = document.getElementById('lastAlarmPage');
+
+        if (pagination.total_events === 0) {
+            infoEl.textContent = 'No alarms found';
+        } else {
+            const startItem = (pagination.current_page - 1) * pagination.page_size + 1;
+            const endItem = Math.min(pagination.current_page * pagination.page_size, pagination.total_events);
+            infoEl.textContent = `Showing ${startItem}-${endItem} of ${pagination.total_events} alarms (page ${pagination.current_page} of ${pagination.total_pages})`;
+        }
+
+        firstBtn.disabled = !pagination.has_prev;
+        prevBtn.disabled = !pagination.has_prev;
+        nextBtn.disabled = !pagination.has_next;
+        lastBtn.disabled = !pagination.has_next;
+    }
+
+    // PAGINATION FIX: pagination button handlers
+    document.getElementById('firstAlarmPage').addEventListener('click', () => {
+        if (currentAlarmPage !== 1) fetchAlarmTablePage(1);
+    });
+    document.getElementById('prevAlarmPage').addEventListener('click', () => {
+        if (currentAlarmPage > 1) fetchAlarmTablePage(currentAlarmPage - 1);
+    });
+    document.getElementById('nextAlarmPage').addEventListener('click', () => {
+        if (currentAlarmPage < totalAlarmPages) fetchAlarmTablePage(currentAlarmPage + 1);
+    });
+    document.getElementById('lastAlarmPage').addEventListener('click', () => {
+        if (currentAlarmPage !== totalAlarmPages) fetchAlarmTablePage(totalAlarmPages);
+    });
+
+    // PAGINATION FIX: page size selector - refetches page 1 with new size
+    document.getElementById('alarmPageSizeSelect').addEventListener('change', function() {
+        alarmPageSize = parseInt(this.value);
+        if (currentData) {
+            fetchAlarmTablePage(1);
+        }
+    });
+
+    // Handle form submission from filters.html
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            const filterForm = document.querySelector('form[method="GET"]');
+            const searchBtn = document.querySelector('.btn-search');
+
+            if (searchBtn) {
+                searchBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    fetchSiteData(1); // PAGINATION FIX: always reset to page 1 on new search
+                });
+            }
+
+            if (filterForm) {
+                filterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    fetchSiteData(1); // PAGINATION FIX: reset to page 1
+                });
+            }
+
+            // Auto-fill and auto-load data if filters exist in localStorage
+            const savedFilters = JSON.parse(localStorage.getItem('persistentFilters'));
+            if (savedFilters) {
+                if (savedFilters.site_id && document.getElementById('filter-site-id')) {
+                    document.getElementById('filter-site-id').value = savedFilters.site_id;
+                }
+                if (savedFilters.global_id && document.getElementById('filter-global-id')) {
+                    document.getElementById('filter-global-id').value = savedFilters.global_id;
+                }
+                if (savedFilters.imei && document.getElementById('filter-imei')) {
+                    document.getElementById('filter-imei').value = savedFilters.imei;
+                }
+                if (savedFilters.site_name && document.getElementById('filter-site-name')) {
+                    document.getElementById('filter-site-name').value = savedFilters.site_name;
+                }
+
+                if (savedFilters.site_id || savedFilters.global_id || savedFilters.imei || savedFilters.site_name) {
+                    console.log('Auto-loading with saved filters');
+                    fetchSiteData(1); // PAGINATION FIX: reset to page 1
+                }
+            }
+        }, 500);
+    });
+
+    function displayResults(data) {
+        document.getElementById('initialMessage').style.display = 'none';
+        document.getElementById('resultsSection').style.display = 'block';
+        document.getElementById('info_site_id').textContent = data.site_info.site_id;
+        document.getElementById('info_site_name').textContent = data.site_info.site_name;
+        document.getElementById('info_global_id').textContent = data.site_info.global_id;
+        document.getElementById('info_imei').textContent = data.site_info.imei;
+        document.getElementById('stat_days_available').textContent = data.data_availability.total_days_available;
+        document.getElementById('stat_data_since').textContent = data.data_availability.oldest_data_display;
+        document.getElementById('stat_mains_fail').textContent = data.alarm_summary.mains_fail_count;
+        document.getElementById('stat_battery_events').textContent = data.alarm_summary.battery_events_count;
+        document.getElementById('stat_dg_events').textContent = data.alarm_summary.dg_events_count;
+        // document.getElementById('stat_realtime_alarms').textContent = data.alarm_summary.realtime_alarm_stats?.total_realtime_alarms || 0;
+        document.getElementById('stat_avg_voltage').textContent = data.voltage_statistics.avg_voltage.toFixed(2) + 'V';
+        document.getElementById('stat_max_voltage').textContent = data.voltage_statistics.max_voltage.toFixed(2) + 'V';
+        document.getElementById('stat_min_voltage').textContent = data.voltage_statistics.min_voltage.toFixed(2) + 'V';
+        allCorrelationData = data.voltage_alarm_correlation;
+        allAlarmDurations = data.detailed_alarms; // page-1 only initially; overwritten by fetchAllAlarmsForChart()
+        populateDateFilter(allCorrelationData);
+        populateHourFilter(null);
+        renderVoltageChart(data.voltage_alarm_correlation);
+        allTimelineEvents = data.voltage_alarm_correlation;
+        renderAlarmTable(data.detailed_alarms);
+
+        // PAGINATION FIX: store pagination state + render controls
+        totalAlarmPages = data.pagination.total_pages;
+        totalAlarmEvents = data.pagination.total_events;
+        currentAlarmPage = data.pagination.current_page;
+        renderPaginationControls(data.pagination);
+    }
+    
+    function populateDateFilter(correlationData) {
+        const dateFilter = document.getElementById('dateFilter');
+        dateFilter.innerHTML = '<option value="all">All Dates</option>';
+        const uniqueDates = new Set();
+        correlationData.forEach(d => {
+            const date = new Date(d.timestamp).toLocaleDateString('en-CA');
+            uniqueDates.add(date);
+        });
+        const sortedDates = Array.from(uniqueDates).sort();
+        sortedDates.forEach(date => {
+            const option = document.createElement('option');
+            option.value = date;
+            const displayDate = new Date(date + 'T00:00:00').toLocaleDateString('en-US', { 
+                year: 'numeric', month: 'short', day: 'numeric' 
+            });
+            option.textContent = displayDate;
+            dateFilter.appendChild(option);
+        });
+    }
+    
+    function parseDuration(durationStr) {
+        if (!durationStr || durationStr === 'Active' || durationStr === '-') return 0;
+        let totalMinutes = 0;
+        const parts = durationStr.split(' ');
+        for (let i = 0; i < parts.length; i++) {
+            const value = parseInt(parts[i]);
+            if (isNaN(value)) continue;
+            if (parts[i+1]?.includes('day')) {
+                totalMinutes += value * 24 * 60;
+            } else if (parts[i+1]?.includes('hour') || parts[i+1]?.includes('hr')) {
+                totalMinutes += value * 60;
+            } else if (parts[i+1]?.includes('min')) {
+                totalMinutes += value;
+            }
+        }
+        return totalMinutes;
+    }
+    
+    function renderVoltageChart(originalCorrelationData) {
+        // Filter out false mains events, but never filter out DG events or events on EB-less sites
+        const isEbLess = currentData?.site_info?.eb_presence === 'No';
+        const correlationData = originalCorrelationData.filter(event => {
+            if (isEbLess || (event.running_status && event.running_status.toLowerCase().includes('dg'))) {
+                return true;
+            }
+            const hasMainsFail = event.active_alarms && event.active_alarms.some(a => a.toUpperCase().includes('MAINS_FAIL') || a.toUpperCase().includes('MAINS FAIL'));
+            let hasPositiveMainsVoltage = false;
+            if (hasMainsFail && event.mains_voltages) {
+                const mv = event.mains_voltages;
+                if (mv.r > 0 || mv.y > 0 || mv.b > 0) {
+                    hasPositiveMainsVoltage = true;
+                }
+            }
+            return !hasPositiveMainsVoltage;
+        });
+        
+        // Recalculate voltage changes for visible events
+        let prevVoltage = null;
+        correlationData.forEach((event, index) => {
+            if (prevVoltage !== null && event.battery_voltage !== null) {
+                event.voltage_change = event.battery_voltage - prevVoltage;
+            } else if (index === 0) {
+                // Keep initial value for first record or use null
+            }
+            if (event.battery_voltage !== null) {
+                prevVoltage = event.battery_voltage;
+            }
+        });
+        
+        const ctx = document.getElementById('voltageChart').getContext('2d');
+        if (voltageChart) voltageChart.destroy();
+        
+        const labels = correlationData.map(d => {
+            const date = new Date(d.timestamp);
+            return date.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        });
+        const voltages = correlationData.map(d => d.battery_voltage);
+        const statusColors = correlationData.map(d => {
+            const status = d.running_status.toLowerCase();
+            if (status.includes('mains')) return 'rgba(40, 167, 69, 0.8)';
+            if (status.includes('battery')) return 'rgba(255, 193, 7, 0.8)';
+            if (status.includes('dg')) return 'rgba(220, 53, 69, 0.8)';
+            return 'rgba(108, 117, 125, 0.8)';
+        });
+        
+        const alarmDurationData = [];
+        const alarmDurationColors = [];
+        allAlarmDurations.forEach(alarm => {
+            const timestamp = new Date(alarm.timestamp).getTime();
+            const closestIndex = correlationData.findIndex((d, idx) => {
+                const dataTime = new Date(d.timestamp).getTime();
+                return Math.abs(dataTime - timestamp) < 60000;
+            });
+            if (closestIndex !== -1 && alarm.duration !== 'Active' && alarm.duration !== '-') {
+                const durationMinutes = parseDuration(alarm.duration);
+                if (durationMinutes > 0) {
+                    alarmDurationData[closestIndex] = durationMinutes;
+                    if (alarm.alarm_name.toLowerCase().includes('mains')) {
+                        alarmDurationColors[closestIndex] = 'rgba(220, 53, 69, 0.6)';
+                    } else if (alarm.alarm_name.toLowerCase().includes('battery')) {
+                        alarmDurationColors[closestIndex] = 'rgba(255, 193, 7, 0.6)';
+                    } else if (alarm.alarm_name.toLowerCase().includes('dg')) {
+                        alarmDurationColors[closestIndex] = 'rgba(255, 107, 107, 0.6)';
+                    } else {
+                        alarmDurationColors[closestIndex] = 'rgba(108, 117, 125, 0.6)';
+                    }
+                }
+            }
+        });
+        for (let i = 0; i < correlationData.length; i++) {
+            if (!alarmDurationData[i]) alarmDurationData[i] = null;
+            if (!alarmDurationColors[i]) alarmDurationColors[i] = 'rgba(108, 117, 125, 0.3)';
+        }
+
+        // Build binary alarm series for selected alarm flags (1 = active, 0 = inactive)
+        const alarmNames = [
+            'MAINS_FAIL', 'SITE_ON_BATTERY', 'LOW_BATTERY_VOLTAGE',
+            'DG_ON', 'LVD_CUT', 'BLVD_CUT'
+        ];
+
+        const alarmColors = {
+            'MAINS_FAIL': 'rgba(220,53,69,0.9)',
+            'SITE_ON_BATTERY': 'rgba(255,193,7,0.9)',
+            'LOW_BATTERY_VOLTAGE': 'rgba(255,140,0,0.9)',
+            'DG_ON': 'rgba(54, 162, 235,0.9)',
+            'LVD_CUT': 'rgba(153,102,255,0.9)',
+            'BLVD_CUT': 'rgba(255,99,132,0.9)'
+        };
+
+        const alarmSeries = {};
+        alarmNames.forEach(name => { alarmSeries[name] = []; });
+
+        correlationData.forEach(d => {
+            alarmNames.forEach(name => {
+                let active = 0;
+                if (d.alarm_flags && typeof d.alarm_flags[name] !== 'undefined') {
+                    active = d.alarm_flags[name] === '1' ? 1 : 0;
+                } else if (d.active_alarms && Array.isArray(d.active_alarms)) {
+                    active = d.active_alarms.some(a => a.toUpperCase().includes(name)) ? 1 : 0;
+                }
+                alarmSeries[name].push(active);
+            });
+        });
+        
+        const pointRadius = correlationData.length > 500 ? 1 : 2;
+        const pointHoverRadius = correlationData.length > 500 ? 3 : 4;
+        
+        voltageChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Battery Voltage (V)',
+                    data: voltages,
+                    borderColor: '#61A5C2',
+                    backgroundColor: 'rgba(97, 165, 194, 0.1)',
+                    borderWidth: 1.5,
+                    fill: false,
+                    tension: 0.1,
+                    pointRadius: pointRadius,
+                    pointBackgroundColor: statusColors,
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1,
+                    pointHoverRadius: pointHoverRadius,
+                    yAxisID: 'y'
+                }, {
+                    label: 'Alarm Duration (minutes)',
+                    data: alarmDurationData,
+                    type: 'bar',
+                    backgroundColor: alarmDurationColors,
+                    borderColor: alarmDurationColors,
+                    borderWidth: 1,
+                    yAxisID: 'y1',
+                    barPercentage: 0.5,
+                    categoryPercentage: 0.8
+                }].concat(
+                    alarmNames.map(name => ({
+                        label: name.replace(/_/g, ' '),
+                        data: alarmSeries[name],
+                        borderColor: alarmColors[name] || 'rgba(0,0,0,0.6)',
+                        backgroundColor: alarmColors[name] || 'rgba(0,0,0,0.3)',
+                        borderWidth: 1.2,
+                        pointRadius: 0,
+                        fill: false,
+                        tension: 0,
+                        stepped: true,
+                        yAxisID: 'y2'
+                    }))
+                )
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    zoom: {
+                        pan: {
+                            enabled: true,
+                            mode: 'x',
+                            modifierKey: 'ctrl',
+                        },
+                        zoom: {
+                            wheel: {
+                                enabled: true,
+                            },
+                            pinch: {
+                                enabled: true
+                            },
+                            mode: 'x',
+                        }
+                    },
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: function(context) {
+                                return context[0].label;
+                            },
+                            label: function(context) {
+                                const dataPoint = correlationData[context.dataIndex];
+                                let info = [];
+                                const ds = context.dataset || {};
+
+                                if (context.datasetIndex === 0) {
+                                    info.push(`Voltage: ${dataPoint.battery_voltage.toFixed(2)}V`);
+                                    info.push(`Status: ${dataPoint.running_status}`);
+                                    if (dataPoint.voltage_change !== null && dataPoint.voltage_change !== undefined) {
+                                        const arrow = dataPoint.voltage_change > 0 ? '↑' : dataPoint.voltage_change < 0 ? '↓' : '→';
+                                        info.push(`Change: ${arrow} ${Math.abs(dataPoint.voltage_change).toFixed(2)}V`);
+                                    }
+                                    if (dataPoint.detection_method) {
+                                        info.push(`Detection: ${dataPoint.detection_method}`);
+                                    }
+                                    if (dataPoint.realtime_alarms && dataPoint.realtime_alarms.length > 0) {
+                                        info.push(`Real-Time Alarms: ${dataPoint.realtime_alarms.length}`);
+                                    }
+                                } else if (ds.yAxisID === 'y2') {
+                                    if (context.parsed && typeof context.parsed.y !== 'undefined' && context.parsed.y !== null) {
+                                        const state = context.parsed.y === 1 ? 'High' : 'Low';
+                                        const name = ds.label || 'Alarm';
+                                        info.push(`${name}: ${state}`);
+                                    }
+                                } else if (ds.yAxisID === 'y1' || ds.type === 'bar') {
+                                    if (context.parsed.y !== null) {
+                                        info.push(`Alarm Duration: ${context.parsed.y.toFixed(0)} minutes`);
+                                    }
+                                }
+
+                                return info;
+                            },
+                            afterLabel: function(context) {
+                                if (context.datasetIndex === 0) {
+                                    const dataPoint = correlationData[context.dataIndex];
+                                    let voltageInfo = [];
+                                    if (dataPoint.mains_voltages) {
+                                        const mv = dataPoint.mains_voltages;
+                                        if (mv.r > 0 || mv.y > 0 || mv.b > 0) {
+                                            voltageInfo.push(`Mains: R:${mv.r.toFixed(1)}V Y:${mv.y.toFixed(1)}V B:${mv.b.toFixed(1)}V`);
+                                        }
+                                    }
+                                    if (dataPoint.dg_voltages) {
+                                        const dv = dataPoint.dg_voltages;
+                                        if (dv.r > 0 || dv.y > 0 || dv.b > 0) {
+                                            voltageInfo.push(`DG: R:${dv.r.toFixed(1)}V Y:${dv.y.toFixed(1)}V B:${dv.b.toFixed(1)}V`);
+                                        }
+                                    }
+                                    return voltageInfo;
+                                }
+                                return '';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        title: { display: true, text: 'Time' },
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45,
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: { display: true, text: 'Battery Voltage (V)' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: { display: true, text: 'Alarm Duration (minutes)' },
+                        grid: { drawOnChartArea: false }
+                    },
+                    y2: {
+                        type: 'linear',
+                        display: false,
+                        min: 0,
+                        max: 1,
+                        position: 'right',
+                        grid: { drawOnChartArea: false }
+                    }
+                }
+            }
+        });
+        
+        const infoElement = document.getElementById('dataPointsInfo');
+        infoElement.innerHTML = `<i class="fas fa-check-circle"></i> Displaying all ${correlationData.length} data points. Use scroll wheel or pinch to zoom, drag to pan.`;
+        infoElement.style.color = '#28a745';
+    }
+    
+    function renderAlarmTable(alarms) {
+        const tbody = document.getElementById('alarmTableBody');
+        tbody.innerHTML = '';
+        if (alarms.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center">No alarm data available</td></tr>';
+            return;
+        }
+        alarms.forEach(alarm => {
+            const row = document.createElement('tr');
+            const timestamp = new Date(alarm.timestamp).toLocaleString();
+            const statusBadge = alarm.status === 'Open' ? 
+                '<span class="badge bg-danger">Open</span>' : 
+                '<span class="badge bg-success">Closed</span>';
+            
+            const sourceBadge = alarm.source === 'fast_alarm_report' ?
+                '<span class="alarm-source-badge source-realtime"><i class="fas fa-database"></i> RMS</span>' :
+                '<span class="alarm-source-badge source-rms"><i class="fas fa-database"></i> SMPS</span>';
+            
+            let detailsHtml = '';
+            if (alarm.source === 'fast_alarm_report') {
+                detailsHtml = '<div style="font-size: 0.75rem;">';
+                
+                if (alarm.volt) {
+                    detailsHtml += `<br><i class="fas fa-bolt"></i> ${alarm.volt.toFixed(2)}V `;
+                }
+                if (alarm.temp) {
+                    detailsHtml += `<i class="fas fa-temperature-high"></i> ${alarm.temp.toFixed(1)}°C`;
+                }
+                if (alarm.status === 'Open' && alarm.al_status !== undefined) {
+                    const statusText = alarm.al_status === 1 ? 'Currently Active' : 'Cleared (awaiting close)';
+                    const statusIcon = alarm.al_status === 1 ? 
+                        '<span class="realtime-alarm-indicator active"></span>' : 
+                        '<i class="fas fa-check-circle" style="color: #28a745;"></i>';
+                    detailsHtml += `<br>${statusIcon} ${statusText}`;
+                }
+                detailsHtml += '</div>';
+            } else {
+                detailsHtml = '<div style="font-size: 0.75rem;">';
+                if (alarm.mains_fail === '1') {
+                    detailsHtml += '<span class="badge bg-danger">Mains Fail</span> ';
+                }
+                if (alarm.site_on_battery === '1') {
+                    detailsHtml += '<span class="badge bg-warning">Battery</span> ';
+                }
+                if (alarm.dg_on === '1') {
+                    detailsHtml += '<span class="badge bg-info">DG On</span> ';
+                }
+                if (alarm.event_id) {
+                    detailsHtml += `<br><small>Event ID: ${alarm.event_id}</small>`;
+                }
+                detailsHtml += '</div>';
+            }
+            
+            row.innerHTML = `
+                <td>${timestamp}</td>
+                <td>${alarm.alarm_name}</td>
+                <td>${statusBadge}</td>
+                <td>${alarm.duration}</td>
+                <td>${alarm.battery_voltage_at_alarm ? alarm.battery_voltage_at_alarm.toFixed(2) + 'V' : '-'}</td>
+                <td>${sourceBadge}</td>
+                <td>${detailsHtml}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Export functionality
+    document.getElementById('exportBtn').addEventListener('click', async function() {
+        if (!currentData) {
+            alert('No data to export. Please analyze a site first.');
+            return;
+        }
+        
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        document.querySelector('.loading-content h4').textContent = 'Generating Report...';
+        document.querySelector('.loading-content p').textContent = 'Please wait while we create your PDF report';
+        
+        try {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            let yPosition = 20;
+            
+            const checkPageBreak = (requiredSpace) => {
+                if (yPosition + requiredSpace > pageHeight - 20) {
+                    pdf.addPage();
+                    yPosition = 20;
+                    return true;
+                }
+                return false;
+            };
+            
+            pdf.setFontSize(20);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Site Variation Analysis Report', pageWidth / 2, yPosition, { align: 'center' });
+            yPosition += 15;
+            
+            pdf.setFontSize(14);
+            pdf.text('Applied Filters', 15, yPosition);
+            yPosition += 8;
+            
+            pdf.setFontSize(10);
+            pdf.setFont(undefined, 'normal');
+            
+            const siteId = document.getElementById('filter-site-id')?.value || 'N/A';
+            const globalId = document.getElementById('filter-global-id')?.value || 'N/A';
+            const imei = document.getElementById('filter-imei')?.value || 'N/A';
+            const siteName = document.getElementById('filter-site-name')?.value || 'N/A';
+            const startDate = document.getElementById('filter-date-from')?.value || 'N/A';
+            const endDate = document.getElementById('filter-date-to')?.value || 'N/A';
+            const alarmType = document.getElementById('filter-alarm-type')?.value || 'all';
+            const includeRealtime = (alarmType === 'all' || alarmType === 'tpms') ? 'Yes' : 'No';
+            
+            pdf.text(`Site ID: ${siteId}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Global ID: ${globalId}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`IMEI: ${imei}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Site Name: ${siteName}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Date Range: ${startDate} to ${endDate}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Real-Time Alarms Included: ${includeRealtime}`, 20, yPosition);
+            yPosition += 12;
+            
+            checkPageBreak(40);
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Site Information', 15, yPosition);
+            yPosition += 8;
+            
+            pdf.setFontSize(10);
+            pdf.setFont(undefined, 'normal');
+            pdf.text(`Site ID: ${currentData.site_info.site_id}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Site Name: ${currentData.site_info.site_name}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Global ID: ${currentData.site_info.global_id}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`IMEI: ${currentData.site_info.imei}`, 20, yPosition);
+            yPosition += 12;
+            
+            checkPageBreak(80);
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Statistics Summary', 15, yPosition);
+            yPosition += 8;
+            
+            pdf.setFontSize(10);
+            pdf.setFont(undefined, 'normal');
+            pdf.text(`Days of Data Available: ${currentData.data_availability.total_days_available}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Data Available Since: ${currentData.data_availability.oldest_data_display}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Mains Fail Events: ${currentData.alarm_summary.mains_fail_count}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Battery Mode Events: ${currentData.alarm_summary.battery_events_count}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`DG Run Events: ${currentData.alarm_summary.dg_events_count}`, 20, yPosition);
+            yPosition += 6;
+           const rtStats = currentData.alarm_summary.realtime_alarm_stats || {};
+            pdf.text(`Total Real-Time Alarms: ${rtStats.total_realtime_alarms || 0}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Open Real-Time Alarms: ${rtStats.open_realtime_alarms || 0}`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Closed Real-Time Alarms: ${rtStats.closed_realtime_alarms || 0}`, 20, yPosition);
+            yPosition += 6;
+            yPosition += 6;
+            pdf.text(`Average Battery Voltage: ${currentData.voltage_statistics.avg_voltage.toFixed(2)}V`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Maximum Voltage: ${currentData.voltage_statistics.max_voltage.toFixed(2)}V`, 20, yPosition);
+            yPosition += 6;
+            pdf.text(`Minimum Voltage: ${currentData.voltage_statistics.min_voltage.toFixed(2)}V`, 20, yPosition);
+            yPosition += 12;
+            
+            const byPriority = currentData.alarm_summary?.realtime_alarm_stats?.by_priority || {};
+            if (Object.keys(byPriority).length > 0) {
+                checkPageBreak(40);
+                pdf.setFontSize(12);
+                pdf.setFont(undefined, 'bold');
+                pdf.text('Real-Time Alarms by Priority:', 20, yPosition);
+                yPosition += 7;
+                
+                pdf.setFontSize(9);
+                pdf.setFont(undefined, 'normal');
+                for (const [priority, count] of Object.entries(byPriority)) {
+                    pdf.text(`Priority ${priority}: ${count} alarms`, 25, yPosition);
+                    yPosition += 5;
+                }
+                yPosition += 7;
+            }
+            
+            checkPageBreak(120);
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Battery Voltage & Power Status Timeline', 15, yPosition);
+            yPosition += 8;
+            
+            const chartCanvas = document.getElementById('voltageChart');
+            const chartImage = chartCanvas.toDataURL('image/png');
+            const chartWidth = pageWidth - 30;
+            const chartHeight = 100;
+            pdf.addImage(chartImage, 'PNG', 15, yPosition, chartWidth, chartHeight);
+            yPosition += chartHeight + 10;
+            
+            pdf.addPage();
+            yPosition = 20;
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Event Timeline Summary', 15, yPosition);
+            yPosition += 10;
+            
+            pdf.setFontSize(11);
+            pdf.text('Timeline Statistics:', 15, yPosition);
+            yPosition += 7;
+            
+            pdf.setFontSize(9);
+            pdf.setFont(undefined, 'normal');
+            
+            const mainsEvents = allTimelineEvents.filter(e => e.running_status.toLowerCase().includes('mains')).length;
+            const batteryEvents = allTimelineEvents.filter(e => e.running_status.toLowerCase().includes('battery')).length;
+            const dgEvents = allTimelineEvents.filter(e => e.running_status.toLowerCase().includes('dg')).length;
+            const eventsWithAlarms = allTimelineEvents.filter(e => e.active_alarms && e.active_alarms.length > 0).length;
+            const eventsWithRealtimeAlarms = allTimelineEvents.filter(e => e.realtime_alarms && e.realtime_alarms.length > 0).length;
+            const voltageDropEvents = allTimelineEvents.filter(e => e.detection_method === 'voltage_drop_pattern').length;
+            
+            pdf.text(`Total Events: ${allTimelineEvents.length}`, 20, yPosition);
+            yPosition += 5;
+            pdf.text(`Mains Events: ${mainsEvents}`, 20, yPosition);
+            yPosition += 5;
+            pdf.text(`Battery Events: ${batteryEvents}`, 20, yPosition);
+            yPosition += 5;
+            pdf.text(`DG Events: ${dgEvents}`, 20, yPosition);
+            yPosition += 5;
+            pdf.text(`Events with Alarms: ${eventsWithAlarms}`, 20, yPosition);
+            yPosition += 5;
+            pdf.text(`Events with Real-Time Alarms: ${eventsWithRealtimeAlarms}`, 20, yPosition);
+            yPosition += 5;
+            pdf.text(`Voltage Drop Detections: ${voltageDropEvents}`, 20, yPosition);
+            yPosition += 10;
+            
+            // PAGINATION FIX: PDF export note — currentData.detailed_alarms reflects only
+            // the currently-visible table page, not all alarms in the date range.
+            pdf.setFontSize(8);
+            pdf.setFont(undefined, 'italic');
+            pdf.text(`Note: Alarm log below reflects page ${currentAlarmPage} of ${totalAlarmPages} (${totalAlarmEvents} total alarms in range).`, 15, yPosition);
+            yPosition += 8;
+
+            pdf.addPage();
+            yPosition = 20;
+            pdf.setFontSize(14);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Detailed Alarm Log', 15, yPosition);
+            yPosition += 10;
+            
+            pdf.setFontSize(8);
+            pdf.setFont(undefined, 'bold');
+            pdf.text('Timestamp', 15, yPosition);
+            pdf.text('Alarm Type', 55, yPosition);
+            pdf.text('Status', 100, yPosition);
+            pdf.text('Duration', 120, yPosition);
+            pdf.text('Voltage', 145, yPosition);
+            pdf.text('Source', 165, yPosition);
+            yPosition += 5;
+            
+            pdf.setFont(undefined, 'normal');
+            currentData.detailed_alarms.forEach(alarm => {
+                checkPageBreak(8);
+                
+                const timestamp = new Date(alarm.timestamp).toLocaleString();
+                const source = alarm.source === 'fast_alarm_report' ? 'RT' : 'SMPS';
+                
+                pdf.text(timestamp.substring(0, 16), 15, yPosition);
+                pdf.text(alarm.alarm_name.substring(0, 20), 55, yPosition);
+                pdf.text(alarm.status, 100, yPosition);
+                pdf.text(alarm.duration.substring(0, 15), 120, yPosition);
+                pdf.text(alarm.battery_voltage_at_alarm ? alarm.battery_voltage_at_alarm.toFixed(2) + 'V' : '-', 145, yPosition);
+                pdf.text(source, 165, yPosition);
+                yPosition += 6;
+            });
+            
+            const totalPages = pdf.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPages; i++) {
+                pdf.setPage(i);
+                pdf.setFontSize(8);
+                pdf.setFont(undefined, 'normal');
+                pdf.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+                pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - 15, pageHeight - 10, { align: 'right' });
+            }
+            
+            const filename = `Site_Analysis_${currentData.site_info.site_id}_${new Date().toISOString().split('T')[0]}.pdf`;
+            pdf.save(filename);
+            
+            document.querySelector('.loading-content h4').textContent = 'Analyzing Site Data...';
+            document.querySelector('.loading-content p').textContent = 'Please wait while we fetch and correlate voltage and alarm data';
+            
+        } catch (error) {
+            console.error('Export error:', error);
+            alert('Error generating report: ' + error.message);
+        } finally {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

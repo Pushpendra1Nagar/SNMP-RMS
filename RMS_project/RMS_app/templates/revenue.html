@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+{% block div_class %}no-sidebar{% endblock %}
+{% block body %}
+
+<style>
+:root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22,36,59,0.2);
+    --box-shadow-dark:  0 2px 8px rgba(10,24,48,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: var(--background-light) !important;
+    color: var(--card-text-light);
+    min-height: 100vh;
+    width: 100vw !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+body.dark-mode { background: var(--background-dark) !important; color: var(--card-text-dark); }
+
+div.no-sidebar .sidebar      { display: none !important; }
+div.no-sidebar .main-content { display: flex; }
+
+.main-content,
+.flex-column,
+.results-table-wrapper,
+.table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 15px 0 10px !important;
+    margin: 0 !important;
+}
+
+.results-table {
+    width: 100% !important;
+    table-layout: auto;
+}
+
+/* Header */
+.header {
+    background: var(--card-light);
+    width: 100%;
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    margin-top: 65px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-sizing: border-box;
+}
+.dark-mode .header { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+.header h2 { color: var(--card-text-light); font-size: 24px; font-weight: 600; margin: 0; }
+.dark-mode .header h2 { color: var(--card-text-dark); }
+
+/* Back button */
+.back-link {
+    display: inline-flex; align-items: center;
+    background: #89C2D9; color: white !important;
+    padding: 10px 20px; border: none; font-size: 1rem;
+    font-weight: 500; border-radius: 6px; text-decoration: none;
+    cursor: pointer; transition: background-color 0.3s;
+}
+.back-link:hover { background: #61A5C2; }
+
+/* Filter bar */
+.filter-bar {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 20px;
+    box-shadow: var(--box-shadow-light);
+    box-sizing: border-box;
+    width: 100%;
+}
+body.dark-mode .filter-bar { background: var(--card-dark); border-color: var(--card-border-dark); box-shadow: var(--box-shadow-dark); }
+
+.filter-group { display: flex; flex-direction: column; min-width: 160px; flex: 1; }
+.filter-label { font-weight: 600; font-size: 11px; margin-bottom: 6px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+body.dark-mode .filter-label { color: #aaa; }
+
+.filter-select, .filter-input {
+    background: #f1f5f9; color: var(--card-text-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 8px; padding: 9px 12px; font-size: 14px; width: 100%;
+}
+body.dark-mode .filter-select,
+body.dark-mode .filter-input { background: #364665; color: var(--card-text-dark); border: 1px solid var(--card-border-dark); }
+.filter-select:focus, .filter-input:focus { outline: 2px solid #89C2D9; border-color: transparent; }
+
+.search-button {
+    background: #89C2D9; color: white; font-weight: 600;
+    border: none; border-radius: 8px; padding: 10px 22px;
+    cursor: pointer; transition: background-color 0.2s; white-space: nowrap;
+}
+.search-button:hover { background: #61A5C2; }
+
+/* Active filter chips */
+.active-filter-info {
+    background: #e8f4f8; border: 1px solid #89C2D9; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; color: #01497C;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px; box-sizing: border-box; width: 100%;
+}
+body.dark-mode .active-filter-info { background: #1a2d40; border-color: #2C7DA0; color: #89C2D9; }
+.filter-chip {
+    background: #89C2D9; color: white; padding: 3px 10px;
+    border-radius: 12px; font-size: 12px; font-weight: 600;
+}
+
+/* Table */
+.results-table-wrapper {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--box-shadow-light);
+    box-sizing: border-box;
+}
+body.dark-mode .results-table-wrapper { background: var(--card-dark); border-color: var(--card-border-dark); box-shadow: var(--box-shadow-dark); }
+
+.table-header { padding: 18px 25px; border-bottom: 1px solid var(--card-border-light); display: flex; justify-content: space-between; align-items: center; }
+.dark-mode .table-header { border-bottom: 1px solid var(--card-border-dark); }
+.table-header h3 { font-size: 18px; font-weight: 600; color: var(--card-text-light); margin: 0; }
+.dark-mode .table-header h3 { color: var(--card-text-dark); }
+.record-count { font-size: 13px; color: #888; }
+
+.results-table th, .results-table td {
+    padding: 13px 15px; text-align: left;
+    border-bottom: 1px solid var(--card-border-light);
+}
+body.dark-mode .results-table th,
+body.dark-mode .results-table td { border-bottom: 1px solid var(--card-border-dark); }
+
+.results-table thead th {
+    font-weight: 600; font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.5px; background: #A9D6E5; color: var(--card-text-light);
+}
+body.dark-mode .results-table thead th { background: #364665; color: var(--card-text-dark); }
+.results-table tbody tr:last-child td { border-bottom: none; }
+.results-table tbody tr:hover { background: rgba(137,194,217,0.1); }
+
+.leakage-tag  { color: #FF4C4C; font-weight: 600; }
+.normal-tag   { color: #10b981; font-weight: 500; }
+
+/* Pagination */
+.pagination-controls {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 25px; border-top: 1px solid var(--card-border-light);
+}
+body.dark-mode .pagination-controls { border-top: 1px solid var(--card-border-dark); }
+.pagination-info { font-size: 12px; color: #666; }
+body.dark-mode .pagination-info { color: #aaa; }
+
+.pagination-links a, .pagination-links span {
+    padding: 7px 14px; margin: 0 3px;
+    border: 1px solid var(--card-border-light); border-radius: 7px;
+    text-decoration: none; color: var(--card-text-light);
+    background: var(--card-light); font-size: 12px;
+    transition: background 0.2s; cursor: pointer;
+}
+body.dark-mode .pagination-links a,
+body.dark-mode .pagination-links span { border-color: var(--card-border-dark); color: var(--card-text-dark); background: var(--card-dark); }
+.pagination-links a:hover { background: rgba(137,194,217,0.15); }
+.pagination-links .current-page { background: #89C2D9; color: white; border-color: #89C2D9; }
+.pagination-links .disabled { color: #9ca3af; background: #f3f4f6; cursor: not-allowed; }
+body.dark-mode .pagination-links .disabled { color: #4b5563; background: #374151; }
+
+/* Loading / empty states */
+.state-row td {
+    text-align: center; padding: 40px !important; color: #999;
+    font-size: 15px;
+}
+.spinner {
+    display: inline-block; width: 22px; height: 22px;
+    border: 3px solid #e0e0e0; border-top-color: #01497C;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.flex { display: flex; justify-content: space-between; }
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header { flex-direction: column; align-items: flex-start; }
+    .filter-bar { flex-direction: column; }
+    .filter-group { min-width: 100%; }
+    .results-table { font-size: 12px; }
+    .results-table th, .results-table td { padding: 10px 8px; }
+}
+</style>
+
+<main class="main-content">
+<div class="flex-column">
+
+    <!-- Header -->
+    <div style="box-sizing:border-box;width:100%;padding:0 15px 0 10px;">
+        <div class="header flex">
+            <div><h2>Revenue Leakage Overview</h2></div>
+            <div>
+                <a href="/reports/?tab=leakage" class="back-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none"
+                         stroke="currentColor" viewBox="0 0 18 18"
+                         style="vertical-align:middle;margin-right:7px;">
+                        <path d="M12 15l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label class="filter-label">Filter Type</label>
+            <select id="filterType" class="filter-select">
+                <option value="all">All Sites</option>
+                <option value="leakage">Leakage Sites</option>
+                <option value="no_leakage">No Leakage</option>
+                <option value="null">Null / Unknown</option>
+            </select>
+        </div>
+        <button class="search-button" onclick="applyFilter()">Apply Filter</button>
+        <button class="search-button" style="background:#A9D6E5;color:#233344;" onclick="resetFilter()">Reset</button>
+    </div>
+
+    <!-- Active filter chip -->
+    <div id="activeFilterInfo" class="active-filter-info" style="display:none;margin:0 15px 12px 10px;">
+        <strong>Active filter:</strong>
+        <span class="filter-chip" id="activeFilterChip"></span>
+        <span id="activeFilterCount" style="margin-left:4px;"></span>
+    </div>
+
+    <!-- Table -->
+    <div class="results-table-wrapper">
+        <div class="table-header">
+            <h3>Site Details</h3>
+            <span class="record-count" id="recordCount">Loading…</span>
+        </div>
+        <div class="table-responsive" style="overflow-x:auto;">
+            <table class="results-table" id="siteTable">
+                <thead>
+                    <tr>
+                        <th>Site ID</th>
+                        <th>IMEI</th>
+                        <th>AVG Load</th>
+                        <th>Peak Load</th>
+                        <th>SO Load</th>
+                        <th>AVG Load Leakage</th>
+                        <th>Peak Load Leakage</th>
+                        <th>Analysis Date</th>
+                    </tr>
+                </thead>
+                <tbody id="revTableBody">
+                    <tr class="state-row">
+                        <td colspan="8"><span class="spinner"></span> Loading data…</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-controls" id="paginationControls" style="display:none;">
+            <div class="pagination-info" id="paginationInfo"></div>
+            <div class="pagination-links" id="paginationLinks"></div>
+        </div>
+    </div>
+
+</div>
+</main>
+
+<script>
+(function () {
+    const PAGE_SIZE  = 20;
+    let allRows      = [];
+    let currentPage  = 1;
+    let currentType  = new URLSearchParams(window.location.search).get('type') || 'all';
+
+    // Pre-select the dropdown to match URL ?type=
+    const filterTypeEl = document.getElementById('filterType');
+    if (filterTypeEl) filterTypeEl.value = currentType;
+
+    // ── Fetch from API ──────────────────────────────────────────────
+    async function loadData(type) {
+        currentType = type || 'all';
+        const tbody = document.getElementById('revTableBody');
+        tbody.innerHTML = '<tr class="state-row"><td colspan="8"><span class="spinner"></span> Loading…</td></tr>';
+        document.getElementById('recordCount').textContent = 'Loading…';
+        document.getElementById('paginationControls').style.display = 'none';
+        document.getElementById('activeFilterInfo').style.display   = 'none';
+
+        try {
+            const res  = await fetch(`/api/revenue-data/?type=${currentType}`);
+            const data = await res.json();
+
+            if (data.status !== 'success') {
+                tbody.innerHTML = `<tr class="state-row"><td colspan="8" style="color:red;">${data.message || 'Error loading data'}</td></tr>`;
+                document.getElementById('recordCount').textContent = 'Error';
+                return;
+            }
+
+            allRows = data.rows;
+            renderPage(1);
+
+            // Show active filter chip
+            if (currentType !== 'all') {
+                const labelMap = { leakage:'Leakage', no_leakage:'No Leakage', null:'Null / Unknown' };
+                document.getElementById('activeFilterChip').textContent  = labelMap[currentType] || currentType;
+                document.getElementById('activeFilterCount').textContent = `— ${allRows.length} sites`;
+                document.getElementById('activeFilterInfo').style.display = 'flex';
+            }
+
+        } catch (err) {
+            console.error(err);
+            tbody.innerHTML = '<tr class="state-row"><td colspan="8" style="color:red;">Failed to load. Please try again.</td></tr>';
+            document.getElementById('recordCount').textContent = 'Error';
+        }
+    }
+
+    // ── Render a page of rows ───────────────────────────────────────
+    function renderPage(page) {
+        currentPage  = page;
+        const tbody  = document.getElementById('revTableBody');
+        tbody.innerHTML = '';
+
+        const start = (page - 1) * PAGE_SIZE;
+        const slice = allRows.slice(start, start + PAGE_SIZE);
+
+        document.getElementById('recordCount').textContent =
+            `${allRows.length} record${allRows.length !== 1 ? 's' : ''}`;
+
+        if (!slice.length) {
+            tbody.innerHTML = '<tr class="state-row"><td colspan="8">No results found.</td></tr>';
+            document.getElementById('paginationControls').style.display = 'none';
+            return;
+        }
+
+        slice.forEach(row => {
+            const avgTag  = row.avg_load_leakage  === 1
+                ? '<span class="leakage-tag">Leakage</span>'
+                : '<span class="normal-tag">Normal</span>';
+            const peakTag = row.peak_load_leakage === 1
+                ? '<span class="leakage-tag">Leakage</span>'
+                : '<span class="normal-tag">Normal</span>';
+
+            tbody.insertAdjacentHTML('beforeend', `
+                <tr>
+                    <td><strong>${row.site_id  ?? '—'}</strong></td>
+                    <td>${row.imei       ?? '—'}</td>
+                    <td>${row.avg_load   ?? '—'}</td>
+                    <td>${row.peak_load  ?? '—'}</td>
+                    <td>${row.so_load    ?? '—'}</td>
+                    <td style="text-align:center;">${avgTag}</td>
+                    <td style="text-align:center;">${peakTag}</td>
+                    <td>${row.analysis_date ?? '—'}</td>
+                </tr>
+            `);
+        });
+
+        renderPagination();
+    }
+
+    // ── Pagination controls ─────────────────────────────────────────
+    function renderPagination() {
+        const totalPages = Math.ceil(allRows.length / PAGE_SIZE);
+        const ctrl       = document.getElementById('paginationControls');
+        const info       = document.getElementById('paginationInfo');
+        const links      = document.getElementById('paginationLinks');
+
+        if (totalPages <= 1) { ctrl.style.display = 'none'; return; }
+
+        ctrl.style.display = 'flex';
+        info.textContent   = `Page ${currentPage} of ${totalPages}  (${allRows.length} records)`;
+
+        const btn = (label, page, disabled) =>
+            disabled
+                ? `<span class="disabled">${label}</span>`
+                : `<a href="#" onclick="window.__revGoTo(${page});return false;">${label}</a>`;
+
+        links.innerHTML =
+            btn('« First',    1,            currentPage === 1) +
+            btn('‹ Previous', currentPage - 1, currentPage === 1) +
+            `<span class="current-page">${currentPage}</span>` +
+            btn('Next ›', currentPage + 1, currentPage === totalPages) +
+            btn('Last »', totalPages,      currentPage === totalPages);
+    }
+
+    // Expose goTo for inline onclick
+    window.__revGoTo = function (page) { renderPage(page); };
+
+    // ── Filter buttons ──────────────────────────────────────────────
+    window.applyFilter = function () {
+        const type = document.getElementById('filterType').value;
+        // Update URL without reload
+        const url = new URL(window.location);
+        url.searchParams.set('type', type);
+        window.history.replaceState({}, '', url);
+        loadData(type);
+    };
+
+    window.resetFilter = function () {
+        document.getElementById('filterType').value = 'all';
+        const url = new URL(window.location);
+        url.searchParams.delete('type');
+        window.history.replaceState({}, '', url);
+        loadData('all');
+    };
+
+    // ── Initial load ────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function () { loadData(currentType); });
+})();
+</script>
+
+{% endblock body %}

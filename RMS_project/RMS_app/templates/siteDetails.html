@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Monitoring Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background-color: #fafafa;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .value {
+            color: #333;
+        }
+
+        .tables-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .table-container {
+            background-color: #fafafa;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .table-header {
+            background-color: #4a90e2;
+            color: white;
+            padding: 12px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .load-table th {
+            text-align: center;
+        }
+
+        .load-table td {
+            text-align: center;
+        }
+
+        .real-time-section {
+            background-color: #fafafa;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 30px;
+        }
+
+        .real-time-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .contact-section {
+            background-color: #fafafa;
+            padding: 20px;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .xx-value {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="section-title">1. Site Details</div>
+
+        <div class="main-grid">
+            <div class="info-section">
+                <h3 style="margin-bottom: 15px; color: #333;">Site Details</h3>
+                <div class="info-grid">
+                    <div class="info-row">
+                        <span class="label">Site ID</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Site Name</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Location</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">District</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Cluster</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Circle</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Commissioning Date</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Site Type</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Device Make & Type</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">DG Capacity</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Eb Capacity</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">BB Capacity</span>
+                        <span class="value">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3 style="margin-bottom: 15px; color: #333;">DG Parameters</h3>
+                <div class="info-grid">
+                    <div class="info-row">
+                        <span class="label">Voltage R-Phase (Vac)</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Voltage Y-Phase (Vac)</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Voltage B-Phase (Vac)</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">DG Frequency (Hz)</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Energy Consumption Today (KWH)</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Energy Consumption Yesterday (KWH)</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Cumulative Energy (KWH)</span>
+                        <span class="value">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Cumulative Run Hours</span>
+                        <span class="value">-</span>
+                    </div>
+                </div>
+
+                <h4 style="margin: 20px 0 10px 0; color: #333;">Room Temp.</h4>
+                <div class="info-row">
+                    <span class="value">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="info-section">
+                <h3 style="margin-bottom: 15px; color: #333;">BB Details</h3>
+                <div class="info-row">
+                    <span class="label">Battery Voltage (Vdc)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Battery Current (Amp.)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Cumulative Run Hours</span>
+                    <span class="value">-</span>
+                </div>
+
+                <h3 style="margin: 20px 0 15px 0; color: #333;">Mains Details</h3>
+                <div class="info-row">
+                    <span class="label">Voltage R-Phase (Vac)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Voltage Y-Phase (Vac)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Voltage B-Phase (Vac)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">EB Frequency (Hz)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Energy Consumption Today (KWH)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Energy Consumption Yesterday (KWH)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Cumulative Energy (KWH)</span>
+                    <span class="value">-</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Cumulative Run Hours</span>
+                    <span class="value">-</span>
+                </div>
+            </div>
+
+            <div class="real-time-section">
+                <h3 style="margin-bottom: 15px; color: #333;">Real Time Alarm Status</h3>
+                <div class="real-time-grid">
+                    <div>
+                        <div class="info-row">
+                            <span class="label">Alarm Name</span>
+                            <span class="value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Door Open</span>
+                            <span class="value">-</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-row">
+                            <span class="label">Timestamp Generated</span>
+                            <span class="value">-</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-row">
+                            <span class="label">Hrs Since Active</span>
+                            <span class="value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">DD/MM/YYYY HH:MM:SS</span>
+                            <span class="value">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tables-section">
+            <div class="table-container">
+                <div class="table-header">Load Parameters</div>
+                <table class="load-table">
+                    <thead>
+                        <tr>
+                            <th>DC Bus Voltage (Vdc)</th>
+                            <th>Site Load on</th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Site Mode on</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>DC bus voltage (VDC)</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>OPCO 1</td>
+                            <td>OPCO 2</td>
+                            <td>OPCO 3</td>
+                            <td>OPCO 4</td>
+                        </tr>
+                        <tr>
+                            <td>Load Energy Today (KWH)</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Load Energy Yesterday (KWH)</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Load Cumulative Energy (KWH)</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">Daily run hr. trend</div>
+                <table>
+                    <tbody>
+                        <tr>
+                            <td>EB Run Hrs.</td>
+                            <td class="xx-value">XX</td>
+                        </tr>
+                        <tr>
+                            <td>Dg Run Hrs.</td>
+                            <td class="xx-value">XX</td>
+                        </tr>
+                        <tr>
+                            <td>Battery Run Hrs.</td>
+                            <td class="xx-value">XX</td>
+                        </tr>
+                        <tr>
+                            <td>Solar Run Hrs.</td>
+                            <td class="xx-value">XX</td>
+                        </tr>
+                        <tr>
+                            <td>Solar+EB Run Hrs.</td>
+                            <td class="xx-value">XX</td>
+                        </tr>
+                        <tr>
+                            <td>Solar + BB Run Hrs.</td>
+                            <td class="xx-value">XX</td>
+                        </tr>
+                        <tr>
+                            <td>Solar +DG Run Hrs.</td>
+                            <td class="xx-value">XX</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="contact-section">
+            <div class="table-header" style="margin-bottom: 15px;">Contact Details</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th></th>
+                        <th>Name</th>
+                        <th>No</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>L1</td>
+                        <td>Technician</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>L2</td>
+                        <td>Cluster In charge</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>L3</td>
+                        <td>ZOM</td>
+                        <td>-</td>
+                        <td>-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

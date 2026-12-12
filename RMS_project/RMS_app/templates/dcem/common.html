@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block body %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+:root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --chart-box-light: #fff;
+    --chart-box-dark: #18243a;
+    --chart-border-light: #e4e8ef;
+    --chart-border-dark: #364665;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --radius-lg: 20px;
+    --brand: #2bb673;
+    --brand-2: #2a72de;
+}
+
+/* Default Light Mode */
+body {
+    background: var(--background-light);
+    font-family: Arial, sans-serif;
+    color: var(--card-text-light);
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Dark Mode Toggle */
+body.dark-mode {
+    background: var(--background-dark);
+    color: var(--card-text-dark);
+}
+
+.main-content {
+    margin-left: 72px;
+    margin-top: 56px;
+    width: 100%;
+    max-width: calc(100vw - 72px);
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    transition: background 0.3s;
+}
+body.dark-mode .main-content {
+    background: var(--background-dark);
+}
+  .sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    max-width: calc(100vw - 260px);
+  }
+
+header {
+    align-self: flex-start;
+    margin: 10px 0px 30px 40px;
+}
+
+header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: #000;
+    transition: color 0.3s;
+}
+body.dark-mode header h1 {
+    color: #fff;
+}
+
+header p {
+    font-size: 16px;
+    color: var(--card-text-light);
+    transition: color 0.3s;
+}
+body.dark-mode header p {
+    color: var(--card-text-dark);
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: var(--radius);
+    box-shadow: var(--box-shadow-light);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--card-text-light);
+    transition: background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+body.dark-mode .card {
+    background: var(--card-dark);
+    border: 1px solid var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+    color: var(--card-text-dark);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #000;
+    transition: color 0.3s;
+}
+body.dark-mode .card h2 {
+    color: #fff;
+}
+
+.card p {
+    font-size: 14px;
+    color: var(--card-text-light);
+    margin: 0 0 16px;
+    transition: color 0.3s;
+}
+body.dark-mode .card p {
+    color: var(--card-text-dark);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #000;
+    transition: background 0.3s, color 0.3s;
+    align-self: flex-start;
+}
+body.dark-mode .badge {
+    color: #fff;
+    background: var(--background-dark);
+}
+</style>
+
+<!-- Toggle Switch Example -->
+<!--
+<button onclick="document.body.classList.toggle('dark-mode')">Toggle Dark Mode</button>
+-->
+
+<main class="container main-content">
+    <header>
+        <h1>DCEM Analytics</h1>
+        <p>Explore load behaviour, completeness, and system health for DCEM devices</p>
+    </header>
+
+    <section class="cards">
+        <a href="{% url 'dcem1'%}" class="card">
+            <h2>Overview & Health</h2>
+            <p>Get a one-glance view of system health, uptime, and faulty DCEM summary.</p>
+            <span class="badge">Start Here <i class="ri-arrow-right-line"></i></span>
+        </a>
+
+        <a href="{% url 'dcem2'%}" class="card">
+            <h2>Readings Analytics</h2>
+            <p>Analyze OpCo-wise load ratios, upgrades, 4G/5G load behaviour and billing variations.</p>
+            <span class="badge">Detailed <i class="ri-arrow-right-line"></i></span>
+        </a>
+
+        <a href="{% url 'dcem3'%}" class="card">
+            <h2>Faulty / Not Communicating</h2>
+            <p>Track devices with errors, downtime, and communication failures across sites.</p>
+            <span class="badge">Monitor <i class="ri-arrow-right-line"></i></span>
+        </a>
+    </section>
+</main>
+
+{% endblock body %}

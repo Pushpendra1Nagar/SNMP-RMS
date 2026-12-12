@@ -1,0 +1,904 @@
+{% extends "base.html" %}
+{% block div_class %}no-sidebar{% endblock %}
+{% block body %}
+
+<style>
+    :root {
+        --primary-blue: #3b82f6;
+        --success-green: #10b981;
+        --warning-orange: #f59e0b;
+        --danger-red: #ef4444;
+        --background-light: #eef3f7;
+        --background-dark: #0f172a;
+        --card-light: #fff;
+        --card-dark: #1e293b;
+        --card-text-light: #233344;
+        --card-text-dark: #cbd5e1;
+        --card-border-light: #e4e8ef;
+        --card-border-dark: #334155;
+        --shadow-light: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-dark: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    div.no-sidebar .sidebar {
+        display: none !important;
+    }
+
+    div.no-sidebar .main-content {
+        margin-left: 0 !important;
+    }
+
+    .main-content {
+        background: var(--background-light);
+        padding: 2rem;
+        min-height: 100vh;
+    }
+
+    body.dark-mode {
+        background-color: var(--background-dark);
+        color: var(--card-text-dark);
+    }
+
+    body.dark-mode .main-content {
+        background: var(--background-dark);
+    }
+
+    body.dark-mode h4,
+    body.dark-mode .filter-label,
+    body.dark-mode .dashboard-title {
+        color: #e2e8f0;
+    }
+
+    /* Dashboard Header */
+    .dashboard-header {
+        background: var(--card-light);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-light);
+        text-align: center;
+    }
+
+    body.dark-mode .dashboard-header {
+        background: var(--card-dark);
+        box-shadow: var(--shadow-dark);
+    }
+
+    .dashboard-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    .dashboard-subtitle {
+        color: #6b7280;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+
+    .theme-toggle {
+        background: var(--primary-blue);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+        background: var(--card-light);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-light);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    body.dark-mode .kpi-card {
+        background: var(--card-dark);
+        box-shadow: var(--shadow-dark);
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--primary-blue);
+    }
+
+    .kpi-card.success::before {
+        background: var(--success-green);
+    }
+
+    .kpi-card.warning::before {
+        background: var(--warning-orange);
+    }
+
+    .kpi-card.danger::before {
+        background: var(--danger-red);
+    }
+
+    .kpi-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .kpi-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        background: var(--primary-blue);
+    }
+
+    .kpi-icon.success {
+        background: var(--success-green);
+    }
+
+    .kpi-icon.warning {
+        background: var(--warning-orange);
+    }
+
+    .kpi-icon.danger {
+        background: var(--danger-red);
+    }
+
+    .kpi-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--card-text-light);
+    }
+
+    body.dark-mode .kpi-value {
+        color: var(--card-text-dark);
+    }
+
+    .kpi-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+
+    .kpi-subtitle {
+        font-size: 0.875rem;
+        color: #9ca3af;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 0.5rem 0;
+    }
+
+    body.dark-mode .progress-bar {
+        background: #4b5563;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-blue), var(--success-green));
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+        background: var(--card-light);
+        border: 1px solid var(--card-border-light);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-light);
+    }
+
+    body.dark-mode .filter-bar {
+        background: var(--card-dark);
+        border-color: var(--card-border-dark);
+        box-shadow: var(--shadow-dark);
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 150px;
+        flex: 1;
+    }
+
+    .filter-label {
+        font-weight: 500;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        color: #475569;
+    }
+
+    body.dark-mode .filter-label {
+        color: #94a3b8;
+    }
+
+    .filter-select,
+    .filter-input {
+        background: #f1f5f9;
+        color: var(--card-text-light);
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 0.6rem 0.75rem;
+        font-size: 1rem;
+        width: 100%;
+    }
+
+    body.dark-mode .filter-select,
+    body.dark-mode .filter-input {
+        background: #334155;
+        color: #f1f5f9;
+        border: 1px solid #475569;
+    }
+
+    .filter-select:focus,
+    .filter-input:focus {
+        outline: 2px solid #3b82f6;
+        border-color: transparent;
+    }
+
+    .search-button {
+        background-color: var(--primary-blue);
+        color: white;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 1rem;
+        cursor: pointer;
+        height: fit-content;
+        align-self: end;
+        transition: background-color 0.2s;
+    }
+
+    .search-button:hover {
+        background-color: #2563eb;
+    }
+
+    /* Results Table */
+    .results-table-wrapper {
+        background: var(--card-light);
+        border: 1px solid var(--card-border-light);
+        border-radius: 12px;
+        padding: 0.5rem;
+        box-shadow: var(--shadow-light);
+        margin-bottom: 2rem;
+    }
+
+    body.dark-mode .results-table-wrapper {
+        background: var(--card-dark);
+        border-color: var(--card-border-dark);
+        box-shadow: var(--shadow-dark);
+    }
+
+    .results-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .results-table th,
+    .results-table td {
+        padding: 1rem 1.25rem;
+        text-align: left;
+        border-bottom: 1px solid var(--card-border-light);
+    }
+
+    body.dark-mode .results-table th,
+    body.dark-mode .results-table td {
+        border-bottom: 1px solid var(--card-border-dark);
+    }
+
+    .results-table thead th {
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        color: #64748b;
+    }
+
+    body.dark-mode .results-table thead th {
+        color: #94a3b8;
+    }
+
+    .results-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .results-table tbody tr {
+        transition: background-color 0.2s;
+    }
+
+    .results-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    body.dark-mode .results-table tbody tr:hover {
+        background-color: #28354a;
+    }
+
+    .status-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+    }
+
+    .status-success {
+        background-color: #dcfce7;
+        color: #166534;
+    }
+
+    .status-failed {
+        background-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .status-unknown {
+        background-color: #f1f5f9;
+        color: #64748b;
+    }
+
+    body.dark-mode .status-success {
+        background-color: #166534;
+        color: #dcfce7;
+    }
+
+    body.dark-mode .status-failed {
+        background-color: #991b1b;
+        color: #fecaca;
+    }
+
+    body.dark-mode .status-unknown {
+        background-color: #64748b;
+        color: #f1f5f9;
+    }
+
+    /* Pagination */
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .pagination-button {
+        background: var(--primary-blue);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.2s;
+    }
+
+    .pagination-button:hover {
+        background: #2563eb;
+    }
+
+    .pagination-button:disabled {
+        background: #9ca3af;
+        cursor: not-allowed;
+    }
+
+    .pagination-info {
+        color: #6b7280;
+    }
+
+    /* Back button */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        color: var(--primary-blue);
+        text-decoration: none;
+        font-weight: 500;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover {
+        color: #2563eb;
+    }
+
+    /* Analytics Section */
+    .analytics-section {
+        background: var(--card-light);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--shadow-light);
+        margin-bottom: 2rem;
+    }
+
+    body.dark-mode .analytics-section {
+        background: var(--card-dark);
+        box-shadow: var(--shadow-dark);
+    }
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .analytics-item {
+        padding: 1.5rem;
+        background: #f9fafb;
+        border-radius: 12px;
+        border-left: 4px solid var(--primary-blue);
+    }
+
+    body.dark-mode .analytics-item {
+        background: #374151;
+    }
+
+    .analytics-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        color: var(--card-text-light);
+    }
+
+    body.dark-mode .analytics-title {
+        color: var(--card-text-dark);
+    }
+
+    .analytics-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    .site-list {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .site-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    body.dark-mode .site-item {
+        border-bottom-color: #4b5563;
+    }
+
+    .site-item:last-child {
+        border-bottom: none;
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            padding: 1rem;
+        }
+        
+        .dashboard-title {
+            font-size: 2rem;
+        }
+        
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .filter-bar {
+            flex-direction: column;
+        }
+        
+        .filter-group {
+            min-width: auto;
+        }
+    }
+</style>
+
+<main class="main-content">
+    <div class="container-fluid">
+        <!-- Back Navigation -->
+        <a href="/index" class="back-link">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor"
+                viewBox="0 0 18 18" style="margin-right: 7px">
+                <path d="M12 15l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Back to Dashboard
+        </a>
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">📞 Robotic Call Analysis</h1>
+            <p class="dashboard-subtitle">Real-time monitoring and performance analysis of automated alarm response system</p>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        </div>
+
+        <!-- KPI Dashboard -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value">{{ analytics.total_calls|default:0 }}</div>
+                        <div class="kpi-title">Total Robotic Calls</div>
+                        <div class="kpi-subtitle">Current filter results</div>
+                    </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ analytics.success_rate|default:0 }}%"></div>
+                </div>
+            </div>
+
+            <div class="kpi-card warning">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value">{{ analytics.failure_rate|default:0 }}%</div>
+                        <div class="kpi-title">Failed Attempts</div>
+                        <div class="kpi-subtitle">Network/Technical failures</div>
+                    </div>
+                    <div class="kpi-icon warning">⚠️</div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ analytics.failure_rate|default:0 }}%; background: var(--warning-orange)"></div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value">{{ analytics.monthly_total|default:0 }}</div>
+                        <div class="kpi-title">Monthly Total</div>
+                        <div class="kpi-subtitle">Last 30 days</div>
+                    </div>
+                    <div class="kpi-icon">📊</div>
+                </div>
+            </div>
+
+            <div class="kpi-card success">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value">{{ analytics.weekly_calls|default:0 }}</div>
+                        <div class="kpi-title">Weekly Calls</div>
+                        <div class="kpi-subtitle">Last 7 days</div>
+                    </div>
+                    <div class="kpi-icon success">📈</div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-value">{{ analytics.successful_calls|default:0 }}</div>
+                        <div class="kpi-title">Successful Calls</div>
+                        <div class="kpi-subtitle">Completed successfully</div>
+                    </div>
+                    <div class="kpi-icon success">🎯</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        {% if analytics.alarm_types or analytics.top_sites %}
+        <div class="analytics-section">
+            <h2 class="analytics-title">📊 Detailed Performance Analysis</h2>
+            <div class="analytics-grid">
+                <!-- Alarm Types Analysis -->
+                {% if analytics.alarm_types %}
+                <div class="analytics-item">
+                    <div class="analytics-title">🚨 Alarm Type Distribution</div>
+                    {% for alarm_type, count in analytics.alarm_types.items %}
+                    <div class="site-item">
+                        <span>{{ alarm_type }}</span>
+                        <span class="analytics-value">{{ count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Top Performing Sites -->
+                {% if analytics.top_sites %}
+                <div class="analytics-item">
+                    <div class="analytics-title">🏆 Top Performing Sites</div>
+                    <div class="site-list">
+                        {% for site in analytics.top_sites %}
+                        <div class="site-item">
+                            <div>
+                                <div style="font-weight: 600;">{{ site.site_id }}</div>
+                                <div style="font-size: 0.875rem; color: #6b7280;">{{ site.total_calls }} calls</div>
+                            </div>
+                            <span class="analytics-value">{{ site.success_rate|floatformat:1 }}%</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Call Status Summary -->
+                <div class="analytics-item">
+                    <div class="analytics-title">📋 Call Status Summary</div>
+                    <div class="site-item">
+                        <span>Successful Calls</span>
+                        <span style="color: var(--success-green); font-weight: 600;">{{ analytics.successful_calls|default:0 }}</span>
+                    </div>
+                    <div class="site-item">
+                        <span>Failed Calls</span>
+                        <span style="color: var(--danger-red); font-weight: 600;">{{ analytics.failed_calls|default:0 }}</span>
+                    </div>
+                    <div class="site-item">
+                        <span>Unknown Status</span>
+                        <span style="color: var(--warning-orange); font-weight: 600;">{{ analytics.unknown_calls|default:0 }}</span>
+                    </div>
+                </div>
+
+                <!-- Trend Analysis -->
+                {% if analytics.trend_data %}
+                <div class="analytics-item">
+                    <div class="analytics-title">📈 4-Week Trend</div>
+                    {% for trend in analytics.trend_data %}
+                    <div class="site-item">
+                        <div>
+                            <div style="font-weight: 600;">{{ trend.week }}</div>
+                            <div style="font-size: 0.875rem; color: #6b7280;">{{ trend.total_calls }} calls</div>
+                        </div>
+                        <span class="analytics-value">{{ trend.success_rate }}%</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Filter Bar -->
+        <form method="GET" class="filter-bar">
+            <div class="filter-group">
+                <label class="filter-label">Start Date</label>
+                <input type="date" name="start_date" class="filter-input" value="{{ filters.start_date }}">
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">End Date</label>
+                <input type="date" name="end_date" class="filter-input" value="{{ filters.end_date }}">
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Site ID</label>
+                <input type="text" name="site_id" class="filter-input" placeholder="Enter Site ID" value="{{ filters.site_id }}">
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Call Status</label>
+                <select name="call_status" class="filter-select">
+                    <option value="">All Status</option>
+                    <option value="success" {% if filters.call_status == 'success' %}selected{% endif %}>Success</option>
+                    <option value="failed" {% if filters.call_status == 'failed' %}selected{% endif %}>Failed</option>
+                    <option value="completed" {% if filters.call_status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="no_answer" {% if filters.call_status == 'no_answer' %}selected{% endif %}>No Answer</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">IMEI</label>
+                <input type="text" name="imei" class="filter-input" placeholder="Enter IMEI" value="{{ filters.imei }}">
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">&nbsp;</label>
+                <button type="submit" class="search-button">🔍 Search</button>
+            </div>
+        </form>
+
+        <!-- Results Table -->
+        <div class="results-table-wrapper">
+            <div class="table-responsive">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>IMEI NO</th>
+                            <th>Phone Number</th>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>Location</th>
+                            <th>Alarms</th>
+                            <th>Call Time</th>
+                            <th>Call Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for call in rovo_call %}
+                        <tr>
+                            <td>{{ call.imei_no|default:"N/A" }}</td>
+                            <td>{{ call.number|default:"N/A" }}</td>
+                            <td>{{ call.site_id|default:"N/A" }}</td>
+                            <td>{{ call.site_name|default:"N/A" }}</td>
+                            <td>{{ call.location|default:"N/A" }}</td>
+                            <td>
+                                <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ call.alarms }}">
+                                    {{ call.alarms|default:"No alarms" }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if call.start_time %}
+                                    {{ call.start_time|date:"Y-m-d H:i:s" }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if call.status %}
+                                    <span class="status-badge 
+                                        {% if call.status_category == 'success' %}status-success
+                                        {% elif call.status_category == 'failed' %}status-failed
+                                        {% else %}status-unknown{% endif %}">
+                                        {{ call.status }}
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-unknown">Unknown</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center" style="padding: 3rem; color: #6b7280;">
+                                <div style="font-size: 1.2rem; margin-bottom: 0.5rem;">📭</div>
+                                <div>No call records found for the selected filters.</div>
+                                <div style="font-size: 0.875rem; margin-top: 0.5rem;">Try adjusting your search criteria.</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.num_pages > 1 %}
+        <div class="pagination-wrapper">
+            {% if pagination.has_previous %}
+                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ pagination.previous_page_number }}" class="pagination-button">← Previous</a>
+            {% else %}
+                <button class="pagination-button" disabled>← Previous</button>
+            {% endif %}
+
+            <div class="pagination-info">
+                Page {{ pagination.number }} of {{ pagination.num_pages }}
+            </div>
+
+            {% if pagination.has_next %}
+                <a href="?{% for key, value in request.GET.items %}{% if key != 'page' %}{{ key }}={{ value }}&{% endif %}{% endfor %}page={{ pagination.next_page_number }}" class="pagination-button">Next →</a>
+            {% else %}
+                <button class="pagination-button" disabled>Next →</button>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Export Options -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="?{% for key, value in request.GET.items %}{{ key }}={{ value }}&{% endfor %}export=csv" class="search-button" style="margin-right: 1rem; text-decoration: none;">📥 Export CSV</a>
+            <button onclick="window.print()" class="search-button" style="background: var(--success-green);">🖨️ Print Report</button>
+        </div>
+    </div>
+</main>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const button = document.querySelector('.theme-toggle');
+        
+        if (body.classList.contains('dark-mode')) {
+            body.classList.remove('dark-mode');
+            button.textContent = '🌙 Dark Mode';
+            localStorage.setItem('theme', 'light');
+        } else {
+            body.classList.add('dark-mode');
+            button.textContent = '☀️ Light Mode';
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // Load saved theme
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedTheme = localStorage.getItem('theme');
+        const button = document.querySelector('.theme-toggle');
+        
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            button.textContent = '☀️ Light Mode';
+        }
+
+        // Add animation to KPI cards
+        const kpiCards = document.querySelectorAll('.kpi-card');
+        kpiCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+
+        // Auto-refresh functionality (optional)
+        const autoRefresh = document.getElementById('auto-refresh');
+        if (autoRefresh && autoRefresh.checked) {
+            setInterval(() => {
+                window.location.reload();
+            }, 300000); // Refresh every 5 minutes
+        }
+    });
+
+    // Real-time updates (if API endpoint is available)
+    function updateRealTimeStats() {
+        fetch('/api/robotic-analytics/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.total_today !== undefined) {
+                    // Update real-time stats if needed
+                    console.log('Real-time data:', data);
+                }
+            })
+            .catch(error => console.log('Real-time update unavailable:', error));
+    }
+
+    // Update stats every 30 seconds
+    setInterval(updateRealTimeStats, 30000);
+
+    // Enhanced table interactions
+    document.querySelectorAll('.results-table tbody tr').forEach(row => {
+        row.addEventListener('click', function() {
+            // Highlight selected row
+            document.querySelectorAll('.results-table tbody tr').forEach(r => r.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+    });
+
+    // Add selected row styling
+    const style = document.createElement('style');
+    style.textContent = `
+        .results-table tbody tr.selected {
+            background-color: rgba(59, 130, 246, 0.1) !important;
+            border-left: 4px solid var(--primary-blue);
+        }
+        body.dark-mode .results-table tbody tr.selected {
+            background-color: rgba(59, 130, 246, 0.2) !important;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+{% endblock body %}   

@@ -1,0 +1,1224 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<script>
+  (function () {
+    const isDark = localStorage.getItem('darkMode') === 'true' || localStorage.getItem('theme') === 'dark';
+    if (isDark) {
+      document.documentElement.classList.add('dark-mode');
+      document.body.classList.add('dark-mode');
+    }
+  })();
+</script>
+
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.16);
+    --box-shadow-dark: 0 2px 10px rgba(10, 24, 48, 0.35);
+    --accent-primary: #61A5C2;
+    --accent-secondary: #89C2D9;
+    --accent-deep: #01497C;
+    --thead-light: #A9D6E5;
+    --thead-dark: #364665;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--background-light);
+    margin: 0;
+    padding-top: 56px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--card-text-light);
+  }
+  html.dark-mode body,
+  body.dark-mode {
+    background: var(--background-dark) !important;
+    color: var(--card-text-dark);
+  }
+
+  .main-content {
+    margin-left: 72px;
+    width: calc(100vw - 72px);
+    min-height: calc(100vh - 56px);
+    padding: 18px 22px 32px;
+    transition: margin-left 0.3s ease, width 0.3s ease;
+    background: transparent;
+  }
+  .sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+  }
+
+  .pcb-container {
+    max-width: 1640px;
+    margin: 0 auto;
+  }
+
+  /* Header Card */
+  .pcb-header {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--box-shadow-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .dark-mode .pcb-header {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+
+  .pcb-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pcb-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pcb-title-row h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--card-text-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dark-mode .pcb-title-row h2 {
+    color: var(--card-text-dark);
+  }
+  .pcb-title-row h2 i {
+    color: var(--accent-primary);
+    font-size: 1.55rem;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(97, 165, 194, 0.16);
+    color: #01497C;
+  }
+  .dark-mode .live-pill {
+    background: rgba(137, 194, 217, 0.18);
+    color: #89C2D9;
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #28a745;
+    animation: pcbPulse 2s infinite;
+  }
+  @keyframes pcbPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(1.15); }
+  }
+
+  .pcb-subtitle {
+    font-size: 0.82rem;
+    color: #5c6b7a;
+  }
+  .dark-mode .pcb-subtitle {
+    color: #9aa8bd;
+  }
+
+  .pcb-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .rms-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: transform 0.18s ease, background 0.2s ease;
+    color: #fff !important;
+  }
+  .rms-btn:hover { transform: translateY(-1px); }
+  .rms-btn-logs { background: #01497C; }
+  .rms-btn-logs:hover { background: #013A63; }
+  .rms-btn-export { background: #5B9BD5; }
+  .rms-btn-export:hover { background: #4A8BBE; }
+  .rms-btn-refresh { background: #61A5C2; }
+  .rms-btn-refresh:hover { background: #468FAF; }
+  .rms-btn-back { background: #3498db; }
+  .rms-btn-back:hover { background: #2980b9; }
+
+  .rms-btn-outline {
+    background: transparent;
+    color: var(--card-text-light) !important;
+    border: 1px solid var(--card-border-light);
+  }
+  .dark-mode .rms-btn-outline {
+    color: var(--card-text-dark) !important;
+    border-color: var(--card-border-dark);
+  }
+  .rms-btn-outline.active {
+    background: rgba(97, 165, 194, 0.18);
+    border-color: var(--accent-primary);
+  }
+
+  /* Compact Summary Row */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 300px));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: var(--box-shadow-light);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(22, 36, 59, 0.22);
+  }
+  .stat-card.selected {
+    border-color: var(--accent-primary);
+  }
+  .dark-mode .stat-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+  .stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #5c6b7a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .dark-mode .stat-label { color: #9aa8bd; }
+  .stat-icon { font-size: 1.25rem; color: var(--accent-primary); }
+  .stat-value { font-size: 1.7rem; font-weight: 700; line-height: 1.15; }
+  .stat-sub { font-size: 0.76rem; color: #6b7b8d; }
+  .dark-mode .stat-sub { color: #94a3b8; }
+  .val-primary { color: #01497C; }
+  .dark-mode .val-primary { color: #89C2D9; }
+  .val-alarm { color: #dc3545; }
+
+  /* Table Panel */
+  .panel-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    overflow: hidden;
+  }
+  .dark-mode .panel-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+
+  .panel-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--card-border-light);
+    background: rgba(169, 214, 229, 0.12);
+  }
+  .dark-mode .panel-toolbar {
+    border-bottom-color: var(--card-border-dark);
+    background: rgba(54, 70, 101, 0.25);
+  }
+  .panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .quick-search,
+  .quick-filter-select {
+    border: 1px solid var(--card-border-light);
+    background: var(--card-light);
+    color: var(--card-text-light);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+  }
+  .quick-search { min-width: 240px; }
+  .dark-mode .quick-search,
+  .dark-mode .quick-filter-select {
+    background: #1b2842;
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+  }
+
+  /* Tables */
+  .table-scroll {
+    max-height: 68vh;
+    overflow: auto;
+    position: relative;
+  }
+  .pcb-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.85rem;
+  }
+  .pcb-table th,
+  .pcb-table td {
+    padding: 13px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border-light);
+    vertical-align: middle;
+  }
+  .dark-mode .pcb-table th,
+  .dark-mode .pcb-table td {
+    border-bottom-color: var(--card-border-dark);
+  }
+  .pcb-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: var(--thead-light);
+    color: var(--card-text-light);
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    white-space: nowrap;
+    box-shadow: inset 0 -1px 0 var(--card-border-light);
+  }
+  .dark-mode .pcb-table thead th {
+    background: var(--thead-dark);
+    color: var(--card-text-dark);
+    box-shadow: inset 0 -1px 0 var(--card-border-dark);
+  }
+  .pcb-table tbody tr:hover {
+    background: rgba(137, 194, 217, 0.11);
+  }
+
+  .mono {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.82rem;
+  }
+  .muted {
+    color: #6b7b8d;
+    font-size: 0.78rem;
+  }
+  .dark-mode .muted { color: #94a3b8; }
+
+  /* Neutral telemetry pills for Temp & Humidity (NO warning colors) */
+  .env-reading {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(137, 194, 217, 0.14);
+    color: var(--card-text-light);
+    font-weight: 600;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+  .dark-mode .env-reading {
+    background: rgba(137, 194, 217, 0.16);
+    color: var(--card-text-dark);
+  }
+  .env-reading i { color: var(--accent-primary); }
+
+  /* Open Alarm chips */
+  .alarm-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 340px;
+  }
+  .alarm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(220, 53, 69, 0.13);
+    color: #dc3545;
+    white-space: nowrap;
+  }
+  .alarm-src {
+    font-size: 0.65rem;
+    opacity: 0.8;
+    font-weight: 500;
+  }
+  .no-alarm-text {
+    font-size: 0.8rem;
+    color: #6b7b8d;
+  }
+  .dark-mode .no-alarm-text { color: #94a3b8; }
+
+  .badge-open {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(220, 53, 69, 0.14);
+    color: #dc3545;
+  }
+  .badge-closed {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(40, 167, 69, 0.14);
+    color: #28a745;
+  }
+  .badge-sev {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .sev-critical { background: rgba(220, 53, 69, 0.15); color: #dc3545; }
+  .sev-major { background: rgba(253, 126, 20, 0.15); color: #e66a00; }
+  .sev-minor { background: rgba(97, 165, 194, 0.18); color: #01497C; }
+  .dark-mode .sev-minor { color: #89C2D9; }
+  .sev-info, .sev-warning { background: rgba(108, 117, 125, 0.15); color: #6c757d; }
+
+  .row-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .mini-btn {
+    border: 1px solid var(--card-border-light);
+    background: rgba(169, 214, 229, 0.22);
+    color: #01497C;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .mini-btn:hover {
+    background: var(--accent-primary);
+    color: #fff;
+    border-color: var(--accent-primary);
+  }
+  .dark-mode .mini-btn {
+    border-color: var(--card-border-dark);
+    background: rgba(54, 70, 101, 0.45);
+    color: #89C2D9;
+  }
+  .dark-mode .mini-btn:hover {
+    background: var(--accent-primary);
+    color: #fff;
+  }
+
+  /* Modals */
+  .pcb-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 20, 36, 0.65);
+    backdrop-filter: blur(3px);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .pcb-modal-backdrop.open { display: flex; }
+  .pcb-modal {
+    width: 100%;
+    max-width: 1120px;
+    max-height: 88vh;
+    background: var(--card-light);
+    color: var(--card-text-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dark-mode .pcb-modal {
+    background: var(--card-dark);
+    color: var(--card-text-dark);
+    border-color: var(--card-border-dark);
+  }
+  .pcb-modal-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--card-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .dark-mode .pcb-modal-header { border-bottom-color: var(--card-border-dark); }
+  .pcb-modal-header h3 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+  .modal-close-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 1.4rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .pcb-modal-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .tabs-bar {
+    display: flex;
+    gap: 4px;
+    padding: 0 22px;
+    border-bottom: 1px solid var(--card-border-light);
+    background: rgba(169, 214, 229, 0.12);
+    overflow-x: auto;
+  }
+  .dark-mode .tabs-bar {
+    border-bottom-color: var(--card-border-dark);
+    background: rgba(54, 70, 101, 0.25);
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 12px 15px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #5c6b7a;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .dark-mode .tab-btn { color: #a6b4c8; }
+  .tab-btn.active { color: var(--accent-deep); border-bottom-color: var(--accent-primary); }
+  .dark-mode .tab-btn.active { color: #89C2D9; border-bottom-color: #89C2D9; }
+  .tab-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(97, 165, 194, 0.18);
+    color: #01497C;
+  }
+  .dark-mode .tab-badge { background: rgba(137, 194, 217, 0.2); color: #89C2D9; }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+  }
+  .kv-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border-light);
+    background: rgba(169, 214, 229, 0.09);
+  }
+  .dark-mode .kv-item {
+    border-color: var(--card-border-dark);
+    background: rgba(54, 70, 101, 0.25);
+  }
+  .kv-label {
+    font-size: 0.71rem;
+    text-transform: uppercase;
+    color: #6b7b8d;
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .dark-mode .kv-label { color: #94a3b8; }
+  .kv-val { font-size: 0.88rem; font-weight: 700; word-break: break-word; }
+
+  .port-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .port-card {
+    border: 1px solid var(--card-border-light);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dark-mode .port-card { border-color: var(--card-border-dark); }
+  .port-card.port-triggered {
+    border-color: rgba(220, 53, 69, 0.45);
+    background: rgba(220, 53, 69, 0.06);
+  }
+
+  @media (max-width: 768px) {
+    .main-content,
+    .sidebar:hover ~ .main-content {
+      margin-left: 0;
+      width: 100vw;
+      padding: 12px;
+    }
+  }
+</style>
+
+<div class="main-content">
+  <div class="pcb-container">
+    {% include "filters/filters.html" %}
+
+    <div class="pcb-header">
+      <div class="pcb-title-block">
+        <div class="pcb-title-row">
+          <h2><i class="ri-cpu-line"></i> NOC Alarms, Temperature and Humidity</h2>
+          <span class="live-pill"><span class="live-dot"></span> LIVE TELEMETRY</span>
+        </div>
+        <div class="pcb-subtitle" id="lastUpdatedText">Last refreshed: Loading...</div>
+      </div>
+
+      <div class="pcb-actions">
+        <button class="rms-btn rms-btn-logs" onclick="openLogsModal()">
+          <i class="ri-file-list-3-line"></i> View Logs
+        </button>
+        <button class="rms-btn rms-btn-export" onclick="exportPcbExcel()">
+          <i class="ri-file-excel-2-line"></i> Export Excel
+        </button>
+        <button class="rms-btn rms-btn-outline active" id="autoRefreshBtn" onclick="toggleAutoRefresh()">
+          <i class="ri-timer-line"></i> Auto Refresh: ON
+        </button>
+        <button class="rms-btn rms-btn-refresh" onclick="loadPcbData()">
+          <i class="ri-refresh-line"></i> Refresh
+        </button>
+        <button class="rms-btn rms-btn-back" onclick="goBack()">
+          <i class="ri-arrow-left-line"></i> Back
+        </button>
+      </div>
+    </div>
+
+    <!-- Focused WiFi PCB KPI Cards (no global Temp/Hum) -->
+    <div class="stats-grid">
+      <div class="stat-card selected" id="cardAllSites" onclick="setAlarmViewFilter('ALL')">
+        <div class="stat-top">
+          <span class="stat-label">Total PCB Sites</span>
+          <i class="ri-router-line stat-icon"></i>
+        </div>
+        <div class="stat-value val-primary" id="kpiTotalSites">0</div>
+        <div class="stat-sub" id="kpiCommReported">WiFi PCB last comm recorded: 0</div>
+      </div>
+
+      <div class="stat-card" id="cardOpenAlarms" onclick="setAlarmViewFilter('OPEN_ONLY')">
+        <div class="stat-top">
+          <span class="stat-label">Open WiFi PCB Alarms</span>
+          <i class="ri-alarm-warning-line stat-icon" style="color:#dc3545;"></i>
+        </div>
+        <div class="stat-value val-alarm" id="kpiOpenAlarms">0</div>
+        <div class="stat-sub">Active alarms from sn_wifi_alarms & alarm_events</div>
+      </div>
+    </div>
+
+    <!-- Single Clean Table Panel -->
+    <div class="panel-card">
+      <div class="panel-toolbar">
+        <div class="panel-heading">
+          <i class="ri-cpu-line" style="color:var(--accent-primary);"></i>
+          <span>Site WiFi PCB Overview</span>
+          <span class="tab-badge" id="sitesCountBadge">0</span>
+        </div>
+
+        <div class="toolbar-controls">
+          <input
+            type="text"
+            id="quickSearchInput"
+            class="quick-search"
+            placeholder="Search Site ID, IMEI, Site Name, Open Alarm..."
+            oninput="renderSitesTable()"
+          />
+          <select id="alarmViewFilter" class="quick-filter-select" onchange="renderSitesTable()">
+            <option value="ALL">All PCB Sites</option>
+            <option value="OPEN_ONLY">Sites with Open Alarms</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="pcb-table">
+          <thead>
+            <tr>
+              <th>Site ID</th>
+              <th>IMEI</th>
+              <th>Site Name</th>
+              <th>Open Alarms</th>
+              <th>WiFi PCB Last Comm</th>
+              <th>Temperature</th>
+              <th>Humidity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="sitesTableBody">
+            <tr><td colspan="8" style="text-align:center;padding:40px;">Loading PCB data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PCB Parameters Modal -->
+<div class="pcb-modal-backdrop" id="detailModal">
+  <div class="pcb-modal">
+    <div class="pcb-modal-header">
+      <h3 id="detailModalTitle">PCB Parameters & Port Matrix</h3>
+      <button class="modal-close-btn" onclick="closeModal('detailModal')">&times;</button>
+    </div>
+    <div class="pcb-modal-body" id="detailModalBody">
+      <div>Loading device details...</div>
+    </div>
+  </div>
+</div>
+
+<!-- View Logs Modal -->
+<div class="pcb-modal-backdrop" id="logsModal">
+  <div class="pcb-modal">
+    <div class="pcb-modal-header">
+      <h3 id="logsModalTitle">WiFi PCB & Alarm Logs</h3>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="modal-close-btn" onclick="closeModal('logsModal')">&times;</button>
+      </div>
+    </div>
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-log-tab="wifi-logs" onclick="switchLogTab('wifi-logs')">
+        sn_wifi_alarms Logs <span class="tab-badge" id="logBadgeWifi">0</span>
+      </button>
+      <button class="tab-btn" data-log-tab="event-logs" onclick="switchLogTab('event-logs')">
+        alarm_events (TPMS) Logs <span class="tab-badge" id="logBadgeEvents">0</span>
+      </button>
+      <button class="tab-btn" data-log-tab="mqtt-logs" onclick="switchLogTab('mqtt-logs')">
+        PCB MQTT Packet Logs <span class="tab-badge" id="logBadgeMqtt">0</span>
+      </button>
+    </div>
+    <div class="pcb-modal-body" id="logsModalBody" style="padding:0;">
+      <div style="padding:24px;text-align:center;">Loading logs...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let pcbDataset = { kpis: {}, sites: [] };
+let currentLogTab = 'wifi-logs';
+let logsPayload = { wifi_alarm_logs: [], alarm_event_logs: [], mqtt_logs: [] };
+let autoRefreshEnabled = true;
+let autoRefreshTimer = null;
+
+function esc(val) {
+  if (val === null || val === undefined) return '';
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function goBack() {
+  if (window.history.length > 1) window.history.back();
+  else window.location.href = '/overview/';
+}
+
+function getFilterQueryString() {
+  const params = new URLSearchParams(window.location.search);
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+  } catch (e) {}
+
+  const fieldMap = {
+    state_id: 'filter-state',
+    district_id: 'filter-district',
+    cluster_id: 'filter-cluster',
+    site_id: 'filter-site-id',
+    imei: 'filter-imei',
+    site_name: 'filter-site-name',
+    global_id: 'filter-global-id',
+  };
+
+  for (const [key, domId] of Object.entries(fieldMap)) {
+    if (!params.get(key)) {
+      const el = document.getElementById(domId);
+      const val = (el && el.value) || (saved && saved[key]) || '';
+      if (val) params.set(key, val);
+    }
+  }
+  if (!params.get('ctmids')) {
+    const clientEl = document.getElementById('client-ctmids-hidden');
+    const cVal = (clientEl && clientEl.value) || (saved && saved.client_ctmids) || '';
+    if (cVal) params.set('ctmids', cVal);
+  }
+  return params.toString();
+}
+
+function fmtTemp(val) {
+  if (val === null || val === undefined || val === '') return '<span class="muted">—</span>';
+  return `<span class="env-reading"><i class="ri-temp-hot-line"></i>${Number(val).toFixed(1)} °C</span>`;
+}
+
+function fmtHum(val) {
+  if (val === null || val === undefined || val === '') return '<span class="muted">—</span>';
+  return `<span class="env-reading"><i class="ri-drop-line"></i>${Number(val).toFixed(1)} %</span>`;
+}
+
+function fmtTimeCell(ts) {
+  if (!ts) return '<span class="muted">—</span>';
+  return `<span class="mono">${esc(ts)}</span>`;
+}
+
+function severityBadge(sev) {
+  const s = (sev || 'MAJOR').toUpperCase();
+  let cls = 'sev-info';
+  if (s === 'CRITICAL') cls = 'sev-critical';
+  else if (s === 'MAJOR') cls = 'sev-major';
+  else if (s === 'MINOR') cls = 'sev-minor';
+  return `<span class="badge-sev ${cls}">${esc(s)}</span>`;
+}
+
+function statusBadge(st) {
+  const s = (st || '').toUpperCase();
+  if (s === 'OPEN') return '<span class="badge-open">OPEN</span>';
+  return `<span class="badge-closed">${esc(s || 'CLOSED')}</span>`;
+}
+
+function setAlarmViewFilter(val) {
+  document.getElementById('alarmViewFilter').value = val;
+  document.getElementById('cardAllSites').classList.toggle('selected', val === 'ALL');
+  document.getElementById('cardOpenAlarms').classList.toggle('selected', val === 'OPEN_ONLY');
+  renderSitesTable();
+}
+
+function matchesSearch(site, query) {
+  if (!query) return true;
+  const q = query.toLowerCase();
+  const alarmNames = (site.open_alarms || []).map(a => a.alarm_name);
+  const hay = [
+    site.site_id,
+    site.global_id,
+    site.imei,
+    site.site_name,
+    site.dev_id,
+    ...alarmNames,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+  return hay.includes(q);
+}
+
+function updateKpis() {
+  const k = pcbDataset.kpis || {};
+  document.getElementById('kpiTotalSites').textContent = k.total_pcb_sites ?? 0;
+  document.getElementById('kpiCommReported').textContent = `WiFi PCB last comm recorded: ${k.sites_with_pcb_last_com ?? 0}`;
+  document.getElementById('kpiOpenAlarms').textContent = k.open_wifi_alarms ?? 0;
+}
+
+function renderSitesTable() {
+  const q = (document.getElementById('quickSearchInput').value || '').trim();
+  const mode = document.getElementById('alarmViewFilter').value;
+
+  document.getElementById('cardAllSites').classList.toggle('selected', mode === 'ALL');
+  document.getElementById('cardOpenAlarms').classList.toggle('selected', mode === 'OPEN_ONLY');
+
+  const sites = (pcbDataset.sites || []).filter(s => {
+    if (mode === 'OPEN_ONLY' && (s.open_alarms_count || 0) === 0) return false;
+    return matchesSearch(s, q);
+  });
+
+  document.getElementById('sitesCountBadge').textContent = sites.length;
+  const tbody = document.getElementById('sitesTableBody');
+
+  if (!sites.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:36px;">No WiFi PCB sites match the current filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = sites.map(s => {
+    const alarms = s.open_alarms || [];
+    const alarmsHtml = alarms.length
+      ? `<div class="alarm-chip-list">${alarms.map(a =>
+          `<span class="alarm-chip" title="${esc(a.source_table)} (${esc(a.port_code || '')})">${esc(a.alarm_name)} <span class="alarm-src">[${esc(a.source_table === 'sn_wifi_alarms' ? 'wifi' : 'event')}]</span></span>`
+        ).join('')}</div>`
+      : '<span class="no-alarm-text">No Open Alarms</span>';
+
+    return `
+      <tr>
+        <td><strong>${esc(s.site_id)}</strong></td>
+        <td><span class="mono">${esc(s.imei)}</span></td>
+        <td>${esc(s.site_name)}</td>
+        <td>${alarmsHtml}</td>
+        <td>${fmtTimeCell(s.wifi_pcb_last_com)}</td>
+        <td>${fmtTemp(s.temp)}</td>
+        <td>${fmtHum(s.hum)}</td>
+        <td>
+          <div class="row-actions">
+            <button class="mini-btn" onclick="openDeviceDetail('${esc(s.imei)}')">
+              <i class="ri-cpu-line"></i> Params
+            </button>
+            <button class="mini-btn" onclick="openLogsModal('${esc(s.imei)}', '${esc(s.site_name)}')">
+              <i class="ri-file-list-3-line"></i> Logs
+            </button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function loadPcbData() {
+  const qs = getFilterQueryString();
+  const url = qs ? `/api/pcb-data/?${qs}` : '/api/pcb-data/';
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.status !== 'success') throw new Error(data.message || 'Failed to load PCB data');
+    pcbDataset = data;
+    document.getElementById('lastUpdatedText').textContent = `Last refreshed: ${data.last_updated || new Date().toLocaleString()}`;
+    updateKpis();
+    renderSitesTable();
+  } catch (err) {
+    console.error('PCB Data fetch error:', err);
+    document.getElementById('lastUpdatedText').textContent = `Last refresh failed: ${err.message}`;
+  }
+}
+
+async function openDeviceDetail(imei) {
+  const modal = document.getElementById('detailModal');
+  const title = document.getElementById('detailModalTitle');
+  const body = document.getElementById('detailModalBody');
+  title.textContent = `PCB Parameters & Port Matrix — ${imei}`;
+  body.innerHTML = '<div style="padding:24px;text-align:center;">Loading PCB parameters...</div>';
+  modal.classList.add('open');
+
+  try {
+    const res = await fetch(`/api/pcb-data/detail/${encodeURIComponent(imei)}/`);
+    const data = await res.json();
+    if (!res.ok || data.status !== 'success') throw new Error(data.message || `HTTP ${res.status}`);
+
+    const s = data.site;
+    const h = data.pcb_health;
+    const st = data.pcb_state;
+    title.textContent = `${s.site_id} (${s.site_name}) — PCB Parameters`;
+
+    const kv = (label, val) => `
+      <div class="kv-item">
+        <div class="kv-label">${esc(label)}</div>
+        <div class="kv-val">${val !== null && val !== undefined && val !== '' ? esc(val) : '—'}</div>
+      </div>
+    `;
+
+    const portsHtml = (data.port_matrix || []).map(p => {
+      const triggered = p.live_active === true;
+      const liveText = p.live_active === true ? 'TRIGGERED (1)' : (p.live_active === false ? 'NORMAL (0)' : 'N/A');
+      return `
+        <div class="port-card ${triggered ? 'port-triggered' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="mono"><strong>${esc(p.port_code)}</strong></span>
+            ${severityBadge(p.severity)}
+          </div>
+          <div style="font-weight:700;">${esc(p.alarm_name)}</div>
+          <div class="muted">Live State: <strong>${esc(liveText)}</strong></div>
+          <div class="muted">Enabled: ${p.is_enabled === null ? 'Default' : (p.is_enabled ? 'Yes' : 'No')} | Hooter: ${p.is_hooter_trigger ? 'Yes' : 'No'}</div>
+        </div>
+      `;
+    }).join('');
+
+    body.innerHTML = `
+      <div>
+        <h5 style="margin-bottom:10px;font-weight:700;">Site & Last Communication</h5>
+        <div class="kv-grid">
+          ${kv('Site ID', s.site_id)}
+          ${kv('IMEI', s.imei)}
+          ${kv('Site Name', s.site_name)}
+          ${kv('Site IP / Router IP', `${s.ip_address} / ${s.router_ip}`)}
+          ${kv('WiFi PCB Last Comm', s.wifi_pcb_last_com)}
+          ${kv('Router Last Comm', s.router_last_com)}
+          ${kv('WireGuard / GSM RSSI', `${s.wg_status} / ${s.gsm_rssi !== null ? s.gsm_rssi + ' dBm' : '—'}`)}
+          ${kv('Temperature', s.temp !== null ? s.temp + ' °C' : '—')}
+          ${kv('Humidity', s.hum !== null ? s.hum + ' %' : '—')}
+        </div>
+      </div>
+
+      <div>
+        <h5 style="margin-bottom:10px;font-weight:700;">WiFi PCB Hardware & Telemetry Parameters</h5>
+        <div class="kv-grid">
+          ${kv('Dev ID', h.dev_id)}
+          ${kv('Firmware / Mode', `${h.fw} / ${h.mode}`)}
+          ${kv('SSID / MAC', `${h.ssid} / ${h.mac}`)}
+          ${kv('PCB Local IP', h.ip)}
+          ${kv('Uptime', h.uptime)}
+          ${kv('WiFi RSSI', h.wifi_rssi !== null ? h.wifi_rssi + ' dBm' : '—')}
+          ${kv('Router Ping / RTT', `${h.ping ?? '—'} / ${h.rtt_ms !== null ? h.rtt_ms + ' ms' : '—'}`)}
+          ${kv('Free Heap / Frag', `${h.heap ?? '—'} B / ${h.heap_frag ?? '—'}%`)}
+          ${kv('Reset Reason', h.reset)}
+          ${kv('WiFi / MQTT Reconnects', `${h.wifi_reconn ?? '—'} / ${h.mqtt_reconn ?? '—'}`)}
+          ${kv('Reports OK / Fail', `${h.rep_ok ?? '—'} / ${h.rep_fail ?? '—'}`)}
+          ${kv('Queue Len / Drop', `${h.q_len ?? '—'} / ${h.q_drop ?? '—'}`)}
+          ${kv('Hooter / Report Interval', `${h.hooter_sec ?? '—'}s / ${h.report_sec ?? '—'}s`)}
+          ${kv('State Seq / Event', `${st.seq ?? '—'} / ${st.evt}`)}
+          ${kv('TPMS Bitmask / Hooter', `${st.tpms ?? '—'} / ${st.hooter ?? '—'} (${st.hooter_left ?? 0}s)`)}
+          ${kv('Alarm / Hooter Mask', `${st.alarm_mask ?? '—'} / ${st.hooter_mask ?? '—'}`)}
+        </div>
+      </div>
+
+      <div>
+        <h5 style="margin-bottom:10px;font-weight:700;">Port Configuration & Live Input State</h5>
+        <div class="port-grid">${portsHtml}</div>
+      </div>
+    `;
+  } catch (err) {
+    body.innerHTML = `<div style="padding:20px;color:#dc3545;">Error loading details: ${esc(err.message)}</div>`;
+  }
+}
+
+async function openLogsModal(imei = '', siteName = '') {
+  const modal = document.getElementById('logsModal');
+  const title = document.getElementById('logsModalTitle');
+  const body = document.getElementById('logsModalBody');
+  title.textContent = imei ? `WiFi PCB Logs — ${siteName || imei} (${imei})` : 'WiFi PCB & Alarm Logs';
+  body.innerHTML = '<div style="padding:24px;text-align:center;">Loading logs...</div>';
+  modal.classList.add('open');
+
+  const url = imei ? `/api/pcb-data/logs/?imei=${encodeURIComponent(imei)}` : '/api/pcb-data/logs/';
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok || data.status !== 'success') throw new Error(data.message || `HTTP ${res.status}`);
+    logsPayload = data;
+    document.getElementById('logBadgeWifi').textContent = (data.wifi_alarm_logs || []).length;
+    document.getElementById('logBadgeEvents').textContent = (data.alarm_event_logs || []).length;
+    document.getElementById('logBadgeMqtt').textContent = (data.mqtt_logs || []).length;
+    renderLogsTab();
+  } catch (err) {
+    body.innerHTML = `<div style="padding:20px;color:#dc3545;">Failed to load logs: ${esc(err.message)}</div>`;
+  }
+}
+
+function switchLogTab(tabName) {
+  currentLogTab = tabName;
+  document.querySelectorAll('#logsModal .tab-btn[data-log-tab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.logTab === tabName);
+  });
+  renderLogsTab();
+}
+
+function renderLogsTab() {
+  const body = document.getElementById('logsModalBody');
+  if (currentLogTab === 'wifi-logs') {
+    const rows = logsPayload.wifi_alarm_logs || [];
+    body.innerHTML = `
+      <div class="table-scroll" style="max-height:62vh;">
+        <table class="pcb-table">
+          <thead>
+            <tr>
+              <th>Site ID / IMEI</th>
+              <th>Port</th>
+              <th>Alarm</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>Event</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Duration</th>
+              <th>Last Comm / RSSI</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(r => `
+              <tr>
+                <td><strong>${esc(r.site_id || r.imei)}</strong><br><span class="muted mono">${esc(r.imei)}</span></td>
+                <td class="mono">${esc(r.port_code)}</td>
+                <td><strong>${esc(r.alarm_name)}</strong></td>
+                <td>${severityBadge(r.severity)}</td>
+                <td>${statusBadge(r.status)}</td>
+                <td>${esc(r.event_type || '—')}</td>
+                <td>${fmtTimeCell(r.start_time)}</td>
+                <td>${fmtTimeCell(r.end_time)}</td>
+                <td class="mono">${esc(r.duration_formatted)}</td>
+                <td>${fmtTimeCell(r.last_comm_at)}<br><span class="muted">RSSI: ${r.last_rssi ?? '—'}</span></td>
+              </tr>
+            `).join('') : '<tr><td colspan="10" style="text-align:center;padding:30px;">No sn_wifi_alarms logs found.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else if (currentLogTab === 'event-logs') {
+    const rows = logsPayload.alarm_event_logs || [];
+    body.innerHTML = `
+      <div class="table-scroll" style="max-height:62vh;">
+        <table class="pcb-table">
+          <thead>
+            <tr>
+              <th>Site ID / IMEI</th>
+              <th>Site Name</th>
+              <th>Port / Code</th>
+              <th>Alarm</th>
+              <th>Status</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(r => `
+              <tr>
+                <td><strong>${esc(r.site_id || r.imei)}</strong><br><span class="muted mono">${esc(r.imei)}</span></td>
+                <td>${esc(r.site_name || '—')}</td>
+                <td class="mono">${esc(r.alarm_code)}</td>
+                <td><strong>${esc(r.alarm_name)}</strong></td>
+                <td>${statusBadge(r.status)}</td>
+                <td>${fmtTimeCell(r.start_time)}</td>
+                <td>${fmtTimeCell(r.end_time)}</td>
+                <td class="mono">${esc(r.duration_formatted)}</td>
+              </tr>
+            `).join('') : '<tr><td colspan="8" style="text-align:center;padding:30px;">No alarm_events (TPMS) logs found.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    const rows = logsPayload.mqtt_logs || [];
+    body.innerHTML = `
+      <div class="table-scroll" style="max-height:62vh;">
+        <table class="pcb-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Site ID / IMEI</th>
+              <th>Packet</th>
+              <th>Dev ID</th>
+              <th>Event</th>
+              <th>Temp</th>
+              <th>Hum</th>
+              <th>TPMS / Inputs</th>
+              <th>WiFi RSSI / RTT</th>
+              <th>Uptime</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(r => `
+              <tr>
+                <td>${fmtTimeCell(r.created_at)}</td>
+                <td><strong>${esc(r.site_id)}</strong><br><span class="muted mono">${esc(r.imei)}</span></td>
+                <td class="mono">${esc(r.packet_type)}</td>
+                <td class="mono">${esc(r.dev_id)}</td>
+                <td>${esc(r.evt)}</td>
+                <td>${fmtTemp(r.temp)}</td>
+                <td>${fmtHum(r.hum)}</td>
+                <td class="mono">${r.tpms ?? '—'} ${Array.isArray(r.in_ports) ? '[' + r.in_ports.join(',') + ']' : ''}</td>
+                <td class="mono">${r.wifi_rssi !== null ? r.wifi_rssi + ' dBm' : '—'} / ${r.rtt_ms !== null ? r.rtt_ms + ' ms' : '—'}</td>
+                <td class="mono">${r.uptime_sec !== null ? r.uptime_sec + 's' : '—'}</td>
+              </tr>
+            `).join('') : '<tr><td colspan="10" style="text-align:center;padding:30px;">No MQTT PCB packet logs found in recent window.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function toggleAutoRefresh() {
+  autoRefreshEnabled = !autoRefreshEnabled;
+  const btn = document.getElementById('autoRefreshBtn');
+  btn.classList.toggle('active', autoRefreshEnabled);
+  btn.innerHTML = `<i class="ri-timer-line"></i> Auto Refresh: ${autoRefreshEnabled ? 'ON' : 'OFF'}`;
+  if (autoRefreshEnabled) {
+    startAutoRefresh();
+  } else if (autoRefreshTimer) {
+    clearInterval(autoRefreshTimer);
+    autoRefreshTimer = null;
+  }
+}
+
+function startAutoRefresh() {
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(() => {
+    if (autoRefreshEnabled) loadPcbData();
+  }, 30000);
+}
+
+function exportPcbExcel() {
+  const qs = getFilterQueryString();
+  window.location.href = qs ? `/pcb-data/export/?${qs}` : '/pcb-data/export/';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadPcbData();
+  startAutoRefresh();
+
+  document.querySelectorAll('.pcb-modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) backdrop.classList.remove('open');
+    });
+  });
+});
+</script>
+{% endblock body %}

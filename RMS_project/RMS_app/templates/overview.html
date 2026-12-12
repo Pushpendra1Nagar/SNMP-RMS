@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+{% block body %}
+<link
+  href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css"
+  rel="stylesheet"
+/>
+
+<style>
+:root {
+  --background-light: #e8eff8;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --card-light: #ffffff;
+  --card-dark: #1e2b45;
+  --text-light: #233344;
+  --text-dark: #d5d9e4;
+  --border-light: #e4e8ef;
+  --border-dark: #364665;
+  --shadow-light: 0 2px 12px rgba(22, 36, 59, 0.15);
+  --shadow-dark: 0 2px 12px rgba(10, 24, 48, 0.4);
+  --accent-color: #4f8cff;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background-light);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text-light);
+  transition: background 0.4s, color 0.4s;
+}
+
+body.dark-mode {
+  background: var(--background-dark);
+  color: var(--text-dark);
+}
+
+.main-content {
+  margin-left: 72px;
+  margin-top: 56px;
+  padding: 30px;
+  width: calc(100vw - 72px);
+  transition: margin-left 0.3s ease;
+  min-height: calc(100vh - 56px);
+}
+
+.sidebar:hover ~ .main-content {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+
+/* ===== Dashboard Grid ===== */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+/* ===== Card Styling ===== */
+.dashboard-card {
+  background: var(--card-light);
+  border-radius: 16px;
+  padding: 28px 20px;
+  min-height: 150px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-light);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-light);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  position: relative;
+}
+
+body.dark-mode .dashboard-card {
+  background: var(--card-dark);
+  border: 1px solid var(--border-dark);
+  color: var(--text-dark);
+  box-shadow: var(--shadow-dark);
+}
+
+.dashboard-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-color);
+  box-shadow: 0 8px 20px rgba(79, 140, 255, 0.3);
+  background: linear-gradient(135deg, #f8fbff, #dfeaff);
+  text-decoration: none;
+  color: var(--text-light);
+}
+
+body.dark-mode .dashboard-card:hover {
+  background: linear-gradient(135deg, #1a2742, #243a66);
+  color: var(--text-dark);
+}
+
+/* ===== Icon Styling ===== */
+.dashboard-card i {
+  font-size: 2.2rem;
+  color: var(--accent-color);
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* ===== Title Styling ===== */
+.page-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent-color);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.section-subtitle {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+/* ===== History Logs Specific Styling ===== */
+.logs-card {
+  overflow: hidden;
+}
+
+.logs-card-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+/* Overlay layer */
+.logs-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+body.dark-mode .logs-card-overlay {
+  background: rgba(30, 43, 69, 0.85);
+}
+
+/* Hover effects */
+.logs-card:hover .logs-card-content {
+  filter: blur(2px);
+  opacity: 0.4;
+}
+
+.logs-card:hover .logs-card-overlay {
+  background: linear-gradient(135deg, #f8fbff, #dfeaff);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Overlay buttons */
+.logs-card-overlay a {
+  width: 70%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #ffffff;
+  text-decoration: none;
+  color: #111827;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+
+.logs-card-overlay a:hover {
+  background: linear-gradient(135deg, #f8fbff, #dfeaff);
+}
+</style>
+
+<div class="main-content">
+  <div class="page-title">Doordrishti Overview</div>
+
+  <div class="dashboard-grid">
+
+    <a href="/index" class="dashboard-card">
+      <i class="ri-home-4-line"></i>
+      Home
+    </a>
+
+    <a href="/dashboard" class="dashboard-card">
+      <i class="ri-dashboard-line"></i>
+      Dashboard
+    </a>
+
+    <a href="{% url 'operational_sites' %}" class="dashboard-card">
+      <i class="ri-base-station-line"></i>
+      Live Sites Status
+    </a>
+
+    <a href="{% url 'live_alarms' %}" class="dashboard-card">
+      <i class="ri-alarm-warning-line"></i>
+      Alarms Management
+    </a>
+
+    <a href="{% url 'amf_smps_report' %}" class="dashboard-card">
+      <i class="ri-signal-tower-line"></i>
+      Amf Smps Last Com
+    </a>
+
+    <a href="{% url 'pcb_data' %}" class="dashboard-card">
+      <i class="ri-cpu-line"></i>
+      PCB Data
+    </a>
+
+    <a href="{% url 'energy_run_hours' %}" class="dashboard-card">
+      <i class="ri-flashlight-line"></i>
+      Energy Management
+    </a>
+
+   
+    <a href="{% url 'site_variation_analysis' %}" class="dashboard-card">
+      <i class="ri-line-chart-line"></i>
+      Site Variation Analysis
+    </a>
+
+    <a href="{% url 'dcem_common' %}" class="dashboard-card">
+      <i class="ri-lightbulb-flash-line"></i>
+      DCEM Analytics
+    </a>
+
+    <a href="{% url 'uptime_sla_dashboard' %}" class="dashboard-card">
+      <i class="ri-bar-chart-2-line"></i>
+      Uptime & SLA Analytics
+    </a>
+
+    <a href="{% url 'analytics' %}" class="dashboard-card">
+      <i class="ri-brain-line"></i>
+      NOC Analytics
+    </a>
+
+    <a href="{% url 'asset_health_dashboard' %}" class="dashboard-card">
+      <i class="ri-health-book-line"></i>
+      Asset Health Management
+    </a>
+
+    <a href="{% url 'robotic_calls_page' %}" class="dashboard-card">
+      <i class="ri-id-card-line"></i>
+      RobotiC Call Status
+    </a>
+
+    <a href="{% url 'pm_analytics' %}" class="dashboard-card">
+      <i class="ri-calculator-line"></i>
+      PM Analytics
+    </a>
+
+    <a href="{% url 'tool' %}" class="dashboard-card">
+      <i class="ri-tools-line"></i>
+      Site Maintenance Tool
+    </a>
+
+    <a href="{% url 'grid_billing' %}" class="dashboard-card">
+      <i class="ri-battery-2-charge-line"></i>
+      Grid Power Analytics
+    </a>
+
+    <a href="{% url 'reports' %}" class="dashboard-card">
+      <i class="ri-file-chart-line"></i>
+      Optimization Reports
+    </a>
+
+    <a href="{% url 'tt_tools' %}" class="dashboard-card">
+      <i class="ri-tools-line"></i>
+      TT Tools
+    </a>
+
+    <a href="{% url 'support_required' %}" class="dashboard-card">
+      <i class="ri-customer-service-2-line"></i>
+      Support Required
+    </a>
+
+    <a href="{% url 'resource_mapping' %}" class="dashboard-card">
+      <i class="ri-map-pin-2-line"></i>
+      Mapping Of Resources
+    </a>
+
+    <a href="{% url 'user_management' %}" class="dashboard-card">
+      <i class="ri-id-card-line"></i>
+      User Management
+    </a>
+
+    <!-- ===== History Logs ===== -->
+    <div class="dashboard-card logs-card">
+      <div class="logs-card-content">
+        <i class="ri-history-line"></i>
+        <div>History Logs</div>
+      </div>
+
+      <div class="logs-card-overlay">
+        <a href="{% url 'site_logs' %}">
+          <i class="ri-file-list-3-line"></i>
+          Site Logs
+        </a>
+        <a href="{% url 'historical_alarms' %}">
+          <i class="ri-alarm-warning-line"></i>
+          Alarm Logs
+        </a>
+      </div>
+    </div>
+
+    <a href="{% url 'tower_common' %}" class="dashboard-card">
+      <p style="color: blue; font-size: 10px; text-align: left;">User Data Required</p>
+      <i class="ri-checkbox-circle-line"></i>
+      Quality Analytics
+    </a>
+
+    <a href="{% url 'permit_to_work' %}" class="dashboard-card">
+      <p style="color: blue; font-size: 10px; text-align: left;">User Data Required</p>
+      <i class="ri-pass-pending-line"></i>
+      Permit To Work Analytics
+    </a>
+
+  </div>
+</div>
+{% endblock body %}

@@ -1,0 +1,781 @@
+{% extends "base.html" %}
+{% block body %}
+{% load static %}
+<script src="{% static 'maps/highmaps.js' %}"></script>
+<script src="{% static 'maps/exporting.js' %}"></script>
+<script src="{% static 'maps/in-all.js' %}"></script>
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(135deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: rgba(26, 41, 66, 0.8);
+    --card-text-light: #233344;
+    --card-text-dark: #d0dce7;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #2d4159;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: var(--background-light);
+    color: #333;
+    margin: 0;
+    padding: 0;
+  }
+
+  body.dark-mode {
+    background: var(--background-dark);
+    color: var(--card-text-dark);
+  }
+
+  .main-content {
+    margin-left: 72px;
+    width: 100%;
+    max-width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    max-width: calc(100vw - 260px);
+  }
+
+  .dark-mode .main-content {
+    background: var(--background-dark);
+  }
+
+  .page-header {
+    padding: 30px 30px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    margin-top: 1px;
+  }
+
+  body.dark-mode .page-header {
+    background: rgba(26, 41, 66, 0.8);
+  }
+
+  .page-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #01497C;
+    margin: 0;
+  }
+
+  body.dark-mode .page-title {
+    color: #A9D6E5;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 1600px;
+  }
+
+  .left {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .right {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+  }
+
+  .card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(22, 36, 59, 0.2);
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(22, 36, 59, 0.3);
+  }
+
+  body.dark-mode .card {
+    background: rgba(26, 41, 66, 0.8);
+    box-shadow: 0 4px 12px rgba(10, 24, 48, 0.12);
+  }
+
+  .card h3 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: #01497C;
+  }
+
+  body.dark-mode .card h3 {
+    color: #89C2D9;
+  }
+
+  .card p {
+    margin: 8px 0 0;
+    color: #666;
+    font-size: 14px;
+  }
+
+  body.dark-mode .card p {
+    color: #89C2D9;
+  }
+
+  .table-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(22, 36, 59, 0.2);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+     height: 70vh;
+  }
+
+  body.dark-mode .table-container {
+    background: rgba(26, 41, 66, 0.8);
+    box-shadow: 0 4px 12px rgba(10, 24, 48, 0.12);
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #01497C;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #A9D6E5;
+    flex-shrink: 0;
+  }
+
+  body.dark-mode .section-title {
+    color: #89C2D9;
+    border-bottom-color: #2d4159;
+  }
+
+  .table-wrapper {
+  overflow-y: auto;      /* Vertical scrollbar only when needed */
+  overflow-x: auto;      /* Horizontal scrollbar for wide tables */
+  flex: 1;
+  min-height: 0;
+  max-height: calc(70vh - 80px);  /* Leaves space for title and padding */
+}
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+  }
+
+  th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e9ecef;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  body.dark-mode th,
+  body.dark-mode td {
+    border-bottom-color: #2d4159;
+  }
+
+  th {
+    background: #f8f9fa;
+    color: #01497C;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  body.dark-mode th {
+    background: #1a2942;
+    color: #89C2D9;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #f8f9fa;
+  }
+
+  body.dark-mode tbody tr:nth-child(even) {
+    background: rgba(26, 41, 66, 0.5);
+  }
+
+  tbody tr:hover {
+    background: #e3f2fd;
+  }
+
+  body.dark-mode tbody tr:hover {
+    background: rgba(97, 165, 194, 0.1);
+  }
+
+  body.dark-mode td {
+    color: #d0dce7;
+  }
+
+  .status-active {
+    color: #4caf50;
+    font-weight: bold;
+  }
+
+  .status-inactive {
+    color: #f44336;
+    font-weight: bold;
+  }
+
+  .map-container {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(22, 36, 59, 0.2);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  body.dark-mode .map-container {
+    background: rgba(26, 41, 66, 0.8);
+    box-shadow: 0 4px 12px rgba(10, 24, 48, 0.12);
+  }
+
+  #tpmsinstalledinindiamap {
+    height: 500px;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  body.dark-mode #tpmsinstalledinindiamap {
+    background: rgba(26, 41, 66, 0.8);
+  }
+
+  /* Scrollbar Styling */
+  .table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .table-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  body.dark-mode .table-wrapper::-webkit-scrollbar-track {
+    background: rgba(45, 65, 89, 0.5);
+  }
+
+  .table-wrapper::-webkit-scrollbar-thumb {
+    background: #61A5C2;
+    border-radius: 10px;
+  }
+
+  .table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #01497C;
+  }
+
+  body.dark-mode .table-wrapper::-webkit-scrollbar-thumb {
+    background: #61A5C2;
+  }
+
+  @media (max-width: 1024px) {
+    .container {
+      flex-direction: column;
+    }
+
+    #tpmsinstalledinindiamap {
+      height: 400px;
+    }
+
+    .table-container {
+      min-height: 500px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      padding: 15px 20px;
+    }
+
+    .page-title {
+      font-size: 22px;
+    }
+
+    .cards {
+      grid-template-columns: 1fr;
+    }
+
+    .card h3 {
+      font-size: 28px;
+    }
+
+    table {
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 8px;
+    }
+
+    #tpmsinstalledinindiamap {
+      height: 350px;
+    }
+
+    .section-title {
+      font-size: 18px;
+    }
+
+    .table-container {
+      min-height: 400px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .page-title {
+      font-size: 20px;
+    }
+
+    .card h3 {
+      font-size: 24px;
+    }
+
+    .card p {
+      font-size: 12px;
+    }
+
+    table {
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 6px;
+    }
+
+    #tpmsinstalledinindiamap {
+      height: 300px;
+    }
+
+    .container {
+      gap: 10px;
+    }
+
+    .table-container {
+      min-height: 300px;
+    }
+  }
+</style>
+
+<main class="main-content">
+      {% include "filters/filters.html" %}
+
+  <div class="page-header">
+    <h1 class="page-title">Resource Mapping Overview</h1>
+  </div>
+
+  <div class="container">
+    <!-- LEFT SIDE -->
+    <div class="left">
+      <!-- Summary Cards -->
+      <div class="cards">
+        <div class="card">
+          <h3 id="total-sites">{{ total_sites_sum }}</h3>
+          <p>Total Sites</p>
+        </div>
+        <div class="card">
+          <h3 id="active-sites">{{ active_sites_sum }}</h3>
+          <p>Active Sites</p>
+        </div>
+        <div class="card">
+          <h3 id="non-active-sites">{{ non_active_sites_sum }}</h3>
+          <p>Non-Active Sites</p>
+        </div>
+      </div>
+
+      <!-- Escalation Table -->
+      <div class="table-container">
+        <h2 class="section-title">Escalation Matrix</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Site ID</th>
+                <th>Site Name</th>
+                <th>Technician Name</th>
+                <th>Technician Number</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody id="escalation-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center;">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right">
+      <div class="map-container">
+        <h2 class="section-title">RMS Installed in INDIA</h2>
+        <div id="tpmsinstalledinindiamap"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Fetch site summary data from API
+ async function fetchSiteSummary() {
+  try {
+    // Get filter parameters from localStorage (persistent filters)
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    
+    // Build API URL
+    let apiUrl = '/api/site-summary/';
+    const params = new URLSearchParams();
+    
+    // Add all saved filters
+    Object.keys(savedFilters).forEach(key => {
+      if (savedFilters[key]) {
+        params.append(key, savedFilters[key]);
+      }
+    });
+
+    if (params.toString()) {
+      apiUrl += '?' + params.toString();
+    }
+
+
+      console.log('Fetching from:', apiUrl);
+      
+      const response = await fetch(apiUrl);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      console.log('API Response:', data);
+      
+      if (data.status !== 'success') {
+        throw new Error(data.message || 'API returned error status');
+      }
+      
+      // Update summary cards
+      updateSummaryCards(data);
+      
+      // Populate the table
+      populateTable(data.sites);
+      
+      // Initialize map
+      initializeMap(data.mapping_data);
+      
+    } catch (error) {
+      console.error('Error fetching site summary:', error);
+      document.getElementById('escalation-table-body').innerHTML = 
+        '<tr><td colspan="6" style="text-align: center; color: red;">Error loading data: ' + error.message + '</td></tr>';
+    }
+  }
+
+  // Update the summary cards with API data
+  function updateSummaryCards(data) {
+    document.getElementById('total-sites').textContent = data.total_sites || 0;
+    document.getElementById('active-sites').textContent = data.active_sites || 0;
+    document.getElementById('non-active-sites').textContent = data.non_active_sites || 0;
+  }
+
+  // Populate the escalation table
+  function populateTable(sites) {
+    const tableBody = document.getElementById('escalation-table-body');
+    
+    // Clear existing rows
+    tableBody.innerHTML = '';
+    
+    // Check if sites data exists
+    if (!sites || sites.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No sites available</td></tr>';
+      return;
+    }
+    
+    // Create table rows for each site
+    sites.forEach(site => {
+      const row = document.createElement('tr');
+      
+      // Determine status class
+      let statusHTML = site.status;
+      if (site.status === 'Active') {
+        statusHTML = `<span class="status-active">${site.status}</span>`;
+      } else if (site.status === 'Inactive' || site.status === 'Non Active') {
+        statusHTML = `<span class="status-inactive">${site.status}</span>`;
+      }
+      
+      row.innerHTML = `
+        <td>${site.site_id}</td>
+        <td>${site.site_name}</td>
+        <td>${site.technician_name}</td>
+        <td>${site.technician_mobile}</td>
+        <td>${statusHTML}</td>
+        <td>${site.last_communication}</td>
+      `;
+      
+      tableBody.appendChild(row);
+    });
+  }
+
+  // Initialize the map
+  function initializeMap(mappingData) {
+    try {
+      if (!mappingData || !Array.isArray(mappingData) || mappingData.length === 0) {
+        console.error('No mapping data available');
+        return;
+      }
+
+      console.log('Mapping Data:', mappingData);
+
+      // Convert backend data -> Highcharts format
+      var subRegionMap = {
+        "Mumbai": "Maharashtra",
+        "UP East": "Uttar Pradesh",
+        "UP West": "Uttar Pradesh"
+      };
+
+      // Step 1: Prepare a dictionary to accumulate counts per state
+      var aggregatedCounts = {};
+
+      mappingData.forEach(function(item) {
+        var stateName = item[1]; // state name
+        var count = item[2]; // count
+
+        // If it's a sub-region, map it to the main state
+        if (subRegionMap[stateName]) {
+          stateName = subRegionMap[stateName];
+        }
+
+        // Aggregate counts
+        if (aggregatedCounts[stateName]) {
+          aggregatedCounts[stateName] += count;
+        } else {
+          aggregatedCounts[stateName] = count;
+        }
+      });
+
+      var stateCodeMap = {
+        "Andhra Pradesh": "in-ap",
+        "Arunachal Pradesh": "in-ar",
+        "Assam": "in-as",
+        "Bihar": "in-br",
+        "Chhattisgarh": "in-ct",
+        "Delhi": "in-dl",
+        "Goa": "in-ga",
+        "Gujarat": "in-gj",
+        "Haryana": "in-hr",
+        "Himachal Pradesh": "in-hp",
+        "Jammu and Kashmir": "in-jk",
+        "Jharkhand": "in-jh",
+        "Karnataka": "in-ka",
+        "Kerala": "in-kl",
+        "Madhya Pradesh": "in-mp",
+        "Maharashtra": "in-mh",
+        "Manipur": "in-mn",
+        "Meghalaya": "in-ml",
+        "Mizoram": "in-mz",
+        "Nagaland": "in-nl",
+        "Odisha": "in-or",
+        "Punjab": "in-pb",
+        "Rajasthan": "in-rj",
+        "Sikkim": "in-sk",
+        "Tamil Nadu": "in-tn",
+        "Telangana": "in-tg",
+        "Tripura": "in-tr",
+        "Uttar Pradesh": "in-up",
+        "Uttarakhand": "in-ut",
+        "West Bengal": "in-wb"
+      };
+
+      // Step 2: Convert aggregated counts into Highcharts format
+      var data = Object.keys(aggregatedCounts).map(function(state) {
+        var code = stateCodeMap[state];
+        if (code) {
+          return [code, aggregatedCounts[state]];
+        }
+        return null;
+      }).filter(Boolean);
+
+      console.log('Chart Data:', data);
+
+      // Initialize chart
+      const isDarkMode = document.body.classList.contains('dark-mode');
+
+      const chart = Highcharts.mapChart('tpmsinstalledinindiamap', {
+        chart: {
+          map: 'countries/in/in-all',
+          backgroundColor: isDarkMode ? 'rgba(26, 41, 66, 0.8)' : '#ffffff'
+        },
+        title: { text: '' },
+        mapNavigation: {
+          enabled: true,
+          buttonOptions: { 
+            verticalAlign: 'top',
+            theme: {
+              fill: isDarkMode ? '#2d4159' : '#ffffff',
+              'stroke-width': 1,
+              stroke: isDarkMode ? '#61A5C2' : '#999999',
+              style: {
+                color: isDarkMode ? '#89C2D9' : '#333333'
+              }
+            }
+          }
+        },
+        colorAxis: { 
+          min: 0,
+          minColor: isDarkMode ? '#2d4159' : '#E8F5E9',
+          maxColor: isDarkMode ? '#61A5C2' : '#01497C'
+        },
+        legend: {
+          itemStyle: {
+            color: isDarkMode ? '#d0dce7' : '#333333'
+          }
+        },
+        series: [{
+          data: data,
+          name: 'RMS Installed',
+          states: { 
+            hover: { 
+              color: '#1ee0ac',
+              borderColor: '#01497C',
+              borderWidth: 2
+            } 
+          },
+          dataLabels: { 
+            enabled: true, 
+            format: '{point.name}',
+            style: {
+              color: isDarkMode ? '#000' : '#000',
+              textOutline: 'none'
+            }
+          },
+          borderColor: isDarkMode ? '#2d4159' : '#A9D6E5',
+          borderWidth: 1
+        }],
+        tooltip: {
+          backgroundColor: isDarkMode ? '#1a2942' : '#ffffff',
+          borderColor: isDarkMode ? '#2d4159' : '#A9D6E5',
+          style: {
+            color: isDarkMode ? '#d0dce7' : '#333333'
+          }
+        }
+      });
+
+      // Function to update chart theme
+      function updateChartTheme(isDark) {
+        chart.update({
+          chart: {
+            backgroundColor: isDark ? 'rgba(26, 41, 66, 0.8)' : '#ffffff'
+          },
+          mapNavigation: {
+            buttonOptions: {
+              theme: {
+                fill: isDark ? '#2d4159' : '#ffffff',
+                stroke: isDark ? '#61A5C2' : '#999999',
+                style: {
+                  color: isDark ? '#89C2D9' : '#333333'
+                }
+              }
+            }
+          },
+          colorAxis: {
+            minColor: isDark ? '#2d4159' : '#E8F5E9',
+            maxColor: isDark ? '#61A5C2' : '#01497C'
+          },
+          legend: {
+            itemStyle: {
+              color: isDark ? '#d0dce7' : '#333333'
+            }
+          },
+          series: [{
+            dataLabels: {
+              style: {
+                color: isDark ? '#d0dce7' : '#333333'
+              }
+            },
+            borderColor: isDark ? '#2d4159' : '#A9D6E5'
+          }],
+          tooltip: {
+            backgroundColor: isDark ? '#1a2942' : '#ffffff',
+            borderColor: isDark ? '#2d4159' : '#A9D6E5',
+            style: {
+              color: isDark ? '#d0dce7' : '#333333'
+            }
+          }
+        });
+      }
+
+      // Listen for dark mode changes
+      const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.attributeName === 'class') {
+            const isDark = document.body.classList.contains('dark-mode');
+            updateChartTheme(isDark);
+          }
+        });
+      });
+
+      observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+
+      // Handle window resize
+      window.addEventListener('resize', function() {
+        if (chart) {
+          chart.reflow();
+        }
+      });
+
+    } catch (error) {
+      console.error('Error initializing map:', error);
+    }
+  }
+
+  // Call the function when page loads
+// Call the function when page loads
+document.addEventListener('DOMContentLoaded', function() {
+  fetchSiteSummary();
+  
+  // Listen for filter changes
+  document.addEventListener('filtersChanged', function() {
+    console.log('Filters changed, reloading site summary...');
+    fetchSiteSummary();
+  });
+});
+</script>
+
+{% endblock body %}

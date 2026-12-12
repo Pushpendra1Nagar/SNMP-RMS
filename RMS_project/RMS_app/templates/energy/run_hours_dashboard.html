@@ -1,0 +1,861 @@
+{% extends "base.html" %}
+{% block body %}
+
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+  }
+
+  body {
+    background: inherit;
+    color: var(--card-text-light);
+    min-height: 100vh;
+    margin-right: 10px;
+    width: 100vw !important;
+  }
+
+  html.dark-mode body {
+    background: var(--background-dark) !important;
+    color: var(--card-text-dark);
+  }
+
+  .main-content {
+    margin-left: 72px;
+    margin-top: -22px;
+    width: 100%;
+    max-width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    max-width: calc(100vw - 260px);
+  }
+
+  .header {
+    background: var(--card-light);
+    width: 100%;
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .dark-mode .header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+
+  .header h2 {
+    color: var(--card-text-light);
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 15px !important;
+    margin: 0;
+  }
+
+  .dark-mode .header h2 { color: var(--card-text-dark); }
+
+  .kpi-filters { display: flex; gap: 15px; flex-wrap: wrap; }
+
+  .kpi-btn {
+    background: #89C2D9;
+    color: var(--card-text-light);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .kpi-btn:hover, .kpi-btn.active { background: #468faf; color: white; }
+
+  /* 🔥 NEW: Solar filter buttons use orange palette */
+  .kpi-btn.solar { background: #F4A261; color: white; }
+  .kpi-btn.solar:hover, .kpi-btn.solar.active { background: #E76F51; color: white; }
+
+  .dark-mode .kpi-btn { background: #364665; color: var(--card-text-dark); }
+  .dark-mode .kpi-btn:hover,
+  .dark-mode .kpi-btn.active { background: #468faf; color: white; }
+  .dark-mode .kpi-btn.solar { background: #E76F51; }
+  .dark-mode .kpi-btn.solar:hover,
+  .dark-mode .kpi-btn.solar.active { background: #F4A261; color: white; }
+
+  .stat-card {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    color: var(--card-text-light);
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+  }
+
+  .stat-card span, h2, small { color: var(--card-text-light); }
+
+  .dark-mode .stat-card span,
+  .dark-mode .stat-card h2,
+  .dark-mode .stat-card small { color: var(--card-text-dark); }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .dark-mode .stat-card {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+
+  .category-card {
+    background: var(--card-light);
+    border-radius: 8px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 4px solid;
+    border: 1px solid var(--card-border-light);
+    margin-bottom: 15px;
+  }
+
+  .category-card small { color: #000; }
+  .dark-mode .category-card small { color: #fff; }
+
+  .category-card:hover {
+    transform: translateX(4px);
+    box-shadow: var(--box-shadow-light);
+  }
+
+  .dark-mode .category-card {
+    background: var(--card-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+
+  .chart-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--box-shadow-light);
+    margin-bottom: 24px;
+    border: 1px solid var(--card-border-light);
+  }
+
+  .chart-container h5 { color: var(--card-text-light); }
+  .dark-mode .chart-container h5 { color: var(--card-text-dark); }
+
+  .dark-mode .chart-container {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+
+  .cost-estimation {
+    background: linear-gradient(135deg, #012a4a 0%, #01497c 100%) !important;
+    border: none !important;
+  }
+
+  .cost-estimation h5,
+  .cost-estimation .text-white { color: white !important; }
+
+  /* 🔥 NEW: Solar section highlighted with orange gradient */
+  .solar-section {
+    background: linear-gradient(135deg, #FFF5E6 0%, #FFE8CC 100%) !important;
+    border: 1px solid #F4A261 !important;
+  }
+
+  .dark-mode .solar-section {
+    background: linear-gradient(135deg, #3d2a15 0%, #4a3520 100%) !important;
+    border: 1px solid #E76F51 !important;
+  }
+
+  /* ── Skeleton loader ── */
+  .skeleton {
+    background: linear-gradient(90deg, #e0e7ef 25%, #f0f4f8 50%, #e0e7ef 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: 6px;
+  }
+
+  .dark-mode .skeleton {
+    background: linear-gradient(90deg, #1e2d47 25%, #253552 50%, #1e2d47 75%);
+    background-size: 200% 100%;
+  }
+
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .skeleton-card { height: 90px; }
+  .skeleton-row  { height: 60px; margin-bottom: 12px; }
+
+  @media (max-width: 768px) {
+    .main-content {
+      margin-left: 0 !important;
+      margin-top: 120px !important;
+      padding: 16px !important;
+    }
+  }
+</style>
+
+<main class="main-content">
+  <div class="flex-column">
+    {% include "filters/filters.html" %}
+
+    <!-- Header -->
+    <div class="header flex">
+      <div>
+        <h2>Energy Run Hours Analysis</h2>
+        <p id="dateRangeText" style="margin:0; color:#666; font-size:14px;">Loading…</p>
+        <div class="kpi-filters" style="margin-top:15px;">
+          <button class="kpi-btn active" onclick="filterAnalysis('all', event)">
+            <span>All Sites (<span id="totalSitesCount">—</span>)</span>
+          </button>
+          <button class="kpi-btn" onclick="filterAnalysis('eb', event)">
+            <span>EB Analysis</span>
+          </button>
+          <button class="kpi-btn" onclick="filterAnalysis('battery', event)">
+            <span>Battery Analysis</span>
+          </button>
+          <button class="kpi-btn" onclick="filterAnalysis('dg', event)">
+            <span>DG Analysis</span>
+          </button>
+          <!-- 🔥 NEW Solar filter button -->
+          <button class="kpi-btn solar" onclick="filterAnalysis('solar', event)">
+            <span>☀ Solar Analysis</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error banner (hidden by default) -->
+    <div id="errorBanner" class="alert alert-danger d-none" role="alert">
+      <i class="fas fa-exclamation-circle me-2"></i>
+      <span id="errorMsg">Failed to load data.</span>
+    </div>
+
+    <!-- 🔥 UPDATED Summary Cards — Now 5 cards including Solar -->
+    <div class="row mb-4" id="summaryCards">
+      <div class="col-md-2"><div class="stat-card skeleton skeleton-card"></div></div>
+      <div class="col-md-2"><div class="stat-card skeleton skeleton-card"></div></div>
+      <div class="col-md-2"><div class="stat-card skeleton skeleton-card"></div></div>
+      <div class="col-md-3"><div class="stat-card skeleton skeleton-card"></div></div>
+      <div class="col-md-3"><div class="stat-card skeleton skeleton-card"></div></div>
+    </div>
+
+    <!-- EB Distribution -->
+    <div class="chart-container" id="ebSection">
+      <h5 class="mb-4">
+        <i class="fas fa-bolt" style="color:#01497c;"></i> EB Run Hours Distribution
+      </h5>
+      <div class="row" id="ebCategoryCards">
+        <div class="col-12"><div class="skeleton skeleton-row"></div></div>
+        <div class="col-12"><div class="skeleton skeleton-row"></div></div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="chart-container">
+          <h5 class="mb-3">EB Hours Distribution</h5>
+          <div style="position:relative; height:300px;">
+            <canvas id="ebDistChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="chart-container">
+          <h5 class="mb-3">Battery Run Hours</h5>
+          <div style="position:relative; height:300px;">
+            <canvas id="batteryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Battery Analysis -->
+    <div class="chart-container" id="batterySection">
+      <h5 class="mb-4">
+        <i class="fas fa-battery-half" style="color:#468faf;"></i> Battery Run Hours Analysis
+      </h5>
+      <div class="row" id="batteryCategoryCards">
+        <div class="col-12"><div class="skeleton skeleton-row"></div></div>
+      </div>
+    </div>
+
+    <!-- DG & Mains Fail -->
+    <div class="row">
+      <div class="col-md-6">
+        <div class="chart-container" id="dgSection">
+          <h5 class="mb-4">
+            <i class="fas fa-gas-pump" style="color:#2a6f97;"></i> DG Run Hours
+          </h5>
+          <div id="dgCategoryCards">
+            <div class="skeleton skeleton-row"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="chart-container" id="mainsSection">
+          <h5 class="mb-4">
+            <i class="fas fa-exclamation-triangle" style="color:#012a4a;"></i> Mains Failure Duration
+          </h5>
+          <div id="mainsCategoryCards">
+            <div class="skeleton skeleton-row"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🔥 NEW: SOLAR ANALYSIS SECTION -->
+    <div class="chart-container solar-section" id="solarSection">
+      <h5 class="mb-4">
+        <i class="fas fa-solar-panel" style="color:#E76F51;"></i>
+        ☀ Solar Run Hours Analysis
+        <small style="font-size:0.7em; color:#666; margin-left:8px;">
+          (Sites running with Solar assistance)
+        </small>
+      </h5>
+
+      <!-- Solar Summary Bar -->
+      <div class="row mb-4">
+        <div class="col-md-4">
+          <div class="category-card" style="border-left-color:#F4A261;">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="font-weight-bold">🔆 SLREB (Solar + EB)</span>
+              <span class="h4 mb-0" id="slrebTotal">—</span>
+            </div>
+            <small>Sites running on Solar + Mains</small>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="category-card" style="border-left-color:#E76F51;">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="font-weight-bold">🔋 SLRBT (Solar + Battery)</span>
+              <span class="h4 mb-0" id="slrbtTotal">—</span>
+            </div>
+            <small>Sites running on Solar + Battery</small>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="category-card" style="border-left-color:#F9C74F;">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="font-weight-bold">⛽ SLRDG (Solar + DG)</span>
+              <span class="h4 mb-0" id="slrdgTotal">—</span>
+            </div>
+            <small>Sites running on Solar + DG</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solar Chart + Solar Category Cards -->
+      <div class="row">
+        <div class="col-md-6">
+          <div style="position:relative; height:300px;">
+            <canvas id="solarChart"></canvas>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <h6 class="mb-3">Solar Hours Distribution</h6>
+          <div id="solarCategoryCards">
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cost Estimation -->
+    <div class="chart-container cost-estimation">
+      <h5 class="mb-4 text-white"><i class="fas fa-rupee-sign"></i> Monthly Cost Estimation</h5>
+      <div class="row text-white">
+        <div class="col-md-3 text-center">
+          <h2 class="mb-2" id="estimated_seb_cost" style="color:white;">₹—</h2>
+          <p class="mb-0">Estimated SEB Bill</p>
+        </div>
+        <div class="col-md-3 text-center">
+          <h2 class="mb-2" id="estimated_diesel_cost" style="color:white;">₹—</h2>
+          <p class="mb-0">Estimated Diesel Cost</p>
+        </div>
+        <!-- 🔥 NEW: Solar savings card -->
+        <div class="col-md-3 text-center">
+          <h2 class="mb-2" id="estimated_solar_savings" style="color:#FFD966;">₹—</h2>
+          <p class="mb-0">Estimated Solar Savings</p>
+        </div>
+        <div class="col-md-3 text-center">
+          <h2 class="mb-2" id="estimated_total_cost" style="color:white;">₹—</h2>
+          <p class="mb-0">Net Estimated Cost</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// Config
+// ─────────────────────────────────────────────────────────────
+const API_URL = "{% url 'energy_run_hours_api' %}";
+
+// Chart instances
+let ebChart      = null;
+let batteryChart = null;
+let solarChart   = null;   // 🔥 NEW    
+
+// ─────────────────────────────────────────────────────────────
+// Read filters — always fresh from localStorage + URL params
+// ─────────────────────────────────────────────────────────────
+function getCurrentFilters(overrides = {}) {
+  const urlParams = new URLSearchParams(window.location.search);
+  const fromUrl = Object.fromEntries(urlParams.entries());
+  const fromStorage = JSON.parse(localStorage.getItem('persistentFilters') || '{}');
+
+  // Translate the localStorage key to the API's expected param name
+  if (fromStorage.client_ctmids && !fromStorage.ctmids) {
+    fromStorage.ctmids = fromStorage.client_ctmids;
+  }
+  delete fromStorage.client_ctmids;
+
+  const merged = { ...fromUrl, ...fromStorage, ...overrides };
+
+  return Object.fromEntries(
+    Object.entries(merged).filter(([, v]) => v !== '' && v != null && v !== 'undefined')
+  );
+}
+// ─────────────────────────────────────────────────────────────
+// Fetch & Render
+// ─────────────────────────────────────────────────────────────
+async function loadDashboard(overrides = {}) {
+  showSkeletons();
+  hideError();
+
+  const params = getCurrentFilters(overrides);
+
+  try {
+    const qs  = new URLSearchParams(params).toString();
+    const res = await fetch(`${API_URL}?${qs}`, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+    const data = await res.json();
+    if (data.status !== 'success') throw new Error(data.message || 'Unknown error from API');
+
+    renderAll(data);
+
+  } catch (err) {
+    showError(err.message);
+    console.error('[Energy Dashboard]', err);
+  }
+}
+
+function renderAll(data) {
+  const {
+    summary,
+    eb_categories,
+    battery_categories,
+    dg_categories,
+    mains_fail_categories,
+    // 🔥 NEW solar buckets
+    solar_categories,
+    slreb_categories,
+    slrbt_categories,
+    slrdg_categories,
+    from_date,
+    to_date,
+    is_single_day
+  } = data;
+
+  document.getElementById('dateRangeText').textContent = is_single_day
+    ? `Showing data for ${from_date}`
+    : `Showing average daily data from ${from_date} to ${to_date}`;
+
+  renderSummaryCards(summary);
+  renderEBCategories(eb_categories);
+  renderBatteryCategories(battery_categories);
+  renderDGCategories(dg_categories, eb_categories);
+  renderMainsCategories(mains_fail_categories);
+  renderCharts(eb_categories, battery_categories);
+
+  // 🔥 NEW: Solar rendering
+  renderSolarSection(
+    summary,
+    solar_categories || [],
+    slreb_categories || [],
+    slrbt_categories || [],
+    slrdg_categories || []
+  );
+
+  calculateCostEstimates(summary);
+}
+
+// ─────────────────────────────────────────────────────────────
+// 🔥 UPDATED Summary Cards — now includes Solar
+// ─────────────────────────────────────────────────────────────
+function renderSummaryCards(summary) {
+  document.getElementById('totalSitesCount').textContent = summary.total_sites ?? '—';
+  document.getElementById('summaryCards').innerHTML = `
+    <div class="col-md-2">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:13px;">Avg EB Hours</span>
+          <i class="fas fa-bolt" style="font-size:22px; color:#01497c;"></i>
+        </div>
+        <h2 class="mb-0">${summary.avg_eb ?? '—'}h</h2>
+        <small>Per day / site</small>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:13px;">Avg DG Hours</span>
+          <i class="fas fa-gas-pump" style="font-size:22px; color:#2a6f97;"></i>
+        </div>
+        <h2 class="mb-0">${summary.avg_dg ?? '—'}h</h2>
+        <small>Per day / site</small>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:13px;">Avg BB Hours</span>
+          <i class="fas fa-battery-half" style="font-size:22px; color:#468faf;"></i>
+        </div>
+        <h2 class="mb-0">${summary.avg_bb ?? '—'}h</h2>
+        <small>Per day / site</small>
+      </div>
+    </div>
+    <!-- 🔥 NEW Solar summary card -->
+    <div class="col-md-3">
+      <div class="stat-card" style="border-left:4px solid #F4A261;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:13px;">Avg Solar Hours</span>
+          <i class="fas fa-solar-panel" style="font-size:22px; color:#E76F51;"></i>
+        </div>
+        <h2 class="mb-0" style="color:#E76F51;">${summary.avg_solar ?? '—'}h</h2>
+        <small>Per day / site (Solar Assisted)</small>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:13px;">Total Sites</span>
+          <i class="fas fa-building" style="font-size:22px; color:#89C2D9;"></i>
+        </div>
+        <h2 class="mb-0">${summary.total_sites ?? '—'}</h2>
+        <small>Active monitoring</small>
+      </div>
+    </div>
+  `;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Category Card Helpers
+// ─────────────────────────────────────────────────────────────
+function categoryCardHTML(cat, showPercentage = false) {
+  return `
+    <div class="category-card" style="border-left:4px solid ${cat.color};"
+         onclick="viewCategoryDetails('${escHtml(cat.name)}')">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="font-weight-bold">${escHtml(cat.name)}</span>
+        <span class="h4 mb-0">${cat.count}</span>
+      </div>
+      ${showPercentage ? `<small>${cat.percentage}% of total sites</small>` : ''}
+    </div>`;
+}
+
+function renderEBCategories(ebCategories) {
+  const filtered = ebCategories.filter(c => !c.name.includes('DG') && !c.name.includes('Zero'));
+  document.getElementById('ebCategoryCards').innerHTML =
+    filtered.map(cat => `<div class="col-md-4 mb-3">${categoryCardHTML(cat, true)}</div>`).join('')
+    || '<p class="text-muted">No data</p>';
+}
+
+function renderBatteryCategories(batteryCategories) {
+  document.getElementById('batteryCategoryCards').innerHTML =
+    batteryCategories.map(cat => `<div class="col-md-3 mb-3">${categoryCardHTML(cat)}</div>`).join('')
+    || '<p class="text-muted">No data</p>';
+}
+
+function renderDGCategories(dgCategories, ebCategories) {
+  const zeroDG = ebCategories.filter(c => c.name.includes('Zero DG RH'));
+  const allDG  = [...dgCategories, ...zeroDG];
+  document.getElementById('dgCategoryCards').innerHTML =
+    allDG.map(cat => categoryCardHTML(cat, cat.name.includes('Zero DG RH'))).join('')
+    || '<p class="text-muted">No data</p>';
+}
+
+function renderMainsCategories(mainsCategories) {
+  document.getElementById('mainsCategoryCards').innerHTML =
+    mainsCategories.map(cat => categoryCardHTML(cat)).join('')
+    || '<p class="text-muted">No data</p>';
+}
+
+// ─────────────────────────────────────────────────────────────
+// 🔥 NEW: Render Solar Section
+// ─────────────────────────────────────────────────────────────
+function renderSolarSection(summary, solarCategories, slrebCats, slrbtCats, slrdgCats) {
+  // Update totals
+  document.getElementById('slrebTotal').textContent =
+    slrebCats.reduce((sum, c) => sum + (c.count || 0), 0) || '0';
+  document.getElementById('slrbtTotal').textContent =
+    slrbtCats.reduce((sum, c) => sum + (c.count || 0), 0) || '0';
+  document.getElementById('slrdgTotal').textContent =
+    slrdgCats.reduce((sum, c) => sum + (c.count || 0), 0) || '0';
+
+  // Solar category cards
+  const container = document.getElementById('solarCategoryCards');
+  if (!solarCategories || solarCategories.length === 0) {
+    container.innerHTML = '<p class="text-muted">No solar data available for this period.</p>';
+  } else {
+    container.innerHTML = solarCategories
+      .map(cat => categoryCardHTML(cat, true))
+      .join('');
+  }
+
+  // Solar chart (doughnut showing SLREB / SLRBT / SLRDG split)
+  if (solarChart) { solarChart.destroy(); solarChart = null; }
+
+  const solarSplit = [
+    slrebCats.reduce((sum, c) => sum + (c.count || 0), 0),
+    slrbtCats.reduce((sum, c) => sum + (c.count || 0), 0),
+    slrdgCats.reduce((sum, c) => sum + (c.count || 0), 0),
+  ];
+
+  const totalSolar = solarSplit.reduce((a, b) => a + b, 0);
+
+  const canvasCtx = document.getElementById('solarChart').getContext('2d');
+
+  if (totalSolar === 0) {
+    // Show empty state
+    canvasCtx.clearRect(0, 0, canvasCtx.canvas.width, canvasCtx.canvas.height);
+    canvasCtx.font = '16px sans-serif';
+    canvasCtx.fillStyle = '#888';
+    canvasCtx.textAlign = 'center';
+    canvasCtx.fillText('No solar-assisted sites in this period',
+      canvasCtx.canvas.width / 2, canvasCtx.canvas.height / 2);
+    return;
+  }
+
+  solarChart = new Chart(canvasCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['SLREB', 'SLRBT', 'SLRDG'],
+      datasets: [{
+        data: solarSplit,
+        backgroundColor: ['#F4A261', '#E76F51', '#F9C74F'],
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '55%',
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const value = ctx.parsed;
+              const pct = ((value / totalSolar) * 100).toFixed(1);
+              return `${ctx.label}: ${value} sites (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// Charts
+// ─────────────────────────────────────────────────────────────
+function renderCharts(ebCategories, batteryCategories) {
+  const ebChartData = ebCategories.filter(d => !d.name.includes('Zero DG'));
+
+  if (ebChart)      { ebChart.destroy();      ebChart      = null; }
+  if (batteryChart) { batteryChart.destroy(); batteryChart = null; }
+
+  ebChart = new Chart(document.getElementById('ebDistChart').getContext('2d'), {
+    type: 'pie',
+    data: {
+      labels:   ebChartData.map(d => d.name),
+      datasets: [{ data: ebChartData.map(d => d.count), backgroundColor: ebChartData.map(d => d.color) }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const d = ebChartData[ctx.dataIndex];
+              return `${ctx.label}: ${ctx.parsed} sites (${d.percentage}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  batteryChart = new Chart(document.getElementById('batteryChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels:   batteryCategories.map(d => d.name),
+      datasets: [{
+        label: 'Site Count',
+        data:  batteryCategories.map(d => d.count),
+        backgroundColor: batteryCategories.map(d => d.color),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// 🔥 UPDATED Cost Estimation — Now includes solar savings
+// ─────────────────────────────────────────────────────────────
+function calculateCostEstimates(summary) {
+  const avgEB      = parseFloat(summary.avg_eb)     || 0;
+  const avgDG      = parseFloat(summary.avg_dg)     || 0;
+  const avgSolar   = parseFloat(summary.avg_solar)  || 0;   // 🔥 NEW
+  const totalSites = parseInt(summary.total_sites)  || 0;
+
+  const monthlyEB     = avgEB * 30 * 8  * totalSites;
+  const monthlyDiesel = avgDG * 30 * 3 * 95 * totalSites;
+
+  // 🔥 Solar savings assumption:
+  //   Each solar hour avoids ~8 units of grid electricity (₹8/unit)
+  //   OR ~3L diesel × ₹95/L (whichever source it replaced)
+  //   For simplicity: use avg of EB & DG rates → ₹(8 + 285)/2 ≈ ₹146/hr
+  const monthlySolarSavings = avgSolar * 30 * 146 * totalSites;
+
+  const netTotal = (monthlyEB + monthlyDiesel) - monthlySolarSavings;
+
+  const fmt = n => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+  document.getElementById('estimated_seb_cost').textContent      = fmt(monthlyEB);
+  document.getElementById('estimated_diesel_cost').textContent   = fmt(monthlyDiesel);
+  document.getElementById('estimated_solar_savings').textContent = '-' + fmt(monthlySolarSavings);
+  document.getElementById('estimated_total_cost').textContent    = fmt(Math.max(0, netTotal));
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation
+// ─────────────────────────────────────────────────────────────
+function filterAnalysis(type, event) {
+  document.querySelectorAll('.kpi-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const targets = {
+    eb:      'ebSection',
+    battery: 'batterySection',
+    dg:      'dgSection',
+    solar:   'solarSection',   // 🔥 NEW
+  };
+
+  if (targets[type]) {
+    document.getElementById(targets[type]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function viewCategoryDetails(category) {
+  const params = getCurrentFilters();
+  params.category = category;
+  const qs = new URLSearchParams(params).toString();
+  window.location.href = `/energy-run-hours/details/?${qs}`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// UI Helpers
+// ─────────────────────────────────────────────────────────────
+function showSkeletons() {
+  // 🔥 Updated to 5-column layout
+  document.getElementById('summaryCards').innerHTML =
+    ['col-md-2','col-md-2','col-md-2','col-md-3','col-md-3']
+      .map(c => `<div class="${c}"><div class="stat-card skeleton skeleton-card"></div></div>`).join('');
+
+  ['ebCategoryCards','batteryCategoryCards','dgCategoryCards','mainsCategoryCards','solarCategoryCards']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.innerHTML =
+          `<div class="skeleton skeleton-row mb-2"></div>
+           <div class="skeleton skeleton-row"></div>`;
+      }
+    });
+
+  // Reset solar totals
+  ['slrebTotal', 'slrbtTotal', 'slrdgTotal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = '—';
+  });
+
+  document.getElementById('dateRangeText').textContent = 'Loading…';
+}
+
+function showError(msg) {
+  document.getElementById('errorMsg').textContent = msg;
+  document.getElementById('errorBanner').classList.remove('d-none');
+}
+
+function hideError() {
+  document.getElementById('errorBanner').classList.add('d-none');
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// ─────────────────────────────────────────────────────────────
+// Listen for global filter changes & boot
+// ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadDashboard();
+
+  window.addEventListener('filtersApplied', () => loadDashboard());
+  window.addEventListener('filtersReset',   () => loadDashboard());
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'persistentFilters') loadDashboard();
+  });
+});
+</script>
+{% endblock body %}

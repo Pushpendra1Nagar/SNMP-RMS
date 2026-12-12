@@ -1,0 +1,1155 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+
+<style>
+:root {
+  --background-light: #c5d4ee;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --card-light: #fff;
+  --card-dark: #1a2332;
+  --card-text-light: #233344;
+  --card-text-dark: #d5d9e4;
+  --card-border-light: #e4e8ef;
+  --card-border-dark: #364665;
+  --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+  --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.5);
+  --border-light: #e4e8ef;
+  --border-dark: #2d3e56;
+  --text-primary-light: #2c3e50;
+  --text-primary-dark: #e8edf5;
+  --text-secondary-light: #6c757d;
+  --text-secondary-dark: #9da8b8;
+  --text-muted-light: #7f8c8d;
+  --text-muted-dark: #7a8699;
+  --hover-bg-light: #f8f9fa;
+  --hover-bg-dark: #232f42;
+  --input-bg-light: #fff;
+  --input-bg-dark: #1f2937;
+  --input-border-light: #ddd;
+  --input-border-dark: #3d4d65;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  background: var(--background-light); 
+  font-family: Arial, sans-serif; 
+  color: #333; 
+}
+body.dark-mode { 
+  background: var(--background-dark); 
+  color: var(--text-primary-dark);
+}
+
+.main-content {
+  margin-left: 72px;
+  width: 100%;
+  max-width: calc(100vw - 72px);
+  transition: margin-left 0.3s;
+  min-height: calc(100vh - 56px);
+  background: var(--background-light);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar:hover ~ .main-content { margin-left: 260px; max-width: calc(100vw - 260px); }
+.dark-mode .main-content { background: var(--background-dark); }
+
+.dashboard-header {
+    background: var(--card-light);
+    padding: 20px 30px;
+    border-radius: 8px;
+    box-shadow: var(--box-shadow-light);
+    margin-bottom: 20px;
+}
+
+.dark-mode .dashboard-header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--border-dark);
+}
+
+.dashboard-header h1 {
+    color: var(--text-primary-light);
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.dark-mode .dashboard-header h1 {
+    color: var(--text-primary-dark);
+}
+
+.last-updated {
+    color: var(--text-muted-light);
+    font-size: 14px;
+}
+
+.dark-mode .last-updated {
+    color: var(--text-muted-dark);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);  /* 🔥 9 CARDS NOW */
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: var(--card-light);
+    padding: 16px 18px;
+    border-radius: 6px;
+    box-shadow: var(--box-shadow-light);
+    border-top: 3px solid;
+    transition: all 0.3s ease;
+}
+
+.dark-mode .stat-card {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.dark-mode .stat-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+}
+
+.stat-card.total    { border-top-color: #3498db; }
+.stat-card.soeb     { border-top-color: #01497C; }
+.stat-card.sobt     { border-top-color: #468FAF; }
+.stat-card.sodg     { border-top-color: #A9D6E5; }
+.stat-card.slreb    { border-top-color: #F4A261; }   /* 🔥 NEW */
+.stat-card.slrbt    { border-top-color: #E76F51; }   /* 🔥 NEW */
+.stat-card.slrdg    { border-top-color: #F9C74F; }   /* 🔥 NEW */
+.stat-card.active   { border-top-color: #27ae60; }
+.stat-card.non-comm { border-top-color: #e74c3c; }
+
+.stat-card h3 {
+    color: var(--text-secondary-light);
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.dark-mode .stat-card h3 {
+    color: var(--text-secondary-dark);
+}
+
+.stat-card .value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary-light);
+    line-height: 1;
+}
+
+.dark-mode .stat-card .value {
+    color: var(--text-primary-dark);
+}
+
+.stat-card .percentage {
+    font-size: 11px;
+    color: #95a5a6;
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+.dark-mode .stat-card .percentage {
+    color: #8896a8;
+}
+
+.table-section {
+    background: var(--card-light);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: var(--box-shadow-light);
+}
+
+.dark-mode .table-section {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.table-header h2 {
+    color: var(--text-primary-light);
+    font-size: 18px;
+}
+
+.dark-mode .table-header h2 {
+    color: var(--text-primary-dark);
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    padding: 8px 15px;
+    border: 1px solid var(--input-border-light);
+    border-radius: 4px;
+    font-size: 14px;
+    width: 300px;
+    background: var(--input-bg-light);
+    color: var(--text-primary-light);
+    transition: all 0.3s ease;
+}
+
+.dark-mode .search-box input {
+    background: var(--input-bg-dark);
+    border-color: var(--input-border-dark);
+    color: var(--text-primary-dark);
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.dark-mode .search-box input:focus {
+    border-color: #5dade2;
+    box-shadow: 0 0 0 3px rgba(93, 173, 226, 0.15);
+}
+
+.status-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.status-tab {
+    padding: 8px 20px;
+    border: 2px solid var(--border-light);
+    background: var(--card-light);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s;
+    color: var(--text-primary-light);
+}
+
+.dark-mode .status-tab {
+    border-color: var(--border-dark);
+    background: var(--card-dark);
+    color: var(--text-primary-dark);
+}
+
+.status-tab:hover {
+    background: var(--hover-bg-light);
+}
+
+.dark-mode .status-tab:hover {
+    background: var(--hover-bg-dark);
+}
+
+.status-tab.active {
+    background: #3498db;
+    color: white;
+    border-color: #3498db;
+}
+
+.status-tab.soeb.active     { background: #01497C; border-color: #01497C; color: white; }
+.status-tab.sobt.active     { background: #468FAF; border-color: #468FAF; color: white; }
+.status-tab.sodg.active     { background: #A9D6E5; border-color: #A9D6E5; color: #333; }
+.status-tab.slreb.active    { background: #F4A261; border-color: #F4A261; color: white; }   /* 🔥 */
+.status-tab.slrbt.active    { background: #E76F51; border-color: #E76F51; color: white; }   /* 🔥 */
+.status-tab.slrdg.active    { background: #F9C74F; border-color: #F9C74F; color: #333; }    /* 🔥 */
+.status-tab.non-comm.active { background: #e74c3c; border-color: #e74c3c; color: white; }
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow-x: auto;
+}
+
+.data-table thead {
+    background: var(--hover-bg-light);
+}
+
+.dark-mode .data-table thead {
+    background: var(--hover-bg-dark);
+}
+
+.data-table th {
+    padding: 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary-light);
+    border-bottom: 2px solid var(--border-light);
+}
+
+.dark-mode .data-table th {
+    color: var(--text-secondary-dark);
+    border-bottom-color: var(--border-dark);
+}
+
+.data-table td {
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text-primary-light);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.dark-mode .data-table td {
+    color: var(--text-primary-dark);
+    border-bottom-color: var(--border-dark);
+}
+
+.data-table tbody tr:hover {
+    background: var(--hover-bg-light);
+}
+
+.dark-mode .data-table tbody tr:hover {
+    background: var(--hover-bg-dark);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.soeb     { background: #01497C; color: white; }
+.status-badge.sobt     { background: #468FAF; color: white; }
+.status-badge.sodg     { background: #A9D6E5; color: #333; }
+.status-badge.slreb    { background: #F4A261; color: white; }   /* 🔥 */
+.status-badge.slrbt    { background: #E76F51; color: white; }   /* 🔥 */
+.status-badge.slrdg    { background: #F9C74F; color: #333; }    /* 🔥 */
+.status-badge.non-comm { background: #e74c3c; color: white; }
+
+.voltage-info {
+    font-size: 11px;
+    color: var(--text-muted-light);
+}
+
+.dark-mode .voltage-info {
+    color: var(--text-muted-dark);
+}
+
+.no-data {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted-light);
+}
+
+.dark-mode .no-data {
+    color: var(--text-muted-dark);
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: #3498db;
+}
+
+.dark-mode .loading {
+    color: #5dade2;
+}
+
+.date-time {
+    font-size: 11px;
+    color: var(--text-muted-light);
+}
+
+.dark-mode .date-time {
+    color: var(--text-muted-dark);
+}
+
+.clickable-site {
+    color: #3498db;
+    cursor: pointer;
+    text-decoration: underline;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.dark-mode .clickable-site {
+    color: #5dade2;
+}
+
+.clickable-site:hover {
+    color: #2980b9;
+}
+
+.dark-mode .clickable-site:hover {
+    color: #85c1e9;
+}
+
+@media (max-width: 1400px) {
+    .stats-grid {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+@media (max-width: 1000px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 12px 16px;
+    }
+
+    .stat-card .value {
+        font-size: 22px;
+    }
+    
+    .search-box {
+        flex-direction: column;
+    }
+    
+    .search-box input {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.back-btn {
+    background: #89C2D9;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.back-btn:hover {
+    background: #61A5C2;
+    color: white;
+    text-decoration: none;
+}
+
+.dark-mode .back-btn {
+    background: #61A5C2;
+}
+
+.dark-mode .back-btn:hover {
+    background: #468FAF;
+}
+.event-btn {
+    background: #014F86;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.event-btn:hover {
+    background: #013A63;
+    color: white;
+    text-decoration: none;
+}
+
+.dark-mode .event-btn {
+    background: #014F86;
+}
+
+.dark-mode .event-btn:hover {
+    background: #013A63;
+}
+
+.export-btn {
+    background: #5B9BD5;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(91, 155, 213, 0.2);
+    height: 44px;
+    margin-top:10px;
+}
+
+.export-btn:hover {
+    background: #4A8BBE;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(91, 155, 213, 0.3);
+}
+
+.export-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.dark-mode .export-btn {
+    background: #4A8BBE;
+    box-shadow: 0 2px 4px rgba(74, 139, 190, 0.3);
+}
+
+.dark-mode .export-btn:hover {
+    background: #3d78a3;
+    box-shadow: 0 4px 8px rgba(74, 139, 190, 0.5);
+}
+
+.table-section {
+    position: relative;
+}
+
+.table-scroll {
+    max-height: 65vh;
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+}
+
+.data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: var(--hover-bg-light);
+}
+
+.dark-mode .data-table thead th {
+    background: var(--hover-bg-dark);
+}
+
+.data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--border-light);
+}
+
+.dark-mode .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--border-dark);
+}
+
+.data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+</style>
+
+<main class="main-content">
+  {% include "filters/filters.html" %}
+<div class="dashboard-header">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1>Site Running Status Dashboard</h1>
+            <div class="last-updated">Last Updated: <span id="lastUpdated">Loading...</span></div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="event-btn" id="btnRefreshData" onclick="fetchSiteData(true)" style="background:#27ae60;" title="Refresh latest running status via AJAX">
+                ↻ Refresh
+            </button>
+            <a href="{% url 'backup_usage_dashboard' %}" class="event-btn">
+                Today's Events
+            </a>
+            <button class="export-btn" onclick="exportSiteRunningStatus()">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export to Excel
+            </button>
+            
+            <a href="{% url 'index' %}" class="back-btn">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+    <!-- 🔥 UPDATED STATS GRID — Added SLREB, SLRBT, SLRDG -->
+    <div class="stats-grid">
+        <div class="stat-card total">
+            <h3>Total Sites</h3>
+            <div class="value" id="totalSites">0</div>
+            <div class="percentage" id="totalPercentage">100%</div>
+        </div>
+        <div class="stat-card soeb">
+            <h3>SOEB (Site on EB)</h3>
+            <div class="value" id="soebCount">0</div>
+            <div class="percentage" id="soebPercentage">0%</div>
+        </div>
+        <div class="stat-card sobt">
+            <h3>SOBT (Site on Battery)</h3>
+            <div class="value" id="sobtCount">0</div>
+            <div class="percentage" id="sobtPercentage">0%</div>
+        </div>
+        <div class="stat-card sodg">
+            <h3>SODG (Site on DG)</h3>
+            <div class="value" id="sodgCount">0</div>
+            <div class="percentage" id="sodgPercentage">0%</div>
+        </div>
+        <div class="stat-card slreb">
+            <h3>SLREB (Solar + EB)</h3>
+            <div class="value" id="slrebCount">0</div>
+            <div class="percentage" id="slrebPercentage">0%</div>
+        </div>
+        <div class="stat-card slrbt">
+            <h3>SLRBT (Solar + Battery)</h3>
+            <div class="value" id="slrbtCount">0</div>
+            <div class="percentage" id="slrbtPercentage">0%</div>
+        </div>
+        <div class="stat-card slrdg">
+            <h3>SLRDG (Solar + DG)</h3>
+            <div class="value" id="slrdgCount">0</div>
+            <div class="percentage" id="slrdgPercentage">0%</div>
+        </div>
+        <div class="stat-card active">
+            <h3>Active (Comm)</h3>
+            <div class="value" id="activeCount">0</div>
+            <div class="percentage" id="activePercentage">0%</div>
+        </div>
+        <div class="stat-card non-comm">
+            <h3>Non-Communication</h3>
+            <div class="value" id="nonCommCount">0</div>
+            <div class="percentage" id="nonCommPercentage">0%</div>
+        </div>
+    </div>
+
+    <div class="table-section">
+        <div class="table-header">
+            <h2>Site Details (<span id="tableCount">0</span>)</h2>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by Site ID or Name..." onkeyup="filterTable()">
+            </div>
+        </div>
+        
+        <!-- 🔥 UPDATED STATUS TABS — Added Solar tabs -->
+        <div class="status-tabs">
+            <div class="status-tab active" data-filter="all" onclick="filterByStatus('all', event)">All Sites</div>
+            <div class="status-tab soeb" data-filter="SOEB" onclick="filterByStatus('SOEB', event)">SOEB</div>
+            <div class="status-tab sobt" data-filter="SOBT" onclick="filterByStatus('SOBT', event)">SOBT</div>
+            <div class="status-tab sodg" data-filter="SODG" onclick="filterByStatus('SODG', event)">SODG</div>
+            <div class="status-tab slreb" data-filter="SLREB" onclick="filterByStatus('SLREB', event)">SLREB</div>
+            <div class="status-tab slrbt" data-filter="SLRBT" onclick="filterByStatus('SLRBT', event)">SLRBT</div>
+            <div class="status-tab slrdg" data-filter="SLRDG" onclick="filterByStatus('SLRDG', event)">SLRDG</div>
+            <div class="status-tab non-comm" data-filter="non-comm" onclick="filterByStatus('non-comm', event)">Non-Comm</div>
+        </div>
+
+        <div class="table-scroll">
+            <table class="data-table" id="sitesTable">
+                <thead>
+                    <tr>
+                        <th>IMEI</th>
+                        <th>Site ID</th>
+                        <th>Site Name</th>
+                        <th>Status</th>
+                        <th>Current Session Duration</th>
+                        <th>Comm Status</th>
+                        <th>Mains Voltage (R/Y/B)</th>
+                        <th>DG Voltage (R/Y/B)</th>
+                        <th>Battery Voltage</th>
+                        <th>Alarm Description</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="11" class="loading">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+
+function buildFilterParams() {
+  const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+  const params = new URLSearchParams();
+
+  Object.keys(savedFilters).forEach(key => {
+    const value = savedFilters[key];
+    if (!value) return;
+
+    if (key === 'client_ctmids') {
+      params.append('ctmids', value);
+    } else {
+      params.append(key, value);
+    }
+  });
+
+  return params;
+}
+
+
+function waitForFiltersRestored(maxWaitMs = 2000) {
+  return new Promise(resolve => {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+    } catch {
+      saved = null;
+    }
+    if (!saved || (!saved.state_id && !saved.client_ctmids)) {
+      resolve();
+      return;
+    }
+    const start = Date.now();
+    (function check() {
+      const stateEl  = document.getElementById('filter-state');
+      const distEl   = document.getElementById('filter-district');
+      const clustEl  = document.getElementById('filter-cluster');
+      const clientEl = document.getElementById('client-ctmids-hidden');
+      const stateOk  = !saved.state_id      || (stateEl  && stateEl.value === saved.state_id);
+      const distOk   = !saved.district_id   || (distEl   && distEl.value === saved.district_id);
+      const clustOk  = !saved.cluster_id    || (clustEl  && clustEl.value === saved.cluster_id);
+      const clientOk = !saved.client_ctmids || (clientEl && clientEl.value === saved.client_ctmids);
+      if ((stateOk && distOk && clustOk && clientOk) || (Date.now() - start > maxWaitMs)) {
+        resolve();
+      } else {
+        setTimeout(check, 100);
+      }
+    })();
+  });
+}
+
+
+function exportSiteRunningStatus() {
+    const tableData = getFilteredData();
+
+    if (!tableData.length) {
+        alert("No data to export");
+        return;
+    }
+
+    const rows = tableData.map((site, index) => {
+        const isNonComm = site.comm_status === 'Non Active';
+
+        return {
+            "S.No": index + 1,
+            "IMEI": site.imei || "N/A",
+            "Site ID": site.site_id || site.global_id || "N/A",
+            "Site Name": site.site_name || "N/A",
+            "Status": isNonComm ? "Non-Comm" : (site.running_status || "N/A"),
+            "Current Session Duration": site.current_session_duration || "00:00:00",
+            "Comm Status": site.comm_status || "N/A",
+            "Mains Voltage (R/Y/B)": `${site.mains_volt_r || 'N/A'} / ${site.mains_volt_y || 'N/A'} / ${site.mains_volt_b || 'N/A'}`,
+            "DG Voltage (R/Y/B)": `${site.dg_volt_r || 'N/A'} / ${site.dg_volt_y || 'N/A'} / ${site.dg_volt_b || 'N/A'}`,
+            "Battery Voltage": site.bts_batt_volt || "N/A",
+            "Alarm Description": site.alarm_desc || "N/A",
+            "Last Updated": site.start_time || "N/A"
+        };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Site Running Status");
+
+    const colWidths = Object.keys(rows[0]).map(key => ({
+        wch: Math.max(key.length, 20)
+    }));
+    worksheet["!cols"] = colWidths;
+
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    XLSX.writeFile(workbook, `Site_Running_Status_${timestamp}.xlsx`);
+}
+
+
+let allSitesData = [];
+let filteredData = [];
+let currentStatusFilter = 'all';
+
+function getUrlParameter(name) {
+    name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+    var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+    var results = regex.exec(location.search);
+    return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const themeScript = document.querySelector('script[src*="theme"]');
+    if (themeScript) {
+        themeScript.onerror = function() {
+            console.log('Theme script failed to load, continuing without it');
+        };
+    }
+});
+
+function parseDate(dateString) {
+    if (!dateString || dateString === 'null' || dateString === 'undefined' || dateString === 'N/A') {
+        return null;
+    }
+    
+    dateString = dateString.toString().trim();
+    
+    const customFormatMatch = dateString.match(/^(\d{1,2})-(\d{1,2})-(\d{4}) (\d{1,2}):(\d{2}) (AM|PM)$/i);
+    if (customFormatMatch) {
+        let day = parseInt(customFormatMatch[1]);
+        let month = parseInt(customFormatMatch[2]) - 1;
+        let year = parseInt(customFormatMatch[3]);
+        let hour = parseInt(customFormatMatch[4]);
+        let minute = parseInt(customFormatMatch[5]);
+        let period = customFormatMatch[6].toUpperCase();
+        
+        if (period === 'PM' && hour < 12) hour += 12;
+        else if (period === 'AM' && hour === 12) hour = 0;
+        
+        const date = new Date(year, month, day, hour, minute);
+        if (!isNaN(date.getTime())) return date;
+    }
+    
+    let date = new Date(dateString);
+    if (!isNaN(date.getTime())) return date;
+    
+    const mysqlMatch = dateString.match(/^(\d{4})-(\d{2})-(\d{2})[\sT](\d{2}):(\d{2}):(\d{2})/);
+    if (mysqlMatch) {
+        date = new Date(
+            parseInt(mysqlMatch[1]),
+            parseInt(mysqlMatch[2]) - 1,
+            parseInt(mysqlMatch[3]),
+            parseInt(mysqlMatch[4]),
+            parseInt(mysqlMatch[5]),
+            parseInt(mysqlMatch[6])
+        );
+        if (!isNaN(date.getTime())) return date;
+    }
+    
+    return null;
+}
+
+function formatDateForDisplay(dateString) {
+    if (!dateString) return 'N/A';
+    
+    if (dateString.match(/^\d{1,2}-\d{1,2}-\d{4} \d{1,2}:\d{2} (AM|PM)$/i)) {
+        return dateString;
+    }
+    
+    const date = parseDate(dateString);
+    if (!date || isNaN(date.getTime())) return 'N/A';
+    
+    try {
+        return date.toLocaleString('en-IN', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+        });
+    } catch (error) {
+        return 'N/A';
+    }
+}
+
+let isFetchingSiteData = false;
+async function fetchSiteData(isManual = false) {
+    if (isFetchingSiteData) return;
+    isFetchingSiteData = true;
+    const btn = document.getElementById('btnRefreshData');
+    if (btn && isManual) {
+        btn.textContent = '↻ Refreshing...';
+        btn.style.opacity = '0.7';
+    }
+
+    try {
+        const queryParams = buildFilterParams();
+
+        const filterQueryString = queryParams.toString();
+        const url = filterQueryString 
+            ? `/api/get-running-status-from-energy-logs/?${filterQueryString}`
+            : `/api/get-running-status-from-energy-logs/`;
+        
+        const response = await fetch(url);
+        const data = await response.json();
+
+        allSitesData = data.sites || [];
+        filteredData = allSitesData;
+        
+        const urlFilter = getUrlParameter('filter');
+        if (urlFilter && urlFilter !== 'all') {
+            currentStatusFilter = urlFilter;
+            document.querySelectorAll('.status-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.getAttribute('data-filter') === urlFilter) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+        
+        updateDashboard(data);
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        
+    } catch (error) {
+        console.error('Error fetching data:', error);
+        if (!allSitesData.length) {
+            document.getElementById('tableBody').innerHTML = '<tr><td colspan="11" class="no-data">Error loading data</td></tr>';
+        }
+    } finally {
+        isFetchingSiteData = false;
+        if (btn && isManual) {
+            btn.textContent = '↻ Refresh';
+            btn.style.opacity = '1';
+        }
+    }
+}
+
+function showSiteRunHours(siteId, siteName, siteImei) {
+    const identifier = siteImei || siteId;
+    const encodedIdentifier = encodeURIComponent(identifier);
+    const encodedSiteName = encodeURIComponent(siteName);
+    window.open(`/site-run-hours-detail/${encodedIdentifier}/?site_name=${encodedSiteName}`);
+}
+
+function updateDashboard(data) {
+    allSitesData = data.sites || [];
+    filteredData = allSitesData;
+
+    updateStatCards(data.counts, data.total_sites);
+    updateTable();
+}
+
+function updateStatCards(counts, totalSites) {
+    const totalActive = counts.total_active || 0;
+    const totalNonActive = counts.total_non_active || 0;
+
+    // Existing sources
+    const soebCount = counts.total_soeb || 0;
+    const sobtCount = counts.total_sobt || 0;
+    const sodgCount = counts.total_sodg || 0;
+
+    // 🔥 NEW: Solar sources
+    const slrebCount = counts.total_slreb || 0;
+    const slrbtCount = counts.total_slrbt || 0;
+    const slrdgCount = counts.total_slrdg || 0;
+
+    document.getElementById('totalSites').textContent = totalSites || 0;
+    document.getElementById('totalPercentage').textContent = '100%';
+
+    document.getElementById('soebCount').textContent  = soebCount;
+    document.getElementById('sobtCount').textContent  = sobtCount;
+    document.getElementById('sodgCount').textContent  = sodgCount;
+    document.getElementById('slrebCount').textContent = slrebCount;
+    document.getElementById('slrbtCount').textContent = slrbtCount;
+    document.getElementById('slrdgCount').textContent = slrdgCount;
+
+    document.getElementById('activeCount').textContent = totalActive;
+    document.getElementById('nonCommCount').textContent = totalNonActive;
+
+    if (totalActive > 0) {
+        document.getElementById('soebPercentage').textContent  = ((soebCount  / totalActive) * 100).toFixed(1) + '% of Active';
+        document.getElementById('sobtPercentage').textContent  = ((sobtCount  / totalActive) * 100).toFixed(1) + '% of Active';
+        document.getElementById('sodgPercentage').textContent  = ((sodgCount  / totalActive) * 100).toFixed(1) + '% of Active';
+        document.getElementById('slrebPercentage').textContent = ((slrebCount / totalActive) * 100).toFixed(1) + '% of Active';
+        document.getElementById('slrbtPercentage').textContent = ((slrbtCount / totalActive) * 100).toFixed(1) + '% of Active';
+        document.getElementById('slrdgPercentage').textContent = ((slrdgCount / totalActive) * 100).toFixed(1) + '% of Active';
+    } else {
+        document.getElementById('soebPercentage').textContent  = '0%';
+        document.getElementById('sobtPercentage').textContent  = '0%';
+        document.getElementById('sodgPercentage').textContent  = '0%';
+        document.getElementById('slrebPercentage').textContent = '0%';
+        document.getElementById('slrbtPercentage').textContent = '0%';
+        document.getElementById('slrdgPercentage').textContent = '0%';
+    }
+
+    if (totalSites > 0) {
+        document.getElementById('activePercentage').textContent =
+            ((totalActive / totalSites) * 100).toFixed(1) + '% of Total';
+        document.getElementById('nonCommPercentage').textContent =
+            ((totalNonActive / totalSites) * 100).toFixed(1) + '% of Total';
+    } else {
+        document.getElementById('activePercentage').textContent = '0%';
+        document.getElementById('nonCommPercentage').textContent = '0%';
+    }
+}
+
+function updateTable() {
+    const tableBody = document.getElementById('tableBody');
+    const displayData = getFilteredData();
+
+    document.getElementById('tableCount').textContent = displayData.length;
+
+    if (displayData.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="11" class="no-data">No sites found</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = displayData.map(site => {
+        const isNonComm = site.comm_status === 'Non Active';
+        
+        const statusClass = isNonComm
+            ? 'non-comm'
+            : (site.running_status || '').toLowerCase();
+        
+        const statusText = isNonComm
+            ? 'Non-Comm'
+            : (site.running_status || 'N/A');
+        
+        const mainsVoltage = !isNonComm
+            ? `${site.mains_volt_r || 'N/A'} / ${site.mains_volt_y || 'N/A'} / ${site.mains_volt_b || 'N/A'}`
+            : 'N/A';
+        
+        const dgVoltage = !isNonComm
+            ? `${site.dg_volt_r || 'N/A'} / ${site.dg_volt_y || 'N/A'} / ${site.dg_volt_b || 'N/A'}`
+            : 'N/A';
+        
+        const sessionDuration = site.current_session_duration || '00:00:00';
+        const lastUpdated = formatDateForDisplay(site.start_time || '');
+        const siteIdVal = site.site_id || site.global_id || 'N/A';
+        const escapedSiteName = (site.site_name || '').replace(/'/g, "\\'");
+        const runHoursClick = `showSiteRunHours('${site.imei}', '${escapedSiteName}', '${site.imei}')`;
+
+        return `
+            <tr>
+                <td>
+                    <span class="clickable-site" onclick="${runHoursClick}">
+                        <strong>${site.imei || 'N/A'}</strong>
+                    </span>
+                </td>
+                <td>
+                    <span class="clickable-site" onclick="${runHoursClick}">
+                        <strong>${siteIdVal}</strong>
+                    </span>
+                </td>
+                <td>
+                    <span class="clickable-site" onclick="${runHoursClick}">
+                        ${site.site_name || 'N/A'}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge ${statusClass}">
+                        ${statusText}
+                    </span>
+                </td>
+                <td>${sessionDuration}</td>
+                <td>${site.comm_status || 'N/A'}</td>
+                <td><div class="voltage-info">${mainsVoltage}</div></td>
+                <td><div class="voltage-info">${dgVoltage}</div></td>
+                <td>${isNonComm ? 'N/A' : (site.bts_batt_volt || 'N/A')}</td>
+                <td>${!isNonComm ? (site.alarm_desc || '—') : 'N/A'}</td>
+                <td>
+                    <div class="date-time">${lastUpdated}</div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// 🔥 UPDATED — pass event as parameter for safer handling
+function filterByStatus(status, evt) {
+    currentStatusFilter = status;
+    
+    document.querySelectorAll('.status-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    if (evt && evt.target) {
+        evt.target.classList.add('active');
+    } else {
+        // Fallback: find and activate the tab matching this filter
+        document.querySelectorAll('.status-tab').forEach(tab => {
+            if (tab.getAttribute('data-filter') === status) {
+                tab.classList.add('active');
+            }
+        });
+    }
+    
+    updateTable();
+}
+
+function getFilteredData() {
+    let data = filteredData;
+    
+    if (currentStatusFilter !== 'all') {
+        if (currentStatusFilter === 'non-comm') {
+            data = data.filter(site => site.comm_status === 'Non Active');
+        } else {
+            // Matches SOEB / SOBT / SODG / SLREB / SLRBT / SLRDG
+            data = data.filter(site => site.running_status === currentStatusFilter);
+        }
+    }
+    
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    if (searchTerm) {
+        data = data.filter(site => 
+            (site.imei || '').toLowerCase().includes(searchTerm) ||
+            (site.site_id || '').toLowerCase().includes(searchTerm) ||
+            (site.global_id || '').toLowerCase().includes(searchTerm) ||
+            (site.site_name || '').toLowerCase().includes(searchTerm)
+        );
+    }
+    
+    return data;
+}
+
+function filterTable() {
+    updateTable();
+}
+
+let autoRefreshTimer = null;
+function initAutoRefresh() {
+    if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+    autoRefreshTimer = setInterval(() => {
+        if (!document.hidden) {
+            fetchSiteData(false);
+        }
+    }, 120000); // 2 minutes auto-refresh when tab is active
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+        fetchSiteData(false);
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    waitForFiltersRestored().then(() => {
+        fetchSiteData(false);
+        initAutoRefresh();
+    });
+});
+</script>
+{% endblock body %}

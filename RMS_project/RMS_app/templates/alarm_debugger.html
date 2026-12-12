@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alarm Classification Debugger</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Courier New', monospace; 
+            background: #1e1e1e; 
+            color: #d4d4d4;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { color: #4ec9b0; margin-bottom: 20px; }
+        .controls {
+            background: #252526;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #0e639c;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background: #1177bb; }
+        .output {
+            background: #1e1e1e;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .log-line {
+            margin: 4px 0;
+            padding: 4px;
+            border-left: 3px solid #3e3e42;
+            padding-left: 10px;
+        }
+        .log-info { border-left-color: #4ec9b0; color: #4ec9b0; }
+        .log-warn { border-left-color: #dcdcaa; color: #dcdcaa; }
+        .log-error { border-left-color: #f48771; color: #f48771; }
+        .log-success { border-left-color: #6a9955; color: #6a9955; }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .summary-card {
+            background: #252526;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #3e3e42;
+        }
+        .summary-card h3 { color: #4ec9b0; margin-bottom: 10px; }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #3e3e42;
+        }
+        .summary-item:last-child { border-bottom: none; }
+        .mismatch {
+            background: rgba(244, 135, 113, 0.1);
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #3e3e42;
+        }
+        th {
+            background: #1e1e1e;
+            color: #4ec9b0;
+            font-weight: bold;
+        }
+        tr:hover { background: #2d2d30; }
+        .discrepancy { background: rgba(244, 135, 113, 0.15); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Alarm Classification Debugger</h1>
+        
+        <div class="controls">
+            <button onclick="fetchAndAnalyze()">Fetch & Analyze Alarms</button>
+            <button onclick="clearLogs()">Clear Logs</button>
+            <button onclick="downloadReport()">Download Report</button>
+        </div>
+
+        <div class="output" id="output"></div>
+        <div id="summary"></div>
+        <div id="comparisonTable"></div>
+    </div>
+
+    <script>
+        const logs = [];
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            logs.push({ message, type, timestamp });
+            const output = document.getElementById('output');
+            const line = document.createElement('div');
+            line.className = `log-line log-${type}`;
+            line.textContent = `[${timestamp}] ${message}`;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearLogs() {
+            logs.length = 0;
+            document.getElementById('output').innerHTML = '';
+            document.getElementById('summary').innerHTML = '';
+            document.getElementById('comparisonTable').innerHTML = '';
+        }
+
+        // DASHBOARD severity functions
+        function getSeveritySMPS_Dashboard(alarm) {
+            if (alarm.FIRE_and_SMOKE == '1' || alarm.fire_and_smoke == '1') {
+                return "FireSmoke";
+            }
+            
+            if (alarm.HIGH_TEMPERATURE == '1' || alarm.high_temperature == '1') {
+                return "Major";
+            }
+            
+            if (alarm.DOOR_ALARM == '1' || alarm.door_alarm == '1') {
+                const dt = alarm.created_dt || alarm.create_dt;
+                if (dt) {
+                    const hour = new Date(dt).getHours();
+                    const isNight = (hour >= 22 || hour < 6);
+                    if (isNight) {
+                        return "NightDoor";
+                    }
+                }
+                return "Minor";
+            }
+            
+            if (alarm.MAINS_FAIL == '1' || alarm.mains_fail == '1' || 
+                alarm.DG_ON == '1' || alarm.dg_on == '1' || 
+                alarm.DG_Failed_to_start == '1' || alarm.dg_failed_to_start == '1' || 
+                alarm.SITE_ON_BATTERY == '1' || alarm.site_on_battery == '1') {
+                return "Major";
+            }
+            
+            return "Minor";
+        }
+
+        function getSeverityTPMS_Dashboard(alarm) {
+            const alarmName = alarm.alarm_name?.trim();
+            if (!alarmName) return "Unknown";
+            
+            const tpmsSeverityMap = {
+                "BTS Open": "Major", "BTS CABLE CUT": "Major", "Fiber Cabinet open": "Major",
+                "DG Battery Disconnected": "Major", "RTN cabinet open": "Major",
+                "B LVD Cut": "Major", "L LVD Cut": "Major", "TPMS Battery Low": "Major",
+                "Hooter": "Major", "FSMK": "Major", "OAD Shelter Loop Break": "Major",
+                "OAD BTS Open": "Major", "OAD BTS 1 Open": "Major", "OAD BTS 2 Open": "Major",
+                "Fire and smoke 1": "FireSmoke", "fire and smoke 2": "FireSmoke",
+                "BB Loop Break": "Major", "BB1 DisConnect": "Major", "BB2 Disconnect": "Major",
+                "BB3 Disconnect": "Major", "BB4 Disconnect": "Major", "RTN Open": "Major",
+                "Shelter Loop Break": "Major", "Fiber cut": "Major", "camera alarm": "Major",
+                "airtel odc rack": "Major", "idea odc rack": "Major", "Idea BTS Cabinet": "Major",
+                "Airtel BTS Cabinet": "Major", "Solar Voltage Sensing": "Major",
+                "Solar Loop Break": "Major", "AC 1 Fail": "Major", "AC 2 Fail": "Major",
+                "AC 3 Fail": "Major", "AC 4 Fail": "Major", "High Temperature": "Major",
+                "DC Battery low": "Major", "Mains Failed": "Major", "Moter 1 Loop Break": "Major",
+                "Moter 2 Loop Break": "Major", "Starter Cabinet Open": "Major",
+                "Site Battery Low": "Major", "Site On Battery": "Major",
+                "BB Cabinet Door Open": "Major", "DG BATTERY LOOPING": "Major",
+                "RF CABLE DISCONNECT": "Major", "Servo cabinet open": "Major",
+                "mains voltage trip": "Major", "DG Faild to start": "Major",
+                "DG Faild to OFF": "Major", "MOTN": "Major", "Rectifier Fail": "Major",
+                "RRU Disconnect": "Major", "cable loop break": "Major",
+                "DG Common Fault": "Major", "OAD RRU Disconnect": "Major",
+                "AM MNSF": "Major", "BTLV": "Major",
+                "Door-Open": "Minor", "Door-Open 2": "Minor", "Dg door open": "Minor",
+                "Door Open": "Minor", "DOPN": "Minor", "Motion 1": "Minor",
+                "Motion 2": "Minor", "Motion 3": "Minor", "Motion 4": "Minor",
+                "Vibration sensor 1": "Minor", "Vibration sensor2": "Minor",
+                "Vibration Sensor 3": "Minor", "Vibration sensor 4": "Minor",
+                "Vibration sensor 5": "Minor", "PUMP 1": "Minor", "Pump 2": "Minor",
+                "Pump 3": "Minor", "TPMS Supply Failed": "Minor", "Extra Alarm": "Minor",
+                "SOBT": "Minor", "DG on Load": "Minor", "OAD BB Cabinet Door Open": "Minor"
+            };
+            
+            let baseSeverity = tpmsSeverityMap[alarmName] || "Major";
+            
+            if (baseSeverity === "Minor" && (alarmName.includes("Door") || alarmName.includes("DOPN"))) {
+                const dt = alarm.create_dt || alarm.created_dt;
+                if (dt) {
+                    const hour = new Date(dt).getHours();
+                    const isNight = (hour >= 22 || hour < 6);
+                    if (isNight) return "NightDoor";
+                }
+            }
+            
+            return baseSeverity;
+        }
+
+        // LIVE ALARMS severity function
+        const smpsAlarmSeverityMap = {
+            'HIGH_TEMPERATURE': 'Major',
+            'FIRE_and_SMOKE': 'Fire',
+            'LOW_BATTERY_VOLTAGE': 'Major',
+            'MAINS_FAIL': 'Major',
+            'DG_ON': 'Major',
+            'DG_Failed_to_start': 'Major',
+            'SITE_ON_BATTERY': 'Major',
+            'EMERGENCY_FAULT': 'Minor',
+            'ALTERNATOR_FAULT': 'Minor',
+            'DG_OVERLOAD': 'Minor',
+            'DG_FUEL_LEVEL_LOW1': 'Minor',
+            'DG_FUEL_LEVEL_LOW2': 'Minor',
+            'LLOP_FAULT': 'Minor',
+            'DG_Failed_to_stop': 'Minor',
+            'DOOR_ALARM': 'Minor',
+            'reserve': 'Minor'
+        };
+
+        const tpmsAlarmSeverityMap = {
+            "BB Loop Break": "Major",
+            "BB1 DisConnect": "Major",
+            "BB2 Disconnect": "Major",
+            "BB3 Disconnect": "Major",
+            "BB4 Disconnect": "Major",
+            "Extra Alarm": "Minor",
+            "SOBT": "Minor",
+            "Rectifier Fail": "Major",
+            "RRU Disconnect": "Major",
+            "BTS Open": "Major",
+            "RTN Open": "Major",
+            "Door-Open": "Minor",
+            "Shelter Loop Break": "Major",
+            "Fiber cut": "Major",
+            "camera alarm": "Major",
+            "BTS CABLE CUT": "Major",
+            "cable loop break": "Major",
+            "Motion 1": "Minor",
+            "Motion 2": "Minor",
+            "Fiber Cabinet open": "Major",
+            "DG Battery Disconnected": "Major",
+            "RTN cabinet open": "Major",
+            "airtel odc rack": "Major",
+            "idea odc rack": "Major",
+            "Idea BTS Cabinet": "Major",
+            "Airtel BTS Cabinet": "Major",
+            "Door-Open 2": "Minor",
+            "Solar Voltage Sensing": "Major",
+            "Solar Loop Break": "Major",
+            "AC 1 Fail": "Major",
+            "AC 2 Fail": "Major",
+            "AC 3 Fail": "Major",
+            "AC 4 Fail": "Major",
+            "Fire and smoke 1": "Fire",
+            "fire and smoke 2": "Fire",
+            "High Temperature": "Major",
+            "DC Battery low": "Major",
+            "Mains Failed": "Major",
+            "Moter 1 Loop Break": "Major",
+            "Moter 2 Loop Break": "Major",
+            "DG on Load": "Minor",
+            "Starter Cabinet Open": "Major",
+            "Site Battery Low": "Major",
+            "DG Common Fault": "Major",
+            "Site On Battery": "Major",
+            "BB Cabinet Door Open": "Major",
+            "OAD Shelter Loop Break": "Major",
+            "OAD RRU Disconnect": "Major",
+            "OAD BB Cabinet Door Open": "Minor",
+            "OAD BTS Open": "Major",
+            "OAD BTS 1 Open": "Major",
+            "OAD BTS 2 Open": "Major",
+            "PUMP 1": "Minor",
+            "Pump 2": "Minor",
+            "Pump 3": "Minor",
+            "B LVD Cut": "Major",
+            "L LVD Cut": "Major",
+            "Dg door open": "Minor",
+            "DG BATTERY LOOPING": "Major",
+            "RF CABLE DISCONNECT": "Major",
+            "Motion 3": "Minor",
+            "Motion 4": "Minor",
+            "Vibration sensor 1": "Minor",
+            "Vibration sensor2": "Minor",
+            "Servo cabinet open": "Major",
+            "Vibration Sensor 3": "Minor",
+            "Vibration sensor 4": "Minor",
+            "Vibration sensor 5": "Minor",
+            "mains voltage trip": "Major",
+            "DG Faild to start": "Major",
+            "DG Faild to OFF": "Major",
+            "Door Open": "Minor",
+            "TPMS Battery Low": "Major",
+            "Hooter": "Major",
+            "FSMK": "Major",
+            "DOPN": "Minor",
+            "TPMS Supply Failed": "Minor",
+            "MOTN": "Major",
+            "AM MNSF": "Major",
+            "BTLV": "Major"
+        };
+
+        function isNightTime(timestamp) {
+            const date = new Date(timestamp);
+            const hours = date.getHours();
+            return hours >= 22 || hours < 6;
+        }
+
+        function isDoorAlarm(alarmField, alarmName) {
+            if (alarmField === 'DOOR_ALARM') {
+                return true;
+            }
+            
+            const doorAlarmPatterns = ['door-open', 'door open', 'dopn', 'door_open'];
+            const lowerName = (alarmName || '').toLowerCase();
+            return doorAlarmPatterns.some(pattern => lowerName.includes(pattern));
+        }
+
+        function getSeverityFromAlarms_LiveAlarms(alarm) {
+            const alarmType = alarm.alarm_type;
+            const timestamp = alarm.created_dt || alarm.create_dt;
+            
+            if (alarmType === 'tpms') {
+                const alarmName = alarm.alarm_name || '';
+                
+                if (alarmName.toLowerCase().includes('fire') || alarmName.toLowerCase().includes('smoke') || alarmName.toLowerCase().includes('fsmk')) {
+                    return 'Fire';
+                }
+                
+                if (isDoorAlarm(null, alarmName) && timestamp && isNightTime(timestamp)) {
+                    return 'NightDoor';
+                }
+                
+                return tpmsAlarmSeverityMap[alarmName] || 'Minor';
+            } else {
+                const activeAlarms = alarm.active_alarms || [];
+                
+                if (activeAlarms.length === 0) return 'Minor';
+                
+                for (const activeAlarm of activeAlarms) {
+                    if (activeAlarm.field === 'FIRE_and_SMOKE') {
+                        return 'Fire';
+                    }
+                    
+                    if (activeAlarm.field === 'DOOR_ALARM' && timestamp && isNightTime(timestamp)) {
+                        return 'NightDoor';
+                    }
+                }
+                
+                let highestSeverity = 'Minor';
+                for (const activeAlarm of activeAlarms) {
+                    const severity = smpsAlarmSeverityMap[activeAlarm.field] || 'Minor';
+                    
+                    if (severity === 'Major' && !['Fire', 'NightDoor'].includes(highestSeverity)) highestSeverity = 'Major';
+                    if (severity === 'Minor' && !['Fire', 'NightDoor', 'Major'].includes(highestSeverity)) highestSeverity = 'Minor';
+                }
+                
+                return highestSeverity;
+            }
+        }
+
+        async function fetchAndAnalyze() {
+            clearLogs();
+            log('Starting alarm fetch and analysis...', 'info');
+            
+            try {
+                log('Fetching SMPS alarms...', 'info');
+                const smpsRes = await fetch('/api/alarms/');
+                const smpsData = await smpsRes.json();
+                
+                log('Fetching RMS alarms...', 'info');
+                const rmsRes = await fetch('/api/live-fast-alarms/');
+                const rmsData = await rmsRes.json();
+                
+                let smpsAlarms = Array.isArray(smpsData) ? smpsData : (smpsData.data || []);
+                let rmsAlarms = Array.isArray(rmsData) ? rmsData : (rmsData.data || []);
+                
+                log(`Found ${smpsAlarms.length} SMPS alarms`, 'success');
+                log(`Found ${rmsAlarms.length} RMS alarms`, 'success');
+                
+                const combined = [
+                    ...smpsAlarms.map(a => ({ ...a, alarm_type: 'smps' })),
+                    ...rmsAlarms.map(a => ({ ...a, alarm_type: 'tpms' }))
+                ];
+                
+                log(`Total alarms: ${combined.length}`, 'info');
+                
+                const comparison = combined.map((alarm, idx) => {
+                    let dashboardSev, liveAlarmsSev;
+                    
+                    if (alarm.alarm_type === 'smps') {
+                        dashboardSev = getSeveritySMPS_Dashboard(alarm);
+                    } else {
+                        dashboardSev = getSeverityTPMS_Dashboard(alarm);
+                    }
+                    
+                    liveAlarmsSev = getSeverityFromAlarms_LiveAlarms(alarm);
+                    
+                    const matches = dashboardSev === liveAlarmsSev;
+                    if (!matches) {
+                        log(`MISMATCH #${idx + 1}: Dashboard="${dashboardSev}" vs LiveAlarms="${liveAlarmsSev}" - ${alarm.alarm_type.toUpperCase()} (ID: ${alarm.site_id})`, 'warn');
+                    }
+                    
+                    return { alarm, dashboardSev, liveAlarmsSev, matches };
+                });
+                
+                generateReport(comparison);
+                
+            } catch (err) {
+                log(`Error: ${err.message}`, 'error');
+            }
+        }
+
+        function generateReport(comparison) {
+            const dashboardCounts = { Major: 0, Minor: 0, FireSmoke: 0, Fire: 0, NightDoor: 0 };
+            const liveAlarmsCounts = { Major: 0, Minor: 0, FireSmoke: 0, Fire: 0, NightDoor: 0 };
+            const mismatches = [];
+            
+            comparison.forEach(item => {
+                const ds = item.dashboardSev === 'FireSmoke' ? 'FireSmoke' : item.dashboardSev;
+                const ls = item.liveAlarmsSev;
+                
+                dashboardCounts[ds] = (dashboardCounts[ds] || 0) + 1;
+                liveAlarmsCounts[ls] = (liveAlarmsCounts[ls] || 0) + 1;
+                
+                if (!item.matches) {
+                    mismatches.push(item);
+                }
+            });
+            
+            // Generate summary
+            const summaryHtml = `
+                <div class="summary">
+                    <div class="summary-card">
+                        <h3>📊 Dashboard Counts</h3>
+                        <div class="summary-item"><span>Major:</span> <strong>${dashboardCounts.Major}</strong></div>
+                        <div class="summary-item"><span>Minor:</span> <strong>${dashboardCounts.Minor}</strong></div>
+                        <div class="summary-item"><span>Fire/Smoke:</span> <strong>${dashboardCounts.FireSmoke}</strong></div>
+                        <div class="summary-item"><span>Night Door:</span> <strong>${dashboardCounts.NightDoor}</strong></div>
+                        <div class="summary-item"><span>TOTAL:</span> <strong>${Object.values(dashboardCounts).reduce((a,b)=>a+b)}</strong></div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>📊 Live Alarms Counts</h3>
+                        <div class="summary-item"><span>Major:</span> <strong>${liveAlarmsCounts.Major}</strong></div>
+                        <div class="summary-item"><span>Minor:</span> <strong>${liveAlarmsCounts.Minor}</strong></div>
+                        <div class="summary-item"><span>Fire:</span> <strong>${liveAlarmsCounts.Fire}</strong></div>
+                        <div class="summary-item"><span>Night Door:</span> <strong>${liveAlarmsCounts.NightDoor}</strong></div>
+                        <div class="summary-item"><span>TOTAL:</span> <strong>${Object.values(liveAlarmsCounts).reduce((a,b)=>a+b)}</strong></div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>⚠️ Discrepancies</h3>
+                        <div class="summary-item"><span>Mismatches:</span> <strong style="color: #f48771;">${mismatches.length}</strong></div>
+                        <div class="summary-item"><span>Accuracy:</span> <strong style="color: #6a9955;">${((1 - mismatches.length / comparison.length) * 100).toFixed(1)}%</strong></div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('summary').innerHTML = summaryHtml;
+            
+            if (mismatches.length > 0) {
+                log(`Found ${mismatches.length} classification mismatches`, 'warn');
+                generateMismatchTable(mismatches);
+            } else {
+                log('✅ Perfect match! No discrepancies found.', 'success');
+            }
+        }
+
+        function generateMismatchTable(mismatches) {
+            const rows = mismatches.map(m => `
+                <tr class="discrepancy">
+                    <td>${m.alarm.site_id || 'N/A'}</td>
+                    <td>${m.alarm.alarm_type === 'smps' ? 'SMPS' : 'RMS'}</td>
+                    <td>${m.alarm.alarm_name || (m.alarm.active_alarms ? m.alarm.active_alarms.map(a => a.name).join(', ') : 'N/A')}</td>
+                    <td><strong style="color: #4ec9b0;">${m.dashboardSev}</strong></td>
+                    <td><strong style="color: #f48771;">${m.liveAlarmsSev}</strong></td>
+                    <td>${new Date(m.alarm.created_dt || m.alarm.create_dt).toLocaleTimeString()}</td>
+                </tr>
+            `).join('');
+            
+            const tableHtml = `
+                <h2 style="color: #4ec9b0; margin-top: 30px;">Mismatch Details</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Type</th>
+                            <th>Alarm Name/Fields</th>
+                            <th>Dashboard</th>
+                            <th>Live Alarms</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+            
+            document.getElementById('comparisonTable').innerHTML = tableHtml;
+        }
+
+        function downloadReport() {
+            const content = logs.map(l => `[${l.timestamp}] [${l.type.toUpperCase()}] ${l.message}`).join('\n');
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `alarm-debug-${new Date().toISOString()}.txt`;
+            a.click();
+        }
+
+        // Auto-run on load
+        window.addEventListener('load', () => {
+            setTimeout(fetchAndAnalyze, 500);
+        });
+    </script>
+</body>
+</html>

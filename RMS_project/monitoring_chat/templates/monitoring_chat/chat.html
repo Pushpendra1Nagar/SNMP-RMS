@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitoring Assistant</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'monitoring_chat/css/chat.css' %}" />
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">RMS Assistant</span>
+    </div>
+
+    <nav class="quick-prompts">
+      <p class="nav-label">Quick queries</p>
+      <button class="qp" data-prompt="Give me All active sites with their battery voltage?">
+        Active sites
+      </button>
+      <button class="qp" data-prompt="Give me all non active or offline sites with their last communication status?">
+        Non Active Sites
+      </button>
+      <button class="qp" data-prompt="Give me all active alarms with their start time, site wise?">
+        Active Alarms
+      </button>
+      <!--<button class="qp" data-prompt="Show me alarm trends for the last 24 hours. Are alarms increasing or decreasing?">-->
+      <!--  Alarm Trends-->
+      <!--</button>-->
+      <!--<button class="qp" data-prompt="Which site has the highest number of active alarms right now?">-->
+      <!--  Worst Site-->
+      <!--</button>-->
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="clearBtn" class="clear-btn">⟳ Clear chat</button>
+    </div>
+  </aside>
+
+  <!-- ── Main chat area ─────────────────────────────────────────── -->
+  <main class="chat-area">
+
+    <header class="chat-header">
+      <div class="header-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="header-title">Remote Monitoring Intelligence</span>
+      </div>
+      <span class="model-badge">Gemini 1.5 Flash</span>
+    </header>
+
+    <div class="messages" id="messages">
+      <!-- Welcome message -->
+      <div class="msg assistant">
+        <div class="msg-avatar">AI</div>
+        <div class="msg-body">
+          <p>Hello! I'm your Remote Monitoring Assistant.</p>
+          <p>I can query your live monitoring system to analyse <strong>alarm data</strong> and <strong>site status</strong>. Ask me anything — or use a quick query from the sidebar.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <textarea
+        id="inputBox"
+        placeholder="Ask about alarms, site status, trends…"
+        rows="1"
+        autofocus
+      ></textarea>
+      <button id="sendBtn" aria-label="Send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>
+
+  </main>
+</div>
+
+<script src="{% static 'monitoring_chat/js/chat.js' %}"></script>
+</body>
+</html>

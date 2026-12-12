@@ -1,0 +1,1687 @@
+<style>
+  :root {
+    --background-light: #f6f7fb;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.03);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --filter-bg-light: #fff;
+    --filter-bg-dark: #1e2a4a;
+    --filter-text-light: #233344;
+    --filter-text-dark: #d5d9e4;
+  }
+body {
+  background: inherit; /* Inherit from html element */
+  padding-top: 56px;
+  transition: background 0.3s;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
+    sans-serif;
+}
+
+/* Target html.dark-mode instead of body.dark-mode */
+html.dark-mode body {
+  background: var(--background-dark);
+  color: var(--card-text-dark);
+}
+  .filter-group.alarm-type,
+  .filter-group.site-type,
+  .filter-group.global-no,
+  .filter-group.site-name,
+  .filter-group.export,
+  .filter-group.imei-no,
+  .filter-group.enter_days,
+  .filter-group.pdf,
+  .filter-group.date-range {
+    display: none !important;
+  }
+  
+
+main.dashboard-content {
+  transition: margin-left 0.3s;
+  background: transparent; /* Let body background show through */
+}
+
+html.dark-mode main.dashboard-content {
+  background: transparent; /* Let body background show through */
+  color: var(--card-text-dark);
+}
+  .sidebar:hover ~ main.dashboard-content {
+    margin-left: 188px;
+    width: calc(100vw - 260px);
+  }
+
+  .filter-bar {
+    display: none;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px 20px;
+    background: var(--filter-bg-light);
+    border-radius: 12px;
+    padding: 20px 24px 70px 24px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid #2189e5ff;
+    margin-bottom: 24px;
+    position: relative;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+  }
+
+  body.dark-mode .filter-bar {
+    background: var(--filter-bg-dark);
+    border-color: #2189e5ff;
+    box-shadow: var(--box-shadow-dark);
+    color: var(--filter-text-dark);
+  }
+
+  .button-group {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 16px;
+  }
+  .btn-search,
+  .btn-reset {
+    padding: 8px 32px;
+    margin: 0;
+    cursor: pointer;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(22, 36, 59, 0.12),
+      0 2px 6px rgba(22, 36, 59, 0.08);
+    background: inherit;
+    position: relative;
+    transition: transform 0.18s cubic-bezier(0.36, 1.43, 0.44, 1.01),
+      box-shadow 0.18s cubic-bezier(0.36, 1.43, 0.44, 1.01);
+    background-image: linear-gradient(
+      120deg,
+      rgba(0, 64, 255, 0.4) 0%,
+      rgba(0, 208, 255, 0.2) 94%
+    );
+  }
+  .btn-search:active,
+  .btn-reset:active {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: 0 2px 7px rgba(22, 36, 59, 0.09),
+      0 1px 4px rgba(22, 36, 59, 0.08);
+  }
+  .btn-search:hover,
+  .btn-reset:hover {
+    box-shadow: 0 6px 24px rgba(160, 160, 160, 0.18),
+      0 3px 8px rgba(204, 204, 204, 0.1);
+    filter: brightness(1.06);
+    outline: none;
+  }
+  .btn-search:focus,
+  .btn-reset:focus {
+    box-shadow: 0 0 0 2px #8b5cf6, 0 4px 18px rgba(22, 36, 59, 0.12);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .filter-label {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: inherit;
+    white-space: nowrap;
+    min-width: fit-content;
+    flex-shrink: 0;
+  }
+
+  .filter-select,
+  .filter-input {
+    border-radius: 8px;
+    border: 1px solid var(--card-border-light);
+    padding: 7px 10px;
+    font-size: 0.85rem;
+    color: var(--filter-text-light);
+    background: var(--card-light);
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+    width: 100%;
+  }
+  body.dark-mode .filter-select,
+  body.dark-mode .filter-input {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    color: var(--filter-text-dark);
+  }
+  .filter-select:focus,
+  .filter-input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+  }
+
+  .search-field-hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 1400px) {
+    .filter-bar {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .filter-bar {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .filter-bar {
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: 80px;
+    }
+    main.dashboard-content {
+      padding: 12px;
+      width: 100vw;
+      margin-left: 0;
+    }
+    body.dark-mode main.dashboard-content {
+      width: 100vw;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .filter-bar {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .button-group {
+      flex-direction: column;
+      bottom: 16px;
+      gap: 12px;
+      width: calc(100% - 48px);
+      left: 24px;
+      transform: none;
+    }
+    .btn-search,
+    .btn-reset {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .filter-bar {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  .toggle-btnn {
+    margin: 10px 0;
+    padding: 10px 30px;
+    background: #2189e5;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 100;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .toggle-btnn:hover {
+    background: #0d6efd;
+  }
+
+  .filter-bar.active {
+    display: grid;
+  }
+
+  .toggle-btnn {
+    position: relative;
+    z-index: 10;
+  }
+
+  .flexx {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .hr {
+    font-weight: 600;
+    margin: 10px 0;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #01497C 0%, #2189e5 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    cursor: default;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(33, 137, 229, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hr::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: shimmer 3s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  .hr:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(33, 137, 229, 0.4);
+  }
+
+  .hr i {
+    font-size: 1.2rem;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { 
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% { 
+      opacity: 0.7;
+      transform: scale(1.05);
+    }
+  }
+
+  #time-text {
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+  }
+
+  .time-highlight {
+    font-weight: 700;
+    color: #A9D6E5;
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    margin: 0 4px;
+  }
+
+  .live-indicator {
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+    box-shadow: 0 0 10px #4ade80;
+  }
+
+  @keyframes blink {
+    0%, 100% { 
+      opacity: 1;
+      box-shadow: 0 0 10px #4ade80;
+    }
+    50% { 
+      opacity: 0.4;
+      box-shadow: 0 0 5px #4ade80;
+    }
+  }
+  
+  
+    /* Search Filter Indicator - Form Bottom Right */
+  /*.search-indicator-box {*/
+  /*  position: absolute;*/
+  /*  bottom: 60px;*/
+  /*  right: 24px;*/
+  /*  background: linear-gradient(135deg, #2189e5 0%, #01497C 100%);*/
+  /*  color: white;*/
+  /*  padding: 10px 18px;*/
+  /*  border-radius: 20px;*/
+  /*  box-shadow: 0 4px 16px rgba(33, 137, 229, 0.4);*/
+  /*  z-index: 100;*/
+  /*  display: none;*/
+  /*  align-items: center;*/
+  /*  gap: 8px;*/
+  /*  font-size: 0.85rem;*/
+  /*  font-weight: 600;*/
+  /*  animation: fadeIn 0.3s ease-out;*/
+  /*}*/
+
+  /*@keyframes fadeIn {*/
+  /*  from {*/
+  /*    opacity: 0;*/
+  /*    transform: scale(0.9);*/
+  /*  }*/
+  /*  to {*/
+  /*    opacity: 1;*/
+  /*    transform: scale(1);*/
+  /*  }*/
+  /*}*/
+
+  /*.search-indicator-box.show {*/
+  /*  display: flex;*/
+  /*}*/
+
+  /*.search-indicator-box i {*/
+  /*  font-size: 1rem;*/
+  /*}*/
+
+  /*@media (max-width: 900px) {*/
+  /*  .search-indicator-box {*/
+  /*    bottom: 70px;*/
+  /*    right: 16px;*/
+  /*    font-size: 0.8rem;*/
+  /*    padding: 8px 14px;*/
+  /*  }*/
+  /*}*/
+
+  /*@media (max-width: 600px) {*/
+  /*  .search-indicator-box {*/
+  /*    bottom: 80px;*/
+  /*    right: 24px;*/
+  /*    left: auto;*/
+  /*  }*/
+  /*}*/
+  
+  
+  /* Search Filter Indicator - Between Toggle Button and Time Display */
+.search-indicator-box {
+    background: linear-gradient(135deg, #2189e5 0%, #01497C 100%);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(33, 137, 229, 0.4);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    animation: fadeIn 0.3s ease-out;
+    white-space: nowrap;
+    z-index: 1000;
+}
+
+@keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+}
+
+.search-indicator-box.show {
+    display: flex;
+}
+
+.search-indicator-box i {
+    font-size: 1rem;
+}
+
+.flexx {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 900px) {
+    .search-indicator-box {
+      font-size: 0.8rem;
+      padding: 8px 14px;
+    }
+}
+
+@media (max-width: 600px) {
+    .flexx {
+      gap: 12px;
+    }
+    .search-indicator-box {
+      font-size: 0.75rem;
+      padding: 6px 12px;
+    }
+}
+
+
+
+/* Tooltip for Filter Indicator */
+.search-indicator-box {
+    background: linear-gradient(135deg, #2189e5 0%, #01497C 100%);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(33, 137, 229, 0.4);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    animation: fadeIn 0.3s ease-out;
+    white-space: nowrap;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    z-index: 1000;
+}
+
+.search-indicator-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(33, 137, 229, 0.5);
+}
+
+/* Tooltip content */
+.search-indicator-box::after {
+    content: attr(data-filters);
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.95);
+    background: #1a2332;
+    color: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    white-space: pre-line;
+    min-width: 280px;
+    max-width: 400px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    line-height: 1.8;
+    font-weight: 500;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    pointer-events: none;
+}
+
+.search-indicator-box:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) scale(1);
+}
+
+/* Tooltip arrow */
+.search-indicator-box::before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 4px;
+    border: 8px solid transparent;
+    border-bottom-color: #1a2332;
+    z-index: 1001;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.search-indicator-box:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Dark mode support */
+body.dark-mode .search-indicator-box::after {
+    background: #0f1724;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    border: 1px solid #2189e5;
+}
+
+body.dark-mode .search-indicator-box::before {
+    border-bottom-color: #0f1724;
+}
+
+@media (max-width: 900px) {
+    .search-indicator-box::after {
+      min-width: 240px;
+      max-width: 320px;
+      font-size: 0.75rem;
+      padding: 12px 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .search-indicator-box::after {
+      left: auto;
+      right: 0;
+      transform: translateX(0) scale(0.95);
+      min-width: 200px;
+      max-width: 280px;
+    }
+    
+    .search-indicator-box:hover::after {
+      transform: translateX(0) scale(1);
+    }
+    
+    .search-indicator-box::before {
+      left: auto;
+      right: 20px;
+      transform: translateX(0);
+    }
+}
+
+
+</style>
+
+<main class="dashboard-content">
+    
+<div class="flexx">
+    <button id="toggle-filters" class="toggle-btnn"><i class="ri-equalizer-line"></i></button>
+    
+    <!-- FILTER INDICATOR - MOVED HERE -->
+    <div id="search-filter-indicator" class="search-indicator-box">
+      <i class="ri-filter-3-fill"></i>
+      <span id="filter-text">Filter applied</span>
+    </div>
+    
+    {% if request.path == '/index' or request.path == '/dashboard' or request.path == '/index/' or request.path == '/dashboard/' %}
+    <div class="hr" id="live-time-display">
+        <div class="live-indicator"></div>
+        <i class="ri-time-line"></i>
+        <span id="time-text">Loading...</span>
+    </div>
+    {% endif %}
+</div>
+    
+    
+  <form id="filterForm" method="GET">
+  <div class="filter-bar" role="region" aria-label="Filter Robotic Calls">
+   
+    <div class="filter-group">
+      <label for="filter-state" class="filter-label">State</label>
+      <select
+        id="filter-state"
+        class="filter-select"
+        name="state_id"
+        aria-controls="roboticCallsTable"
+      >
+        <option value="">All</option>
+        {% for state in state_data %}
+        <option value="{{ state.state_id }}">{{ state.state_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <input type="hidden" id="state-name-hidden" name="state_name" />
+
+    <div class="filter-group">
+      <label for="filter-district" class="filter-label">District</label>
+      <select
+        id="filter-district"
+        class="filter-select"
+        name="district_id"
+        aria-controls="roboticCallsTable"
+      >
+        <option value="">Select a state first</option>
+      </select>
+    </div>
+    <input type="hidden" id="district-name-hidden" name="district_name" />
+
+    <div class="filter-group">
+      <label for="filter-cluster" class="filter-label">Cluster</label>
+      <select
+        id="filter-cluster"
+        class="filter-select"
+        name="cluster_id"
+        aria-controls="roboticCallsTable"
+      >
+        <option value="">Select a district first</option>
+      </select>
+    </div>
+    <input type="hidden" id="cluster-name-hidden" name="cluster_name" />
+
+   <div class="filter-group">
+  <label for="search-type" class="filter-label">Search By</label>
+  <select id="search-type" class="filter-select" name="search_type">
+    <option value="">Select Search Type</option>
+    <option value="site_id">Site ID</option>
+    <option value="imei">IMEI</option>
+    <option value="global_id">Global ID</option>
+    <option value="site_name">Site Name</option>
+  </select>
+</div>
+
+
+    <div class="filter-group" id="site-id-group">
+      <label for="filter-site-id" class="filter-label">Site ID</label>
+      <input
+        id="filter-site-id"
+        name="site_id"
+        class="filter-input"
+        type="text"
+        aria-controls="roboticCallsTable"
+        placeholder="Enter Site ID..."
+      />
+    </div>
+
+    <div class="filter-group" id="imei-group">
+      <label for="filter-imei" class="filter-label">IMEI</label>
+      <input
+        id="filter-imei"
+        class="filter-input"
+        name="imei"
+        type="text"
+        aria-controls="roboticCallsTable"
+        placeholder="Enter IMEI..."
+      />
+    </div>
+
+   <div class="filter-group" id="global-id-group">
+  <label for="filter-global-id" class="filter-label">Global ID</label>
+  <input
+    id="filter-global-id"
+    class="filter-input"
+    name="global_id"
+    type="text"
+    aria-controls="roboticCallsTable"
+    placeholder="Enter Global ID..."
+  />
+</div>
+
+<div class="filter-group" id="site-name-group">
+  <label for="filter-site-name" class="filter-label">Site Name</label>
+  <input
+    id="filter-site-name"
+    class="filter-input"
+    name="site_name"
+    type="text"
+    aria-controls="roboticCallsTable"
+    placeholder="Enter Site Name..."
+  />
+</div>
+
+
+
+{% if request.session.role == "Superadmin" %}
+<div class="filter-group">
+  <label for="filter-client-name" class="filter-label">Client Name</label>
+  <select
+    id="filter-client-name"
+    class="filter-select"
+    aria-controls="roboticCallsTable"
+  >
+    <option value="">All</option>
+  </select>
+</div>
+<input type="hidden" id="client-ctmids-hidden" name="ctmids" />
+{% endif %}
+
+    
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-alarm-type" class="filter-label">Alarm-Type</label>-->
+    <!--  <select id="filter-alarm-type" class="filter-select filter-input" name="alarm_t">-->
+    <!--    <option value="all">All Alarms</option>-->
+    <!--    <option value="smps">SMPS</option>-->
+    <!--    <option value="tpms">RMS</option>-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-customer" class="filter-label">Customer</label>-->
+    <!--  <select id="filter-customer" class="filter-select" name="customer_id">-->
+    <!--    <option value="">All</option>-->
+    <!--    {% for customer in customer_data %}-->
+    <!--    <option value="{{ customer.id }}">{{ customer.name }}</option>-->
+    <!--    {% endfor %}-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-operator" class="filter-label">Operator</label>-->
+    <!--  <select id="filter-operator" class="filter-select" name="operator_id">-->
+    <!--    <option value="">All</option>-->
+    <!--    {% for operator in operator_data %}-->
+    <!--    <option value="{{ operator.id }}">{{ operator.name }}</option>-->
+    <!--    {% endfor %}-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-site-status" class="filter-label">Site Status</label>-->
+    <!--  <select id="filter-site-status" class="filter-select" name="site_status">-->
+    <!--    <option value="">All</option>-->
+    <!--    {% for status in site_status_data %}-->
+    <!--    <option value="{{ status.id }}">{{ status.name }}</option>-->
+    <!--    {% endfor %}-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-site-category" class="filter-label">Site Category</label>-->
+    <!--  <select id="filter-site-category" class="filter-select" name="site_category">-->
+    <!--    <option value="">All</option>-->
+    <!--    {% for category in site_category_data %}-->
+    <!--    <option value="{{ category.id }}">{{ category.name }}</option>-->
+    <!--    {% endfor %}-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-site-sub-category" class="filter-label">Site Sub Category</label>-->
+    <!--  <select id="filter-site-sub-category" class="filter-select" name="site_sub_category">-->
+    <!--    <option value="">All</option>-->
+    <!--    {% for subcategory in site_sub_category_data %}-->
+    <!--    <option value="{{ subcategory.id }}">{{ subcategory.name }}</option>-->
+    <!--    {% endfor %}-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-customer-site-id" class="filter-label">Customer Id </label>-->
+    <!--  <input id="filter-customer-site-id" class="filter-input" type="text" name="customer_site_id" placeholder="Enter ID..."/>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-technician" class="filter-label">Technician Wise</label>-->
+    <!--  <select id="filter-technician" class="filter-select" name="technician_id">-->
+    <!--    <option value="">All</option>-->
+    <!--    {% for tech in technician_data %}-->
+    <!--    <option value="{{ tech.id }}">{{ tech.name }}</option>-->
+    <!--    {% endfor %}-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-tenant" class="filter-label">Tenant Wise</label>-->
+    <!--  <select id="filter-tenant" class="filter-select" name="tenant_id">-->
+    <!--    <option value="">All</option>-->
+    <!--    {% for tenant in tenant_data %}-->
+    <!--    <option value="{{ tenant.id }}">{{ tenant.name }}</option>-->
+    <!--    {% endfor %}-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-site-type" class="filter-label">Site Type</label>-->
+    <!--  <select id="filter-site-type" class="filter-select" name="site_type">-->
+    <!--    <option value="">All</option>-->
+    <!--    <option value="indoor">Indoor</option>-->
+    <!--    <option value="outdoor">Outdoor</option>-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <!--<div class="filter-group">-->
+    <!--  <label for="filter-site-on" class="filter-label">Site On</label>-->
+    <!--  <select id="filter-site-on" class="filter-select" name="site_on">-->
+    <!--    <option value="">All</option>-->
+    <!--    <option value="dg">DG</option>-->
+    <!--    <option value="non-dg">Non-DG</option>-->
+    <!--    <option value="eb">EB</option>-->
+    <!--    <option value="non-eb">Non-EB</option>-->
+    <!--    <option value="bb">BB</option>-->
+    <!--    <option value="non-bb">Non-BB</option>-->
+    <!--    <option value="solar">Solar</option>-->
+    <!--    <option value="non-solar">Non-Solar</option>-->
+    <!--  </select>-->
+    <!--</div>-->
+
+    <div class="filter-group">
+      <label for="filter-date-from" class="filter-label">From Date</label>
+      <input
+        id="filter-date-from"
+        class="filter-input"
+        type="date"
+        name="date_from"
+        aria-controls="roboticCallsTable"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label for="filter-date-to" class="filter-label">To Date</label>
+      <input
+        id="filter-date-to"
+        class="filter-input"
+        type="date"
+        name="date_to"
+        aria-controls="roboticCallsTable"
+      />
+    </div>
+    
+    <input type="hidden" name="status" id="statusFilter" value="">
+    <input type="hidden" name="comm_filter" id="commFilter" value="">
+
+    <div
+      class="button-group"
+      role="group"
+      aria-label="Search and reset filter actions"
+    >
+      <button type="submit" class="filter-input btn-search">Search</button>
+      <button type="button" class="filter-input btn-reset">Reset</button>   
+    </div>
+    
+
+  
+  
+  </div>
+</form>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+  const filterForm = document.querySelector('form');
+  const stateSelect = document.getElementById('filter-state');
+  const districtSelect = document.getElementById('filter-district');
+  const clusterSelect = document.getElementById('filter-cluster');
+  const searchTypeSelect = document.getElementById('search-type');
+  const resetBtn = document.querySelector('.btn-reset');
+  const searchBtn = document.querySelector('.btn-search');
+  const toggleBtn = document.getElementById('toggle-filters');
+  const filterBar = document.querySelector('.filter-bar');
+  
+  updateSearchFieldVisibility(); 
+  
+  
+function showSearchFilterIndicator() {
+    const indicator = document.getElementById('search-filter-indicator');
+    const filterText = document.getElementById('filter-text');
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters'));
+    const filterBar = document.querySelector('.filter-bar');
+    
+    if (!savedFilters) {
+      indicator.classList.remove('show');
+      return;
+    }
+    
+    const appliedFilters = [];
+    const tooltipDetails = [];
+    
+    // Helper function to check if value is actually applied
+    function isValidFilterValue(value) {
+      if (!value || value.trim() === '') return false;
+      
+      const lowerValue = value.toLowerCase();
+      const excludeValues = [
+        'all',
+        'select a state first',
+        'select a district first',
+        'select first',
+        'loading...',
+        'select search type'
+      ];
+      
+      return !excludeValues.includes(lowerValue);
+    }
+    
+    // Check State
+    if (savedFilters.state_id && isValidFilterValue(savedFilters.state_name)) {
+      appliedFilters.push('State');
+      tooltipDetails.push(`📍 State: ${savedFilters.state_name}`);
+    }
+    
+    // Check District
+    if (savedFilters.district_id && isValidFilterValue(savedFilters.district_name)) {
+      appliedFilters.push('District');
+      tooltipDetails.push(`📍 District: ${savedFilters.district_name}`);
+    }
+    
+    // Check Cluster
+    if (savedFilters.cluster_id && isValidFilterValue(savedFilters.cluster_name)) {
+      appliedFilters.push('Cluster');
+      tooltipDetails.push(`📍 Cluster: ${savedFilters.cluster_name}`);
+    }
+    
+    // Check Site ID (removed search_type dependency)
+    if (savedFilters.site_id && isValidFilterValue(savedFilters.site_id)) {
+      appliedFilters.push('Site ID');
+      tooltipDetails.push(`🔍 Site ID: ${savedFilters.site_id}`);
+    }
+    
+    // Check IMEI
+    if (savedFilters.imei && isValidFilterValue(savedFilters.imei)) {
+      appliedFilters.push('IMEI');
+      tooltipDetails.push(`🔍 IMEI: ${savedFilters.imei}`);
+    }
+    
+    // Check Site Name
+    if (savedFilters.site_name && isValidFilterValue(savedFilters.site_name)) {
+      appliedFilters.push('Site Name');
+      tooltipDetails.push(`🔍 Site Name: ${savedFilters.site_name}`);
+    }
+    
+    // Check Global ID
+    if (savedFilters.global_id && isValidFilterValue(savedFilters.global_id)) {
+      appliedFilters.push('Global ID');
+      tooltipDetails.push(`🔍 Global ID: ${savedFilters.global_id}`);
+    }
+    
+    if (savedFilters.client_ctmids && isValidFilterValue(savedFilters.client_ctmids)) {
+  appliedFilters.push('Client Name');
+  const clientText = getSelectText('filter-client-name', savedFilters.client_ctmids);
+  tooltipDetails.push(`🏢 Client Name: ${clientText}`);
+}
+    
+    // Check Alarm Type
+    if (savedFilters.alarm_t && savedFilters.alarm_t !== 'all') {
+      appliedFilters.push('Alarm Type');
+      tooltipDetails.push(`⚠️ Alarm Type: ${savedFilters.alarm_t.toUpperCase()}`);
+    }
+    
+    // Check Customer
+    if (savedFilters.customer_id && isValidFilterValue(savedFilters.customer_id)) {
+      appliedFilters.push('Customer');
+      const custText = getSelectText('filter-customer', savedFilters.customer_id);
+      tooltipDetails.push(`🏢 Customer: ${custText}`);
+    }
+    
+    // Check Operator
+    if (savedFilters.operator_id && isValidFilterValue(savedFilters.operator_id)) {
+      appliedFilters.push('Operator');
+      const opText = getSelectText('filter-operator', savedFilters.operator_id);
+      tooltipDetails.push(`📱 Operator: ${opText}`);
+    }
+    
+    // Check Site Status
+    if (savedFilters.site_status && isValidFilterValue(savedFilters.site_status)) {
+      appliedFilters.push('Site Status');
+      const statusText = getSelectText('filter-site-status', savedFilters.site_status);
+      tooltipDetails.push(`🔹 Site Status: ${statusText}`);
+    }
+    
+    // Check Site Category
+    if (savedFilters.site_category && isValidFilterValue(savedFilters.site_category)) {
+      appliedFilters.push('Site Category');
+      const catText = getSelectText('filter-site-category', savedFilters.site_category);
+      tooltipDetails.push(`🔹 Site Category: ${catText}`);
+    }
+    
+    // Check Site Sub Category
+    if (savedFilters.site_sub_category && isValidFilterValue(savedFilters.site_sub_category)) {
+      appliedFilters.push('Site Sub Category');
+      const subCatText = getSelectText('filter-site-sub-category', savedFilters.site_sub_category);
+      tooltipDetails.push(`🔹 Site Sub Category: ${subCatText}`);
+    }
+    
+    // Check Customer Site ID
+    if (savedFilters.customer_site_id && isValidFilterValue(savedFilters.customer_site_id)) {
+      appliedFilters.push('Customer Site ID');
+      tooltipDetails.push(`🔹 Customer Site ID: ${savedFilters.customer_site_id}`);
+    }
+    
+    // Check Technician
+    if (savedFilters.technician_id && isValidFilterValue(savedFilters.technician_id)) {
+      appliedFilters.push('Technician');
+      const techText = getSelectText('filter-technician', savedFilters.technician_id);
+      tooltipDetails.push(`👤 Technician: ${techText}`);
+    }
+    
+    // Check Tenant
+    if (savedFilters.tenant_id && isValidFilterValue(savedFilters.tenant_id)) {
+      appliedFilters.push('Tenant');
+      const tenantText = getSelectText('filter-tenant', savedFilters.tenant_id);
+      tooltipDetails.push(`🏠 Tenant: ${tenantText}`);
+    }
+    
+    // Check Site Type
+    if (savedFilters.site_type && isValidFilterValue(savedFilters.site_type)) {
+      appliedFilters.push('Site Type');
+      tooltipDetails.push(`🔹 Site Type: ${savedFilters.site_type.toUpperCase()}`);
+    }
+    
+    // Check Site On
+    if (savedFilters.site_on && isValidFilterValue(savedFilters.site_on)) {
+      appliedFilters.push('Site On');
+      tooltipDetails.push(`⚡ Site On: ${savedFilters.site_on.toUpperCase()}`);
+    }
+    
+    // Check Date From
+    if (savedFilters.date_from && isValidFilterValue(savedFilters.date_from)) {
+      appliedFilters.push('From Date');
+      tooltipDetails.push(`📅 From Date: ${savedFilters.date_from}`);
+    }
+    
+    // Check Date To
+    if (savedFilters.date_to && isValidFilterValue(savedFilters.date_to)) {
+      appliedFilters.push('To Date');
+      tooltipDetails.push(`📅 To Date: ${savedFilters.date_to}`);
+    }
+    
+    // Only show if filters applied AND filter bar is hidden
+    if (appliedFilters.length > 0 && !filterBar.classList.contains('active')) {
+      // Set main text
+      if (appliedFilters.length === 1) {
+        filterText.textContent = appliedFilters[0];
+      } else {
+        filterText.textContent = `${appliedFilters.length} Filters Applied`;
+      }
+      
+      // Set tooltip content with header
+      const tooltipHeader = `Applied Filters (${appliedFilters.length}):\n${'─'.repeat(30)}\n`;
+      const tooltipContent = tooltipHeader + tooltipDetails.join('\n');
+      indicator.setAttribute('data-filters', tooltipContent);
+      
+      indicator.classList.add('show');
+    } else {
+      indicator.classList.remove('show');
+    }
+}
+
+// Helper function to get text from select dropdown
+function getSelectText(selectId, value) {
+  try {
+    const select = document.getElementById(selectId);
+    if (!select) return value;
+    
+    const option = select.querySelector(`option[value="${value}"]`);
+    return option ? option.textContent.trim() : value;
+  } catch (e) {
+    console.log('Error getting select text:', e);
+    return value;
+  }
+}
+
+
+
+
+  // ===== CRITICAL: Single source of truth for reload prevention =====
+  const RELOAD_KEY = 'filtersAutoReloaded';
+  const currentPage = window.location.pathname;
+  
+  // Check if we already reloaded for this page in this session
+  function hasAlreadyReloaded() {
+    const reloadedPages = sessionStorage.getItem(RELOAD_KEY);
+    if (!reloadedPages) return false;
+    
+    try {
+      const pages = JSON.parse(reloadedPages);
+      return pages.includes(currentPage);
+    } catch {
+      return false;
+    }
+  }
+  
+  // Mark this page as reloaded
+  function markAsReloaded() {
+    let pages = [];
+    const existing = sessionStorage.getItem(RELOAD_KEY);
+    
+    if (existing) {
+      try {
+        pages = JSON.parse(existing);
+      } catch {
+        pages = [];
+      }
+    }
+    
+    if (!pages.includes(currentPage)) {
+      pages.push(currentPage);
+      sessionStorage.setItem(RELOAD_KEY, JSON.stringify(pages));
+    }
+  }
+
+  // ===== AUTO-RELOAD WITH FILTERS (RUNS ONLY ONCE) =====
+  function applyFiltersOnNavigation() {
+    // Check all conditions before attempting reload
+    const savedFilters = JSON.parse(localStorage.getItem("persistentFilters"));
+    const alreadyReloaded = hasAlreadyReloaded();
+    const navType = performance.getEntriesByType("navigation")[0]?.type;
+    const currentParams = new URLSearchParams(window.location.search);
+    
+    console.log('Reload check:', {
+      hasFilters: !!savedFilters,
+      alreadyReloaded,
+      navType,
+      currentPath: currentPage
+    });
+    
+    // Exit early if any condition fails
+    if (!savedFilters || alreadyReloaded || navType !== "navigate") {
+      console.log('Skipping auto-reload');
+      return;
+    }
+    
+    // Check if filters are already in URL
+    const filtersInUrl = Object.keys(savedFilters).some(key => 
+      savedFilters[key] && currentParams.has(key)
+    );
+    
+    if (filtersInUrl) {
+      console.log('Filters already in URL, marking as reloaded');
+      markAsReloaded();
+      return;
+    }
+    
+    // Build new URL with filters
+    const params = new URLSearchParams(currentParams);
+    let hasChanges = false;
+    
+    Object.keys(savedFilters).forEach(key => {
+      if (savedFilters[key] && !params.has(key)) {
+        params.set(key, savedFilters[key]);
+        hasChanges = true;
+      }
+    });
+    
+    // Only reload if there are actual changes
+    if (hasChanges) {
+      markAsReloaded();
+      const newUrl = `${currentPage}?${params.toString()}`;
+      console.log("Single reload with filters:", newUrl);
+      window.location.replace(newUrl);
+    } else {
+      markAsReloaded();
+    }
+  }
+
+  // ===== RESTORE FILTERS FROM LOCALSTORAGE =====
+function restoreFiltersFromStorage() {
+  const savedFilters = JSON.parse(localStorage.getItem('persistentFilters'));
+
+  // Always populate the client dropdown, regardless of saved filters
+ const clientNameEl = document.getElementById('filter-client-name');
+const clientHiddenEl = document.getElementById('client-ctmids-hidden');
+
+const clientPromise = clientNameEl
+  ? loadClientOptions().then(() => {
+      clientNameEl.value = savedFilters?.client_ctmids || '';
+      clientHiddenEl.value = savedFilters?.client_ctmids || '';
+    })
+  : Promise.resolve();
+
+  if (!savedFilters) {
+    console.log('No saved filters found');
+    return clientPromise;   // still populate dropdown even with nothing saved
+  }
+
+  console.log('Restoring filters from localStorage:', savedFilters);
+
+  stateSelect.value = savedFilters.state_id || '';
+  districtSelect.value = savedFilters.district_id || '';
+  clusterSelect.value = savedFilters.cluster_id || '';
+  searchTypeSelect.value = savedFilters.search_type || '';
+  document.getElementById('filter-site-id').value = savedFilters.site_id || '';
+  document.getElementById('filter-imei').value = savedFilters.imei || '';
+  document.getElementById('filter-site-name').value = savedFilters.site_name || '';
+  document.getElementById('filter-global-id').value = savedFilters.global_id || '';
+//   document.getElementById('filter-alarm-type').value = savedFilters.alarm_t || 'all';
+//   document.getElementById('filter-customer').value = savedFilters.customer_id || '';
+//   document.getElementById('filter-operator').value = savedFilters.operator_id || '';
+//   document.getElementById('filter-site-status').value = savedFilters.site_status || '';
+//   document.getElementById('filter-site-category').value = savedFilters.site_category || '';
+//   document.getElementById('filter-site-sub-category').value = savedFilters.site_sub_category || '';
+//   document.getElementById('filter-customer-site-id').value = savedFilters.customer_site_id || '';
+//   document.getElementById('filter-technician').value = savedFilters.technician_id || '';
+//   document.getElementById('filter-tenant').value = savedFilters.tenant_id || '';
+//   document.getElementById('filter-site-type').value = savedFilters.site_type || '';
+//   document.getElementById('filter-site-on').value = savedFilters.site_on || '';
+  document.getElementById('filter-date-from').value = savedFilters.date_from || '';
+  document.getElementById('filter-date-to').value = savedFilters.date_to || '';
+
+  document.getElementById('state-name-hidden').value = savedFilters.state_name || '';
+  document.getElementById('district-name-hidden').value = savedFilters.district_name || '';
+  document.getElementById('cluster-name-hidden').value = savedFilters.cluster_name || '';
+
+  updateSearchFieldVisibility();
+
+  const districtPromise = new Promise((resolve) => {
+    if (savedFilters.state_id) {
+      loadDistricts(savedFilters.state_id)
+        .then(() => {
+          if (savedFilters.district_id) {
+            districtSelect.value = savedFilters.district_id;
+            return loadClusters(savedFilters.district_id);
+          }
+          return Promise.resolve();
+        })
+        .then(() => {
+          if (savedFilters.cluster_id) {
+            clusterSelect.value = savedFilters.cluster_id;
+          }
+          resolve();
+        });
+    } else {
+      resolve();
+    }
+  });
+
+  return Promise.all([clientPromise, districtPromise]);
+}  // ===== SAVE FILTERS TO LOCALSTORAGE =====
+  function saveFiltersToStorage() {
+    const stateOption = stateSelect.options[stateSelect.selectedIndex];
+    const districtOption = districtSelect.options[districtSelect.selectedIndex];
+    const clusterOption = clusterSelect.options[clusterSelect.selectedIndex];
+    
+    const filters = {
+      state_id: stateSelect.value,
+      state_name: stateOption ? stateOption.text : '',
+      district_id: districtSelect.value,
+      district_name: districtOption ? districtOption.text : '',
+      cluster_id: clusterSelect.value,
+      cluster_name: clusterOption ? clusterOption.text : '',
+      search_type: searchTypeSelect.value,
+      site_id: document.getElementById('filter-site-id').value,
+      imei: document.getElementById('filter-imei').value,
+      site_name: document.getElementById('filter-site-name').value,
+      global_id: document.getElementById('filter-global-id').value,
+      client_ctmids: document.getElementById('filter-client-name')?.value || '',
+    //   alarm_t: document.getElementById('filter-alarm-type').value,
+    //   customer_id: document.getElementById('filter-customer').value,
+    //   operator_id: document.getElementById('filter-operator').value,
+    //   site_status: document.getElementById('filter-site-status').value,
+    //   site_category: document.getElementById('filter-site-category').value,
+    //   site_sub_category: document.getElementById('filter-site-sub-category').value,
+    //   customer_site_id: document.getElementById('filter-customer-site-id').value,
+    //   technician_id: document.getElementById('filter-technician').value,
+    //   tenant_id: document.getElementById('filter-tenant').value,
+    //   site_type: document.getElementById('filter-site-type').value,
+    //   site_on: document.getElementById('filter-site-on').value,
+      date_from: document.getElementById('filter-date-from').value,
+      date_to: document.getElementById('filter-date-to').value,
+    };
+    
+    localStorage.setItem('persistentFilters', JSON.stringify(filters));
+    console.log('Filters saved:', filters);
+    
+    updateAllLinksWithFilters(filters);
+    showSearchFilterIndicator();
+  }
+
+  // ===== UPDATE ALL LINKS WITH FILTERS =====
+  function updateAllLinksWithFilters(filters) {
+    const queryString = new URLSearchParams();
+    
+    Object.keys(filters).forEach(key => {
+      if (filters[key]) {
+        queryString.append(key, filters[key]);
+      }
+    });
+    
+    const filterQueryString = queryString.toString();
+    localStorage.setItem('filterQueryString', filterQueryString);
+  }
+
+  // ===== UPDATE SEARCH FIELD VISIBILITY =====
+function updateSearchFieldVisibility() {
+  const searchType = searchTypeSelect.value;
+  const siteIdGroup = document.getElementById('site-id-group');
+  const imeiGroup = document.getElementById('imei-group');
+  const globalIdGroup = document.getElementById('global-id-group');
+  const siteNameGroup = document.getElementById('site-name-group');
+  
+  // Hide all search fields first
+  siteIdGroup.style.display = 'none';
+  imeiGroup.style.display = 'none';
+  globalIdGroup.style.display = 'none';
+  siteNameGroup.style.display = 'none';
+  
+  // Show only the selected field and clear others
+  if (searchType === 'site_id') {
+    siteIdGroup.style.display = 'flex';
+    document.getElementById('filter-imei').value = '';
+    document.getElementById('filter-global-id').value = '';
+    document.getElementById('filter-site-name').value = '';
+  } else if (searchType === 'imei') {
+    imeiGroup.style.display = 'flex';
+    document.getElementById('filter-site-id').value = '';
+    document.getElementById('filter-global-id').value = '';
+    document.getElementById('filter-site-name').value = '';
+  } else if (searchType === 'global_id') {
+    globalIdGroup.style.display = 'flex';
+    document.getElementById('filter-site-id').value = '';
+    document.getElementById('filter-imei').value = '';
+    document.getElementById('filter-site-name').value = '';
+  } else if (searchType === 'site_name') {
+    siteNameGroup.style.display = 'flex';
+    document.getElementById('filter-site-id').value = '';
+    document.getElementById('filter-imei').value = '';
+    document.getElementById('filter-global-id').value = '';
+  } else {
+    // If no search type selected, clear all
+    document.getElementById('filter-site-id').value = '';
+    document.getElementById('filter-imei').value = '';
+    document.getElementById('filter-global-id').value = '';
+    document.getElementById('filter-site-name').value = '';
+  }
+}
+
+// ===== LOAD DISTRICTS =====
+  function loadDistricts(stateId) {
+    return fetch(`/get_districts_for_filter/${stateId}/`)
+      .then(res => res.json())
+      .then(data => {
+        districtSelect.innerHTML = '<option value="">All</option>';
+        data.districts.sort((a, b) => a.name.localeCompare(b.name))
+          .forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = d.name;
+            districtSelect.appendChild(opt);
+          });
+      })
+      .catch(err => console.error('Error loading districts:', err));
+  }
+
+  // ===== LOAD CLUSTERS =====
+  function loadClusters(distId) {
+    return fetch(`/get_clusters_for_filter/${distId}/`)
+      .then(res => res.json())
+      .then(data => {
+        clusterSelect.innerHTML = '<option value="">All</option>';
+        data.clusters.sort((a, b) => a.name.localeCompare(b.name))
+          .forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.name;
+            clusterSelect.appendChild(opt);
+          });
+      })
+      .catch(err => console.error('Error loading clusters:', err));
+  }
+  
+function loadClientOptions() {
+  const clientSelect = document.getElementById('filter-client-name');
+  return fetch('/client-data/')
+    .then(res => res.json())
+    .then(data => {
+      clientSelect.innerHTML = '<option value="">All</option>';
+      data.client_data
+        .sort((a, b) => a.client_name.localeCompare(b.client_name))
+        .forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.ctmids;
+          opt.textContent = c.client_name.trim();
+          clientSelect.appendChild(opt);
+        });
+    })
+    .catch(err => console.error('Error loading client data:', err));  // ✅ add this line
+}
+  // ===== EVENT LISTENERS =====
+  
+  // Toggle filter bar
+// Toggle filter bar
+if (toggleBtn) {
+    toggleBtn.addEventListener('click', function() {
+      filterBar.classList.toggle('active');
+      const indicator = document.getElementById('search-filter-indicator');
+      
+      if (filterBar.classList.contains('active')) {
+        toggleBtn.innerHTML = '<i class="ri-arrow-up-s-line"></i> Hide Filters';
+        // Hide indicator when filter is shown
+        if (indicator) {
+          indicator.classList.remove('show');
+        }
+      } else {
+        toggleBtn.innerHTML = '<i class="ri-equalizer-line"></i>';
+        // Show indicator when filter is hidden (if filters applied)
+        showSearchFilterIndicator();
+      }
+    });
+}
+
+
+  // State change
+  stateSelect.addEventListener('change', function() {
+    const stateId = this.value;
+    const selectedOption = this.options[this.selectedIndex];
+    document.getElementById('state-name-hidden').value = selectedOption ? selectedOption.text : '';
+    
+    districtSelect.innerHTML = '<option value="">Loading...</option>';
+    clusterSelect.innerHTML = '<option value="">Select a district first</option>';
+    
+    if (stateId) {
+      loadDistricts(stateId);
+    } else {
+      districtSelect.innerHTML = '<option value="">Select a state first</option>';
+    }
+  });
+
+  // District change
+  districtSelect.addEventListener('change', function() {
+    const distId = this.value;
+    const selectedOption = this.options[this.selectedIndex];
+    document.getElementById('district-name-hidden').value = selectedOption ? selectedOption.text : '';
+    
+    clusterSelect.innerHTML = '<option value="">Loading...</option>';
+    
+    if (distId) {
+      loadClusters(distId);
+    } else {
+      clusterSelect.innerHTML = '<option value="">Select a district first</option>';
+    }
+  });
+
+  // Cluster change
+  clusterSelect.addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    document.getElementById('cluster-name-hidden').value = selectedOption ? selectedOption.text : '';
+  });
+
+  // Search type change
+  searchTypeSelect.addEventListener('change', updateSearchFieldVisibility);
+  
+ const clientNameFilter = document.getElementById('filter-client-name');
+if (clientNameFilter) {
+  clientNameFilter.addEventListener('change', function() {
+    document.getElementById('client-ctmids-hidden').value = this.value;
+  });
+}
+
+  // Search button
+searchBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    // Save current tab to localStorage BEFORE form submit
+    const currentTab = new URLSearchParams(window.location.search).get('tab');
+    if (currentTab) {
+      localStorage.setItem('currentAssetHealthTab', currentTab);
+    }
+    
+    saveFiltersToStorage();
+    
+    // Clear reload flag to allow filters to work on new search
+    const reloadedPages = sessionStorage.getItem(RELOAD_KEY);
+    if (reloadedPages) {
+      try {
+        let pages = JSON.parse(reloadedPages);
+        pages = pages.filter(p => p !== currentPage);
+        sessionStorage.setItem(RELOAD_KEY, JSON.stringify(pages));
+      } catch {}
+    }
+    
+    // Add tab as hidden input to form
+    const tabParam = currentTab || localStorage.getItem('currentAssetHealthTab');
+    if (tabParam) {
+      let tabInput = filterForm.querySelector('input[name="tab"]');
+      if (!tabInput) {
+        tabInput = document.createElement('input');
+        tabInput.type = 'hidden';
+        tabInput.name = 'tab';
+        filterForm.appendChild(tabInput);
+      }
+      tabInput.value = tabParam;
+    }
+    
+    filterForm.submit();
+  });
+  // Reset button
+  resetBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Clear form
+    filterForm.reset();
+    
+    // Clear all inputs
+    document.querySelectorAll('.filter-input, .filter-select').forEach(input => {
+      if (input.type === 'date' || input.type === 'text') {
+        input.value = '';
+      } else if (input.tagName === 'SELECT') {
+        input.selectedIndex = 0;
+      }
+    });
+    
+    // Reset dropdowns
+    districtSelect.innerHTML = '<option value="">Select a state first</option>';
+    clusterSelect.innerHTML = '<option value="">Select a district first</option>';
+    
+    // Clear hidden fields
+    document.getElementById('state-name-hidden').value = '';
+    document.getElementById('district-name-hidden').value = '';
+    document.getElementById('cluster-name-hidden').value = '';
+    const clientHiddenReset = document.getElementById('client-ctmids-hidden');
+if (clientHiddenReset) clientHiddenReset.value = ''; 
+    
+    // Hide search fields
+    document.getElementById('site-id-group').classList.add('search-field-hidden');
+    document.getElementById('imei-group').classList.add('search-field-hidden');
+    document.getElementById('site-name-group').classList.add('search-field-hidden');
+    
+    // Clear ALL storage
+    localStorage.removeItem('persistentFilters');
+    localStorage.removeItem('filterQueryString');
+    sessionStorage.removeItem(RELOAD_KEY);
+    
+    console.log('All filters cleared');
+     showSearchFilterIndicator();
+    
+    // Redirect to clean URL
+    window.location.href = currentPage;
+  });
+
+  // ===== INITIALIZATION SEQUENCE =====
+  // 1. First, attempt auto-reload if needed (runs ONCE per navigation)
+  applyFiltersOnNavigation();
+  
+  // 2. Then restore filters to form fields (for display purposes)
+  restoreFiltersFromStorage().then(() => {
+    console.log('Filters ready');
+    showSearchFilterIndicator(); 
+  });
+
+  // Clear reload flag on manual navigation
+  window.addEventListener("beforeunload", () => {
+    // Only clear if user is navigating away (not refreshing)
+    if (performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+      sessionStorage.removeItem(RELOAD_KEY);
+    }
+  });
+});
+
+// ===== LIVE TIME DISPLAY WITH SECONDS =====
+// ===== LIVE TIME DISPLAY WITH SECONDS =====
+document.addEventListener('DOMContentLoaded', function() {
+  const timeDisplay = document.getElementById('time-text');
+  
+  if (!timeDisplay) return;
+  
+  function updateTimeDisplay() {
+    const now = new Date();
+    
+    // Get today at midnight
+    const todayMidnight = new Date(now);
+    todayMidnight.setHours(0, 0, 0, 0);
+    
+    // Calculate hours, minutes, seconds since midnight
+    const diffMs = now - todayMidnight;
+    const hours = Math.floor(diffMs / (1000 * 60 * 60));
+    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+    
+    // Format current time with seconds
+    const currentTime = now.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true 
+    });
+    
+    // Create the display text with seconds
+    const timeText = `
+      <span>Live Data Since</span>
+      <span class="time-highlight">12:00 AM Today</span>
+      <span>•</span>
+      <span>${currentTime}</span>
+    `;
+    
+    timeDisplay.innerHTML = timeText;
+  }
+  
+  // Update immediately
+  updateTimeDisplay();
+  
+  // Update every second instead of every minute
+  setInterval(updateTimeDisplay, 1000);
+});
+
+// ===== ADD LIVE TIME TO INDEX PAGE =====
+function addLiveTimeToIndexPage() {
+  // Check if we're on index page and time display doesn't exist
+  if (window.location.pathname === '/' || window.location.pathname === '/index' || window.location.pathname === '/index.html') {
+    const existingTimeDisplay = document.getElementById('time-text');
+    const existingLiveDisplay = document.getElementById('live-time-display');
+    
+    // If live time display doesn't exist on index page, create it
+    if (!existingLiveDisplay) {
+      // Create the live time display element
+      const liveTimeDisplay = document.createElement('div');
+      liveTimeDisplay.className = 'hr';
+      liveTimeDisplay.id = 'live-time-display';
+      liveTimeDisplay.innerHTML = `
+        <div class="live-indicator"></div>
+        <i class="ri-time-line"></i>
+        <span id="time-text">Loading...</span>
+      `;
+      
+      // Find a good place to insert it - you might want to adjust this selector
+      const header = document.querySelector('header') || 
+                    document.querySelector('.navbar') || 
+                    document.querySelector('.main-header') ||
+                    document.body;
+      
+      if (header) {
+        header.appendChild(liveTimeDisplay);
+        
+        // Start the timer for index page
+        const indexTimeDisplay = document.getElementById('time-text');
+        if (indexTimeDisplay) {
+          function updateIndexTime() {
+            const now = new Date();
+            const currentTime = now.toLocaleTimeString('en-US', { 
+              hour: '2-digit', 
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: true 
+            });
+            
+            const timeText = `
+              <span>Live Data Since</span>
+              <span class="time-highlight">12:00 AM Today</span>
+              <span>•</span>
+              <span>${currentTime}</span>
+            `;
+            
+            indexTimeDisplay.innerHTML = timeText;
+          }
+          
+          updateIndexTime();
+          setInterval(updateIndexTime, 1000);
+        }
+      }
+    }
+  }
+}
+
+// Initialize on both dashboard and index pages
+addLiveTimeToIndexPage();
+
+
+</script>
+</main>

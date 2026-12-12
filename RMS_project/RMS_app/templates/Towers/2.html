@@ -1,0 +1,643 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+:root {
+    --background-light: #c5d4ee;
+    --background-dark: #141f34;
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --accent-blue: #01497C;
+    --accent-light-blue: #61A5C2;
+    --accent-medium-blue: #2A6F97;
+    --accent-dark-blue: #013A63;
+    --accent-very-light-blue: #89C2D9;
+    --accent-very-dark-blue: #012A4A;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.tower-tightening-content {
+    margin-left: 72px;
+    margin-top: 56px;
+    padding: 24px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s, background 0.2s;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--card-text-light);
+}
+
+.dark-mode .tower-tightening-content {
+    background: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    color: var(--card-text-dark);
+}
+
+.sidebar:hover ~ .tower-tightening-content {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 40px;
+    padding-right: 0;
+}
+
+.header h1 {
+    color: var(--accent-blue);
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .header h1 {
+    color: var(--accent-light-blue);
+}
+
+.header p {
+    color: var(--card-text-light);
+    font-size: 1.25rem;
+    opacity: 0.8;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .header p {
+    color: var(--card-text-dark);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: all 0.3s ease;
+    box-shadow: var(--box-shadow-light);
+    border-left: 5px solid var(--accent-medium-blue);
+}
+
+.dark-mode .stat-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+    border-left-color: var(--accent-light-blue);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(22, 36, 59, 0.3);
+}
+
+.stat-number {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--accent-blue);
+}
+
+.dark-mode .stat-number {
+    color: var(--accent-light-blue);
+}
+
+.stat-label {
+    color: var(--card-text-light);
+    font-size: 1.1rem;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .stat-label {
+    color: var(--card-text-dark);
+}
+
+.chart-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 40px;
+    transition: all 0.3s ease;
+    box-shadow: var(--box-shadow-light);
+}
+
+.dark-mode .chart-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.chart-title {
+    color: var(--accent-blue);
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .chart-title {
+    color: var(--accent-light-blue);
+}
+
+.chart-container {
+    width: 100%;
+    height: 350px;
+    position: relative;
+}
+
+.table-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 16px;
+    padding: 32px;
+    transition: all 0.3s ease;
+    overflow-x: auto;
+    box-shadow: var(--box-shadow-light);
+}
+
+.dark-mode .table-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.table-title {
+    color: var(--accent-blue);
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .table-title {
+    color: var(--accent-light-blue);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    border-bottom: 2px solid var(--card-border-light);
+}
+
+.dark-mode thead {
+    border-bottom-color: var(--card-border-dark);
+}
+
+th {
+    color: var(--card-text-light);
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: left;
+    padding: 16px;
+    transition: color 0.3s ease;
+    background: var(--accent-very-light-blue);
+    color: var(--card-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 12px;
+}
+
+.dark-mode th {
+    color: white;
+    background: var(--accent-medium-blue);
+}
+
+td {
+    color: var(--card-text-light);
+    font-size: 1rem;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--card-border-light);
+    transition: all 0.3s ease;
+}
+
+.dark-mode td {
+    color: var(--card-text-dark);
+    border-bottom-color: var(--card-border-dark);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: rgba(137, 194, 217, 0.1);
+}
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    display: inline-block;
+    min-width: 60px;
+}
+
+.status-critical {
+    background: rgba(1, 58, 99, 0.2);
+    color: var(--accent-dark-blue);
+}
+
+.status-warning {
+    background: rgba(97, 165, 194, 0.2);
+    color: var(--accent-light-blue);
+}
+
+.status-healthy {
+    background: rgba(137, 194, 217, 0.2);
+    color: var(--accent-very-light-blue);
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .loading {
+    color: var(--card-text-dark);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .tower-tightening-content {
+        margin-left: 0;
+        width: 100vw;
+        margin-top: 56px;
+        padding: 16px;
+    }
+
+    .sidebar:hover ~ .tower-tightening-content {
+        margin-left: 0;
+        width: 100vw;
+    }
+
+    .header h1 {
+        font-size: 2rem;
+        text-align: center;
+    }
+
+    .header p {
+        font-size: 1rem;
+        text-align: center;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .stat-card {
+        padding: 24px 16px;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+    }
+
+    .chart-card,
+    .table-card {
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .chart-title,
+    .table-title {
+        font-size: 1.5rem;
+        text-align: center;
+    }
+
+    .chart-container {
+        height: 300px;
+    }
+
+    table {
+        font-size: 0.9rem;
+        min-width: 600px; /* Allow horizontal scroll on small screens */
+    }
+
+    th,
+    td {
+        padding: 12px 8px;
+    }
+
+    .table-card {
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .tower-tightening-content {
+        padding: 12px;
+    }
+
+    .header h1 {
+        font-size: 1.75rem;
+    }
+
+    .header p {
+        font-size: 0.9rem;
+    }
+
+    .stat-card {
+        padding: 20px 12px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+    }
+
+    .stat-label {
+        font-size: 1rem;
+    }
+
+    .chart-card,
+    .table-card {
+        padding: 16px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+}
+</style>
+
+<main class="tower-tightening-content">
+    <div class="container">
+        <div class="header">
+            <h1>Tower Tightening Records</h1>
+            <p>Monitor tightening activities performed on towers over time</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTightenings">-</div>
+                <div class="stat-label">Tightenings Done</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="openTickets">-</div>
+                <div class="stat-label">Open Tickets</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="closedTickets">-</div>
+                <div class="stat-label">Closed Tickets</div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2 class="chart-title">Tightenings Over Time</h2>
+            <div class="chart-container">
+                <canvas id="tighteningChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h2 class="table-title">Open Tickets</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Description</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Site ID</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketsTableBody">
+                        <tr><td colspan="6" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+// Initialize data
+let chart;
+
+// Load initial data
+document.addEventListener('DOMContentLoaded', function() {
+    loadTowerTighteningData();
+    initializeChart();
+});
+
+// Function to load data from API
+async function loadTowerTighteningData() {
+    try {
+        // You can replace this with actual API calls
+        const response = await fetch('/api/tower-tightening/summary/');
+        if (response.ok) {
+            const data = await response.json();
+            updateDashboard(data);
+        } else {
+            // Fallback to mock data if API fails
+            useMockData();
+        }
+    } catch (error) {
+        console.error('Error loading tower tightening data:', error);
+        useMockData();
+    }
+}
+
+// Mock data fallback
+function useMockData() {
+    const mockData = {
+        total_tightenings: 120,
+        open_tickets: 8,
+        closed_tickets: 14,
+        tickets: [
+            { id: '#1645', description: 'Inspect bolts on tower MN-088', due_date: 'Apr 15, 2024', status: 'Critical', priority: 'High', site_id: 'MN-088' },
+            { id: '#1827', description: 'Tighten connectors on tower TX-571', due_date: 'Apr 12, 2024', status: 'Warning', priority: 'Medium', site_id: 'TX-571' },
+            { id: '#1792', description: 'Check base bolts on tower WA-205', due_date: 'Mar 10, 2024', status: 'On Track', priority: 'Low', site_id: 'WA-205' },
+            { id: '#1888', description: 'Replace worn bolts on tower CA-342', due_date: 'Apr 20, 2024', status: 'Critical', priority: 'High', site_id: 'CA-342' },
+            { id: '#1901', description: 'Routine inspection tower FL-119', due_date: 'Apr 05, 2024', status: 'On Track', priority: 'Low', site_id: 'FL-119' }
+        ]
+    };
+    updateDashboard(mockData);
+}
+
+// Update dashboard with data
+function updateDashboard(data) {
+    // Update stats
+    document.getElementById('totalTightenings').textContent = data.total_tightenings || '-';
+    document.getElementById('openTickets').textContent = data.open_tickets || '-';
+    document.getElementById('closedTickets').textContent = data.closed_tickets || '-';
+
+    // Update table
+    const tbody = document.getElementById('ticketsTableBody');
+    if (data.tickets && data.tickets.length > 0) {
+        tbody.innerHTML = data.tickets.map(ticket => `
+            <tr>
+                <td><strong>${ticket.id}</strong></td>
+                <td>${ticket.description}</td>
+                <td>${ticket.due_date}</td>
+                <td><span class="status-badge status-${getStatusClass(ticket.status)}">${ticket.status}</span></td>
+                <td>${ticket.priority}</td>
+                <td>${ticket.site_id}</td>
+            </tr>
+        `).join('');
+    } else {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No open tickets found</td></tr>';
+    }
+}
+
+// Helper function to get status CSS class
+function getStatusClass(status) {
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('critical') || statusLower.includes('high')) {
+        return 'critical';
+    }
+    if (statusLower.includes('warning') || statusLower.includes('medium')) {
+        return 'warning';
+    }
+    if (statusLower.includes('healthy') || statusLower.includes('on track') || statusLower.includes('low')) {
+        return 'healthy';
+    }
+    return 'warning';
+}
+
+// Chart initialization
+function initializeChart() {
+    const ctx = document.getElementById('tighteningChart').getContext('2d');
+    
+    const data = {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [
+            {
+                type: 'bar',
+                label: 'Tightenings',
+                data: [12, 11, 12, 13, 14, 16, 18, 14, 15, 17, 16, 18],
+                backgroundColor: '#2A6F97',
+                borderColor: '#2A6F97',
+                borderWidth: 0,
+                borderRadius: 4,
+                barPercentage: 0.7
+            },
+            {
+                type: 'line',
+                label: 'Trend',
+                data: [8, 7, 9, 10, 17, 14, 13, 11, 10, 10, 12, 14],
+                borderColor: '#89C2D9',
+                backgroundColor: 'transparent',
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: '#89C2D9',
+                pointBorderColor: '#89C2D9',
+                pointHoverRadius: 7,
+                borderWidth: 2
+            }
+        ]
+    };
+
+    const config = {
+        type: 'bar',
+        data: data,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 20,
+                    ticks: {
+                        stepSize: 5,
+                        color: getComputedStyle(document.documentElement)
+                            .getPropertyValue('--card-text-light').trim()
+                    },
+                    grid: {
+                        color: getComputedStyle(document.documentElement)
+                            .getPropertyValue('--card-border-light').trim()
+                    },
+                    title: {
+                        display: true,
+                        text: 'Tightening Count',
+                        color: getComputedStyle(document.documentElement)
+                            .getPropertyValue('--card-text-light').trim(),
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: getComputedStyle(document.documentElement)
+                            .getPropertyValue('--card-text-light').trim()
+                    },
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    };
+
+    chart = new Chart(ctx, config);
+    
+    // Listen for dark mode changes to update chart colors
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.attributeName === 'class') {
+                updateChartColors();
+            }
+        });
+    });
+    
+    observer.observe(document.body, { attributes: true });
+}
+
+// Update chart colors when theme changes
+function updateChartColors() {
+    if (!chart) return;
+    
+    const isDark = document.body.classList.contains('dark-mode');
+    const textColor = isDark ? '#d5d9e4' : '#233344';
+    const gridColor = isDark ? '#364665' : '#e4e8ef';
+
+    chart.options.scales.y.ticks.color = textColor;
+    chart.options.scales.y.grid.color = gridColor;
+    chart.options.scales.y.title.color = textColor;
+    chart.options.scales.x.ticks.color = textColor;
+
+    chart.update();
+}
+
+// Auto-refresh data every 2 minutes
+setInterval(() => {
+    loadTowerTighteningData();
+}, 120000);
+</script>
+{% endblock body %}

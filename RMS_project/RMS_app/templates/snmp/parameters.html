@@ -1,0 +1,758 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORION — Parameters</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #f1f5f9;
+  --surface:     #ffffff;
+  --surface2:    #f8fafc;
+  --border:      #e2e8f0;
+  --border2:     #cbd5e1;
+  --text:        #0f172a;
+  --text-2:      #475569;
+  --text-3:      #94a3b8;
+  --blue:        #2563eb;
+  --blue-light:  #eff6ff;
+  --blue-bdr:    #bfdbfe;
+  --green:       #059669;
+  --green-light: #ecfdf5;
+  --orange:      #ea580c;
+  --orange-light:#fff7ed;
+  --purple:      #7c3aed;
+  --purple-light:#f5f3ff;
+  --teal:        #0891b2;
+  --teal-light:  #ecfeff;
+  --mono:        'DM Mono', monospace;
+  --sans:        'DM Sans', sans-serif;
+  --radius:      10px;
+  --shadow:      0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:   0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.04);
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── TOPNAV ── */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: var(--shadow);
+}
+
+.nav-brand {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--blue);
+  letter-spacing: -0.3px;
+  margin-right: 8px;
+}
+
+.nav-sep { width: 1px; height: 20px; background: var(--border); margin: 0 16px; }
+
+.nav-page-links { display: flex; gap: 2px; }
+
+.nav-link {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.nav-link:hover   { background: var(--bg); color: var(--text); }
+.nav-link.current { background: var(--blue-light); color: var(--blue); }
+
+.nav-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-device {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  height: 34px;
+  background: var(--surface2);
+}
+
+.ndf { display: flex; flex-direction: column; gap: 0; }
+.ndf-l { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); }
+.ndf-v { font-family: var(--mono); font-size: 11px; color: var(--text); font-weight: 500; }
+
+.conn-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transition: all 0.3s;
+}
+.conn-dot.live  { background: var(--green); box-shadow: 0 0 0 3px rgba(5,150,105,0.15); animation: pulse 2s infinite; }
+.conn-dot.error { background: var(--orange); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+.btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+}
+.btn:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  padding: 24px 24px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ph-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.4px;
+}
+.ph-sub {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+.ph-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.last-update-badge {
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* ── SOURCE TABS ── */
+.source-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 20px 24px 0;
+}
+
+.src-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  transition: all 0.15s;
+}
+.src-tab:hover { border-color: var(--border2); }
+.src-tab.active {
+  border-color: var(--blue-bdr);
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.src-tab-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border2);
+  flex-shrink: 0;
+}
+.src-tab.active .src-tab-dot { background: var(--blue); }
+
+/* ── SECTION PANEL ── */
+.sec-panel { display: none; padding: 20px 24px 40px; }
+.sec-panel.active { display: block; }
+
+/* ── PARAM GRID ── */
+.param-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.param-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.psec-icon {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.psec-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.psec-count { font-size: 11px; color: var(--text-3); margin-left: auto; font-family: var(--mono); }
+
+.param-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 0;
+}
+
+.param-cell {
+  padding: 12px 16px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background 0.1s;
+}
+.param-cell:hover { background: var(--surface2); }
+
+.pc-label {
+  font-size: 11px;
+  color: var(--text-3);
+  font-weight: 500;
+  text-transform: capitalize;
+  line-height: 1.3;
+}
+
+.pc-value {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.pc-value.null-val {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.pc-unit {
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  margin-left: 3px;
+  font-weight: 400;
+}
+
+/* ── INFO CARD ── */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+
+.ic-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+
+.ic-value {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  word-break: break-all;
+}
+
+/* ── SECTION COLORS ── */
+.bg-blue   { background: var(--blue-light);   }
+.bg-green  { background: var(--green-light);  }
+.bg-orange { background: var(--orange-light); }
+.bg-purple { background: var(--purple-light); }
+.bg-teal   { background: var(--teal-light);   }
+
+/* ── STATE ── */
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--text-3);
+  gap: 10px;
+  font-size: 13px;
+}
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+.empty-state .es-icon { font-size: 32px; margin-bottom: 12px; }
+.empty-state .es-title { font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+
+/* ── ERR BANNER ── */
+.err-banner {
+  display: none;
+  position: fixed;
+  bottom: 20px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: #fff;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 12px;
+  box-shadow: var(--shadow-md);
+  max-width: 560px;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+.set-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.set-badge.set { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+
+.param-section { animation: fadeUp 0.3s ease both; }
+.param-section:nth-child(1) { animation-delay: 0.0s; }
+.param-section:nth-child(2) { animation-delay: 0.05s; }
+.param-section:nth-child(3) { animation-delay: 0.1s; }
+.param-section:nth-child(4) { animation-delay: 0.15s; }
+.param-section:nth-child(5) { animation-delay: 0.2s; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">ORION</div>
+  <div class="nav-sep"></div>
+  <div class="nav-page-links">
+    <a href="{% url 'live_dashboad' %}"   class="nav-link">🔔 Alarms</a>
+    <a href="{% url 'dashboard_snmp' %}"  class="nav-link">🚨 Live Alarms</a>
+    <a href="{% url 'parameters_snmp' %}" class="nav-link current">📊 Parameters</a>
+  </div>
+  <div class="nav-right">
+    <div class="nav-device">
+      <div class="ndf">
+        <div class="ndf-l">Site</div>
+        <div class="ndf-v" id="navSite">—</div>
+      </div>
+      <div class="ndf">
+        <div class="ndf-l">IMEI</div>
+        <div class="ndf-v" id="navImei" style="font-size:10px">—</div>
+      </div>
+    </div>
+    <div class="conn-dot" id="connDot"></div>
+    <button class="btn" onclick="loadAll()">↺ Refresh</button>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div>
+    <div class="ph-title">Site Parameters</div>
+    <div class="ph-sub">Live readings from orion device — 2 parameter tables</div>
+  </div>
+  <div class="ph-meta">
+    <div class="last-update-badge" id="lastUpdate">Not loaded</div>
+  </div>
+</div>
+
+<!-- SOURCE TABS -->
+<div class="source-tabs">
+  <button class="src-tab active" onclick="switchSrc('smps_sps', this)">
+    <div class="src-tab-dot"></div>
+    SMPS / SPS Parameters
+  </button>
+  <button class="src-tab" onclick="switchSrc('ipms', this)">
+    <div class="src-tab-dot"></div>
+    IPMS Parameters
+  </button>
+</div>
+
+<!-- SMPS/SPS PANEL -->
+<div class="sec-panel active" id="panel-smps_sps">
+  <div id="content-smps_sps">
+    <div class="loading-state"><div class="spinner"></div>Loading SMPS/SPS parameters...</div>
+  </div>
+</div>
+
+<!-- IPMS PANEL -->
+<div class="sec-panel" id="panel-ipms">
+  <div id="content-ipms">
+    <div class="loading-state"><div class="spinner"></div>Loading IPMS parameters...</div>
+  </div>
+</div>
+
+<div class="err-banner" id="errBanner"></div>
+
+<script>
+/* ── CONFIG: Django API endpoint ── */
+const API_URL = '/api/dashboard/'
+
+/* ── UNITS MAP ── */
+const UNITS = {
+  voltage: 'V', current: 'A', power_in_kw: 'kW', power_in_watt: 'W',
+  kwh: 'kWh', energy: 'kWh', temperature: '°C', freq: 'Hz',
+  run_hrs: 'hrs', capacity: 'Ah', voltage_set: 'V', current_set: 'A',
+  amp_set: 'A', duration_set: 'min', interval_set: 'days', temp_set: '°C',
+}
+
+function getUnit(col) {
+  for (const [k, u] of Object.entries(UNITS)) {
+    if (col.endsWith(k) || col.includes('_' + k + '_') || col.includes('_' + k)) return u
+  }
+  return ''
+}
+
+/* ── SKIP COLS ── */
+const SKIP = new Set(['id','imei','site_id','sw_version','created_at',
+  'smps_product_serial_no','product_s_no'])
+
+/* ── SECTION DEFINITIONS for orion_smps_sps_parameters ── */
+const SMPS_SPS_SECTIONS = [
+  {
+    key: 'battery', title: 'Battery', icon: '🔋', color: 'bg-green',
+    cols: ['vrla_battery_capacity','total_lib_capacity','site_battery_voltage',
+           'site_battery_current','site_battery_power_in_kw','site_battery_kwh',
+           'battery_temperature','battery_run_hrs','dc_low_voltage',
+           'float_voltage','boost_voltage','blvd_voltage','llvd_voltage'],
+  },
+  {
+    key: 'rectifier', title: 'Rectifier', icon: '⚡', color: 'bg-blue',
+    cols: ['no_of_rectifiers','rectifier_voltage','rectifier_current',
+           'rectifier_power_in_kw','rectifier_1_serial_number',
+           'rectifier_2_serial_number','rectifier_3_serial_number',
+           'rectifier_4_serial_number','rectifier_5_serial_number',
+           'rectifier_6_serial_number'],
+  },
+  {
+    key: 'channels', title: 'Load Channels', icon: '📡', color: 'bg-purple',
+    cols: ['channel_1_load_current','channel_2_load_current',
+           'channel_3_load_current','channel_4_load_current',
+           'channel_1_power_in_kw','channel_2_power_inkw',
+           'channel_3_power_in_kw','channel_4_power_in_kw',
+           'channel_1_kwh','channel_2_kwh','channel_3_kwh','channel_4_kwh'],
+  },
+  {
+    key: 'mains_sps', title: 'Mains (SPS)', icon: '🏭', color: 'bg-teal',
+    cols: ['mains_voltage_r_phase_sps','mains_voltage_y_phase_sps',
+           'mains_voltage_b_phase_sps','sps_current_r_phase_sps',
+           'sps_current_y_phase_sps','sps_current_b_phase_sps',
+           'sps_total_power_in_kw_sps','mains_kwh_sps','mains_run_hrs_sps',
+           'mains_run_hrs'],
+  },
+  {
+    key: 'dg_sps', title: 'DG (SPS)', icon: '🔧', color: 'bg-orange',
+    cols: ['dg_voltage_r_phase_sps','dg_voltage_y_phase_sps',
+           'dg_voltage_b_phase_sps','dg_power_in_kw_sps','dg_kwh_sps',
+           'dg_run_hrs_sps','dg_run_hrs','dg_trigger_voltage_sps',
+           'dg_trigger_temperature_sps'],
+  },
+  {
+    key: 'other', title: 'Other', icon: '📋', color: 'bg-blue',
+    cols: ['n_current_sps','n_e_voltage_sps',
+           'sps_output_power_r_in_kw_sps','sps_output_power_y_in_kw_sps',
+           'sps_output_power_b_in_kw_sps'],
+  },
+]
+
+/* ── SECTION DEFINITIONS for orion_ipms_parameters ── */
+const IPMS_SECTIONS = [
+  {
+    key: 'mains', title: 'Mains', icon: '🏭', color: 'bg-blue',
+    cols: ['mains_voltage_r_phase','mains_voltage_y_phase','mains_voltage_b_phase',
+           'mains_freq_r_phase','mains_freq_b_phase','mains_freq_r_phase_2',
+           'mains_current_r_phase','mains_current_y_phase','mains_current_b_phase',
+           'mains_power_r_in_kw','mains_power_y_in_kw','mains_power_b_in_kw',
+           'mains_total_power_in_kw','mains_kwh','mains_r_ph_kwh',
+           'mains_y_ph_kwh','mains_b_ph_kwh','mains_run_hrs','mains_run_hrs_2'],
+  },
+  {
+    key: 'dg', title: 'Diesel Generator', icon: '🔧', color: 'bg-orange',
+    cols: ['dg_voltage_r_phase','dg_voltage_y_phase','dg_voltage_b_phase',
+           'dg_freq','dg_current_r_phase','dg_current_y_phase','dg_current_b_phase',
+           'dg_power_in_kw','dg_kwh','dg_run_hrs','dg_battery_voltage'],
+  },
+  {
+    key: 'battery_ipms', title: 'Battery', icon: '🔋', color: 'bg-green',
+    cols: ['vrla_battery_capacity','site_battery_voltage','site_battery_current',
+           'site_battery_power_in_kw','site_battery_kwh','battery_temperature',
+           'battery_run_hrs','battery_run_hrs_2'],
+  },
+  {
+    key: 'rectifier_ipms', title: 'Rectifier', icon: '⚡', color: 'bg-purple',
+    cols: ['smps_rectifier_modules_installed','rectifier_voltage','rectifier_current',
+           'rectifier_power_in_kw','rectifier_energy',
+           'rectifier_1_serial_number','rectifier_2_serial_number',
+           'rectifier_3_serial_number','rectifier_4_serial_number',
+           'rectifier_5_serial_number','rectifier_6_serial_number'],
+  },
+  {
+    key: 'channels_ipms', title: 'Load Channels', icon: '📡', color: 'bg-teal',
+    cols: ['total_load_current','channel_1_load_current','channel_2_load_current',
+           'channel_3_load_current','channel_4_load_current',
+           'channel_1_power_in_watt','channel_2_power_in_watt',
+           'channel_3_power_in_watt','channel_4_power_in_watt',
+           'channel_1_kwh','channel_2_kwh','channel_3_kwh','channel_4_kwh',
+           'eipmstotalloadenergy'],
+  },
+  {
+    key: 'solar', title: 'Solar', icon: '☀️', color: 'bg-orange',
+    cols: ['solar_voltage','solar_current','solar_energy','solar_rn_hrs',
+           'solar_bb_rn_hrs','solar_eb_rn_hrs','solar_dg_rn_hrs',
+           'mppt_installed','active_mppt_modules',
+           'mppt1_sr_no','mppt2_sr_no','mppt3_sr_no','mppt4_sr_no','mppt5_sr_no',
+           'mppt1_energy','mppt2_energy','mppt3_energy','mppt4_energy','mppt5_energy'],
+  },
+  {
+    key: 'temp_ipms', title: 'Temperature', icon: '🌡️', color: 'bg-blue',
+    cols: ['shelter_temperature','cabinet_temperature','battery_temperature'],
+  },
+  {
+    key: 'lib_ipms', title: 'LIB', icon: '🔌', color: 'bg-green',
+    cols: ['total_lib_capacity'],
+  },
+]
+
+/* ── STATE ── */
+const data = {}
+
+/* ── CONN ── */
+function setConn(s) {
+  const d = document.getElementById('connDot')
+  d.className = 'conn-dot ' + (s === 'live' ? 'live' : s === 'error' ? 'error' : '')
+}
+
+function showErr(m) {
+  const b = document.getElementById('errBanner')
+  b.textContent = m; b.style.display = 'block'
+  setTimeout(() => b.style.display = 'none', 7000)
+}
+
+/* ── FORMAT LABEL ── */
+function fmtLabel(col) {
+  return col
+    .replace(/_sps$/,'').replace(/_set$/,'')
+    .replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase())
+}
+
+/* ── RENDER INFO ROW ── */
+function renderInfo(row) {
+  const fields = [
+    {l:'Site ID',    v: row.site_id},
+    {l:'IMEI',       v: row.imei},
+    {l:'SW Version', v: row.sw_version},
+    {l:'Last Record',v: row.created_at
+        ? new Date(row.created_at).toLocaleString('en-GB') : '—'},
+    {l:'Product S/N',v: row.smps_product_serial_no || row.product_s_no || '—'},
+  ]
+  return `<div class="info-grid">
+    ${fields.filter(f => f.v).map(f => `
+      <div class="info-card">
+        <div class="ic-label">${f.l}</div>
+        <div class="ic-value">${f.v}</div>
+      </div>`).join('')}
+  </div>`
+}
+
+/* ── RENDER PARAM SECTION ── */
+function renderSection(sec, row, isSet = false) {
+  const cells = sec.cols
+    .filter(c => c in row)
+    .map(c => {
+      const raw = row[c]
+      const unit = getUnit(c)
+      const isEmpty = raw === null || raw === '' || raw === undefined
+      return `<div class="param-cell">
+        <div class="pc-label">${fmtLabel(c)}${isSet
+          ? ' <span class="set-badge set">SET</span>' : ''}</div>
+        <div class="pc-value ${isEmpty ? 'null-val' : ''}">
+          ${isEmpty ? '—' : raw}${!isEmpty && unit
+            ? `<span class="pc-unit">${unit}</span>` : ''}
+        </div>
+      </div>`
+    })
+
+  if (!cells.length) return ''
+
+  return `
+    <div class="param-section">
+      <div class="param-section-header">
+        <div class="psec-icon ${sec.color}">${sec.icon}</div>
+        <div class="psec-title">${sec.title}</div>
+        <div class="psec-count">${cells.length} fields</div>
+      </div>
+      <div class="param-grid">${cells.join('')}</div>
+    </div>`
+}
+
+/* ── RENDER PANEL ── */
+function renderPanel(key, row, sections, isSet = false) {
+  const el = document.getElementById(`content-${key}`)
+  if (!row || Object.keys(row).length === 0) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="es-icon">📭</div>
+      <div class="es-title">No data found</div>
+      <div>No records in this table yet</div>
+    </div>`
+    return
+  }
+
+  if (row.site_id) document.getElementById('navSite').textContent = row.site_id
+  if (row.imei)    document.getElementById('navImei').textContent = row.imei
+
+  const sectionsHTML = sections
+    .map(s => renderSection(s, row, isSet))
+    .filter(Boolean)
+    .join('')
+
+  const covered = new Set(sections.flatMap(s => s.cols))
+  const leftover = Object.entries(row)
+    .filter(([c]) => !SKIP.has(c) && !covered.has(c))
+
+  const leftoverHTML = leftover.length ? `
+    <div class="param-section">
+      <div class="param-section-header">
+        <div class="psec-icon bg-blue">📋</div>
+        <div class="psec-title">Additional Parameters</div>
+        <div class="psec-count">${leftover.length} fields</div>
+      </div>
+      <div class="param-grid">
+        ${leftover.map(([c, v]) => {
+          const unit = getUnit(c)
+          const isEmpty = v === null || v === ''
+          return `<div class="param-cell">
+            <div class="pc-label">${fmtLabel(c)}</div>
+            <div class="pc-value ${isEmpty ? 'null-val' : ''}">
+              ${isEmpty ? '—' : v}${!isEmpty && unit
+                ? `<span class="pc-unit">${unit}</span>` : ''}
+            </div>
+          </div>`
+        }).join('')}
+      </div>
+    </div>` : ''
+
+  el.innerHTML = renderInfo(row) + sectionsHTML + leftoverHTML
+}
+
+/* ── LOAD ALL from Django API ── */
+async function loadAll() {
+  setConn('loading')
+  try {
+    const res = await fetch(API_URL)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const apiData = await res.json()
+    if (apiData.error) throw new Error(apiData.error)
+
+    // smps_sps parameters
+    data.smps_sps = (apiData.smps_param && Object.keys(apiData.smps_param).length > 0)
+      ? apiData.smps_param : null
+    renderPanel('smps_sps', data.smps_sps, SMPS_SPS_SECTIONS)
+
+    // ipms parameters
+    data.ipms = (apiData.ipms_param && Object.keys(apiData.ipms_param).length > 0)
+      ? apiData.ipms_param : null
+    renderPanel('ipms', data.ipms, IPMS_SECTIONS)
+
+    setConn('live')
+    document.getElementById('lastUpdate').textContent =
+      'Updated ' + new Date().toLocaleTimeString('en-GB')
+  } catch(e) {
+    setConn('error')
+    showErr('Error: ' + e.message)
+    console.error(e)
+  }
+}
+
+/* ── TAB SWITCH ── */
+function switchSrc(key, btn) {
+  document.querySelectorAll('.src-tab').forEach(b => b.classList.remove('active'))
+  document.querySelectorAll('.sec-panel').forEach(p => p.classList.remove('active'))
+  btn.classList.add('active')
+  document.getElementById(`panel-${key}`).classList.add('active')
+}
+
+/* ── AUTO-REFRESH every 60s ── */
+loadAll()
+setInterval(loadAll, 60000)
+</script>
+</body>
+</html>

@@ -1,0 +1,666 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --chart-box-light: #fff;
+    --chart-box-dark: #18243a;
+    --chart-border-light: #e4e8ef;
+    --chart-border-dark: #364665;
+    --non-comm-red: #ef4444;
+    --accent-blue: #0077b6;
+    --input-bg-light: #fff;
+    --input-bg-dark: #1a2942;
+    --input-border-light: #aacbe6;
+    --input-border-dark: #495571;
+  }
+
+body {
+  background: inherit; /* Inherit from html element set by base.html */
+  font-family: Arial, sans-serif;
+  color: #333;
+  transition: background 0.3s;
+}
+
+/* Apply dark mode to body */
+html.dark-mode body {
+  background: var(--background-dark);
+  color: var(--card-text-dark);
+}
+
+.main-content {
+  margin-left: 72px;
+  margin-top: 56px;
+  width: calc(100vw - 72px);
+  transition: margin-left 0.3s, background 0.3s;
+  padding: 30px;
+  background: transparent; /* Let body background show through */
+}
+
+.sidebar:hover ~ .main-content {
+  margin-left: 260px;
+  width: calc(100vw - 260px);
+}
+
+html.dark-mode .main-content {
+  background: transparent; /* Let body background show through */
+}
+
+  .center-wrap {
+    max-width: 900px;
+    margin: 40px auto;
+  }
+
+  .card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 16px;
+    padding: 32px 28px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+
+  html.dark-mode .card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+  }
+
+  .page-title {
+    text-align: center;
+    color: var(--accent-blue);
+    margin-bottom: 20px;
+    font-weight: 700;
+    transition: color 0.3s;
+  }
+
+  html.dark-mode .page-title {
+    color: #3b9dd8;
+  }
+
+  .select-row {
+    display: flex;
+    justify-content: center;
+  }
+
+  .select-row select {
+    width: 520px;
+    max-width: 96%;
+    padding: 12px 14px;
+    border: 1px solid var(--input-border-light);
+    border-radius: 10px;
+    outline: none;
+    font-size: 1rem;
+    background: var(--input-bg-light);
+    color: var(--card-text-light);
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+
+  html.dark-mode .select-row select {
+    background: var(--input-bg-dark);
+    color: #fff;
+    border: 1.5px solid var(--input-border-dark);
+  }
+
+  .select-row select option {
+    background: var(--input-bg-light);
+    color: var(--card-text-light);
+  }
+
+  body.dark-mode .select-row select option {
+    background: var(--input-bg-dark);
+    color: #fff;
+  }
+
+  .hint {
+    margin-top: 12px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #66758c;
+    transition: color 0.3s;
+  }
+
+  body.dark-mode .hint {
+    color: #aeb7c7;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .report-table {
+    width: 100%;
+    background: var(--card-light);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--box-shadow-light);
+    margin-bottom: 30px;
+    border: 1px solid var(--card-border-light);
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+
+  body.dark-mode .report-table {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+
+  .table-title-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: var(--accent-blue);
+    color: #fff;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  body.dark-mode .table-title-bar {
+    background: #023e8a;
+  }
+
+  .table-title-bar h2 {
+    margin: 0;
+    font-size: 1.5em;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-block;
+    height: 38px;
+    line-height: 38px;
+    border-radius: 10px;
+    padding: 0 14px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.2s, opacity 0.2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0077b6, #023e8a);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .btn-link {
+    display: inline-block;
+    margin-left: 10px;
+    color: #fff;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    padding: 6px 10px;
+    transition: background 0.2s;
+  }
+
+  .btn-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    text-decoration: underline;
+  }
+
+  .search-input {
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--input-border-light);
+    padding: 0 10px;
+    min-width: 200px;
+    background: var(--input-bg-light);
+    color: var(--card-text-light);
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+
+  body.dark-mode .search-input {
+    background: var(--input-bg-dark);
+    border-color: var(--input-border-dark);
+    color: #fff;
+  }
+
+  .search-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Form file input styling */
+  input[type="file"] {
+    padding: 8px;
+    border: 1px solid var(--input-border-light);
+    border-radius: 8px;
+    background: var(--input-bg-light);
+    color: var(--card-text-light);
+    cursor: pointer;
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+
+  body.dark-mode input[type="file"] {
+    background: var(--input-bg-dark);
+    border-color: var(--input-border-dark);
+    color: #fff;
+  }
+
+  body.dark-mode input[type="file"]::file-selector-button {
+    background: #364665;
+    color: #fff;
+    border: 1px solid #495571;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    background: var(--card-border-light);
+    transition: background 0.3s;
+  }
+
+  body.dark-mode thead {
+    background: var(--card-border-dark);
+  }
+
+  th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--card-text-light);
+    border-bottom: 2px solid var(--accent-blue);
+    transition: color 0.3s, border-color 0.3s;
+  }
+
+  body.dark-mode th {
+    color: var(--card-text-dark);
+    border-bottom-color: #3b9dd8;
+  }
+
+  td {
+    padding: 15px;
+    border-bottom: 1px solid var(--card-border-light);
+    color: var(--card-text-light);
+    transition: border-color 0.3s, color 0.3s;
+  }
+
+  body.dark-mode td {
+    border-bottom-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+  }
+
+  tbody tr:hover {
+    background: rgba(228, 232, 239, 0.5);
+    transition: background 0.2s;
+  }
+
+  body.dark-mode tbody tr:hover {
+    background: rgba(54, 70, 101, 0.3);
+  }
+
+  .messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px 0;
+  }
+
+  .messages li {
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    color: #fff;
+  }
+
+  .messages .success {
+    background: #28a745;
+  }
+
+  .messages .error {
+    background: #dc3545;
+  }
+
+  /* Dynamic form inputs */
+  .dynamic-form-row {
+    background: var(--card-light);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    margin-top: 12px;
+    border: 1px solid var(--card-border-light);
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  body.dark-mode .dynamic-form-row {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  .dynamic-form-row h4 {
+    margin: 0 0 10px 0;
+    color: var(--card-text-light);
+    transition: color 0.3s;
+  }
+
+  body.dark-mode .dynamic-form-row h4 {
+    color: var(--card-text-dark);
+  }
+
+  .dynamic-form-row label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--card-text-light);
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+
+  body.dark-mode .dynamic-form-row label {
+    color: var(--card-text-dark);
+  }
+
+  .dynamic-form-row input,
+  .dynamic-form-row select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--input-border-light);
+    border-radius: 8px;
+    background: var(--input-bg-light);
+    color: var(--card-text-light);
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+
+  body.dark-mode .dynamic-form-row input,
+  body.dark-mode .dynamic-form-row select {
+    background: var(--input-bg-dark);
+    border-color: var(--input-border-dark);
+    color: #fff;
+  }
+
+  .dynamic-form-row select option {
+    background: var(--input-bg-light);
+    color: var(--card-text-light);
+  }
+
+  body.dark-mode .dynamic-form-row select option {
+    background: var(--input-bg-dark);
+    color: #fff;
+  }
+
+  /* Number input specific styling */
+  input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--input-border-light);
+    border-radius: 8px;
+    background: var(--input-bg-light);
+    color: var(--card-text-light);
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+  }
+
+  body.dark-mode input[type="number"] {
+    background: var(--input-bg-dark);
+    border-color: var(--input-border-dark);
+    color: #fff;
+  }
+
+  /* Focus states */
+  input:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+  }
+
+  body.dark-mode input:focus,
+  body.dark-mode select:focus {
+    border-color: #3b9dd8;
+  }
+</style>
+
+<div class="main-content">
+  <div class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  {% if page == 'module' %}
+  <div class="center-wrap">
+    <div class="card">
+      <h2 class="page-title">User Management Input</h2>
+      <div class="select-row">
+        <select id="moduleSelect" aria-label="Select Module">
+          <option value="">Select Module</option>
+          {% for slug, label in modules.items %}
+            <option value="{{ slug }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="hint">Select a module to continue.</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if page == 'input' %}
+  <div class="center-wrap">
+    <div class="card">
+      <h2 class="page-title">User Management Input</h2>
+      <div class="select-row" style="margin-bottom:14px;">
+        <select id="moduleSelect" aria-label="Select Module">
+          <option value="">Select Module</option>
+          {% for slug, label in modules.items %}
+            <option value="{{ slug }}" {% if module_slug == slug %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="select-row">
+        <select id="methodSelect" aria-label="Select Input Method">
+          <option value="">Select Input Method</option>
+          <option value="manual" {% if method == 'manual' %}selected{% endif %}>Manual Input</option>
+          <option value="upload" {% if method == 'upload' %}selected{% endif %}>Upload Excel / CSV</option>
+        </select>
+      </div>
+      <div class="hint">{% if not method %}Select Input Method to continue.{% else %}You can change module or method anytime.{% endif %}</div>
+    </div>
+  </div>
+
+  {% if method == 'manual' %}
+  <div class="center-wrap">
+    <div class="card" style="padding-top:20px;">
+      <form method="post" action="?page=view&module={{ module_slug }}">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px,1fr));gap:20px;align-items:flex-end;">
+          <div>
+            <label for="numRows" style="font-weight:500;display:block;margin-bottom:6px;">How many rows to add?</label>
+            <input type="number" id="numRows" min="1" placeholder="e.g., 5">
+          </div>
+          <button type="button" id="genBtn" class="btn btn-primary">Generate Form</button>
+        </div>
+        <div id="dynamicFormContainer" style="margin-top:20px;"></div>
+        <button type="submit" id="submitManualBtn" class="btn btn-primary" style="display:none;margin-top:16px;">Submit Data</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  {% if page == 'upload' %}
+  <div class="container">
+    <div class="report-table">
+      <div class="table-title-bar">
+        <h2><i class="ri-user-settings-line"></i> User Management - {{ module_title }}</h2>
+        <div class="actions">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="excel_file" accept=".xlsx,.xls,.csv" required>
+            <button class="btn btn-primary" type="submit">Import</button>
+          </form>
+          <form method="get" class="search-form">
+            <input type="hidden" name="page" value="upload">
+            <input type="hidden" name="module" value="{{ module_slug }}">
+            <input class="search-input" type="text" name="q" value="{{ q }}" placeholder="Search Site ID...">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a class="btn-link" href="?page=upload&module={{ module_slug }}">Clear</a>
+          </form>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="userTable">
+          <thead>
+            <tr>
+              {% for header in headers %}<th>{{ header }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in table_data %}
+              <tr>
+                {% for cell in row.values %}<td>{{ cell }}</td>{% endfor %}
+              </tr>
+            {% empty %}
+              <tr><td colspan="{{ headers|length|default:1 }}" style="text-align:center;">Upload an Excel/CSV file to see the table here.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <a class="btn-link" href="?page=input&module={{ module_slug }}">Back to Input Method</a>
+  </div>
+  {% endif %}
+
+  {% if page == 'view' %}
+  <div class="container">
+    <div class="report-table">
+      <div class="table-title-bar">
+        <h2><i class="ri-user-settings-line"></i> User Management Data - {{ module_title }}</h2>
+        <div class="actions">
+          <form method="get" class="search-form">
+            <input type="hidden" name="page" value="view">
+            <input type="hidden" name="module" value="{{ module_slug }}">
+            <input class="search-input" type="text" name="q" value="{{ q }}" placeholder="Search Site ID...">
+            <button class="btn btn-primary" type="submit">Search</button>
+            <a class="btn-link" href="?page=view&module={{ module_slug }}">Clear</a>
+          </form>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="userTable">
+          <thead>
+            <tr>
+              {% for header in headers %}<th>{{ header }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in table_data %}
+              <tr>
+                {% for cell in row.values %}<td>{{ cell }}</td>{% endfor %}
+              </tr>
+            {% empty %}
+              <tr><td colspan="{{ headers|length|default:1 }}" style="text-align:center;">No data to display.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <a class="btn-link" href="?page=input&module={{ module_slug }}">Back to Input Method</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  const baseUrl = "{% url 'user_management' %}";
+  const SCHEMA = {{ schema_js|safe }};
+
+  const moduleSelect = document.getElementById('moduleSelect');
+  if (moduleSelect) {
+    moduleSelect.addEventListener('change', function(){
+      if (!this.value) return;
+      const url = new URL(baseUrl, window.location.origin);
+      url.searchParams.set('page', 'input');
+      url.searchParams.set('module', this.value);
+      window.location.href = url.toString();
+    });
+  }
+
+  const methodSelect = document.getElementById('methodSelect');
+  if (methodSelect) {
+    methodSelect.addEventListener('change', function(){
+      const moduleVal = document.getElementById('moduleSelect')?.value || "{{ module_slug|default:'' }}";
+      if (!moduleVal) { alert('Please select a module first.'); return; }
+      const url = new URL(baseUrl, window.location.origin);
+      url.searchParams.set('module', moduleVal);
+      if (this.value === 'upload') {
+        url.searchParams.set('page', 'upload');
+      } else if (this.value === 'manual') {
+        url.searchParams.set('page', 'input');
+        url.searchParams.set('method', 'manual');
+      } else {
+        url.searchParams.set('page', 'input');
+      }
+      window.location.href = url.toString();
+    });
+  }
+
+  const genBtn = document.getElementById('genBtn');
+  if (genBtn) {
+    genBtn.addEventListener('click', function(){
+      const n = parseInt(document.getElementById('numRows').value, 10);
+      const container = document.getElementById('dynamicFormContainer');
+      const submitBtn = document.getElementById('submitManualBtn');
+      container.innerHTML = '';
+      if (isNaN(n) || n <= 0) { alert('Please enter a valid number of rows.'); submitBtn.style.display='none'; return; }
+
+      for (let i=0; i<n; i++){
+        const wrap = document.createElement('div');
+        wrap.className = 'dynamic-form-row';
+        let html = `<h4>Row ${i+1}</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">`;
+        SCHEMA.forEach(field => {
+          const label = field.label;
+          const name = field.name;
+          const type = field.type;
+          if (type === 'yesno') {
+            html += `<div><label>${label}</label>
+              <select name="${name}" required>
+                <option value="">Select</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>`;
+          } else {
+            const inputType = (type === 'number' ? 'number' : (type === 'date' ? 'date' : 'text'));
+            html += `<div><label>${label}</label>
+              <input type="${inputType}" name="${name}" required>
+            </div>`;
+          }
+        });
+        html += `</div>`;
+        wrap.innerHTML = html;
+        container.appendChild(wrap);
+      }
+      submitBtn.style.display = 'inline-block';
+    });
+  }
+</script>
+{% endblock body %}

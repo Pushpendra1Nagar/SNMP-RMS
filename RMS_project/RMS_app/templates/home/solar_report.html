@@ -1,0 +1,591 @@
+{% extends "base.html" %}
+{% block body %}
+<script>
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.documentElement.classList.add('dark-mode');
+    document.body.classList.add('dark-mode');
+  }
+</script>
+<style>
+  /* Same theme variables as status.html so this page matches the rest of the app */
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark:  linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light:       #fff;
+    --card-dark:        #141f34;
+    --card-text-light:  #233344;
+    --card-text-dark:   #d5d9e4;
+    --card-border-light:#e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22,36,59,.2);
+    --box-shadow-dark:  0 2px 8px rgba(10,24,48,.12);
+  }
+  body { background: var(--background-light)!important; color: var(--card-text-light); min-height:100vh; transition: background .4s, color .4s; }
+  body.dark-mode { background:var(--background-dark)!important; color:var(--card-text-dark); }
+  .solar-detail {
+    margin-left: 72px;
+    margin-top: -12px;
+    padding: 20px;
+    width: calc(100vw - 72px);
+    transition: margin-left .3s ease;
+    min-height: calc(100vh - 56px);
+  }
+  .sidebar:hover ~ .solar-detail {
+    margin-left: 250px;
+    width: calc(100vw - 250px);
+  }
+  .dark-mode .solar-detail { background: var(--background-dark); }
+  @media (max-width: 768px) {
+    .solar-detail { margin-left:0; width:100%; padding:16px; }
+  }
+  .loading-overlay {
+    position:fixed; inset:0; background:rgba(255,255,255,.95);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:9999; transition:opacity .3s ease;
+  }
+  .dark-mode .loading-overlay { background:rgba(20,31,52,.95); }
+  .loading-overlay.hidden { opacity:0; pointer-events:none; display:none; }
+  .loading-spinner { width:50px; height:50px; border:4px solid #e4e8ef; border-top-color:#89C2D9; border-radius:50%; animation:spin 1s linear infinite; }
+  .dark-mode .loading-spinner { border-color:#364665; border-top-color:#89C2D9; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-text { margin-top:20px; font-size:16px; font-weight:500; color:var(--card-text-light); }
+  .dark-mode .loading-text { color:var(--card-text-dark); }
+  .solar-detail.loading > *:not(.loading-overlay) { opacity:0; transition:opacity .3s ease; }
+  .flex { display:flex; justify-content:space-between; }
+  .header {
+    background:var(--card-light); border:1px solid var(--card-border-light);
+    border-radius:12px; padding:25px 30px; margin-bottom:25px; box-shadow:var(--box-shadow-light);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;
+  }
+  .dark-mode .header { background:var(--card-dark); border-color:var(--card-border-dark); box-shadow:var(--box-shadow-dark); }
+  .header h2 { font-size:24px; font-weight:600; margin:0 0 15px; color:var(--card-text-light); }
+  .dark-mode .header h2 { color:var(--card-text-dark); }
+  .report-tabs { display:flex; gap:10px; }
+  .report-tab {
+    background:#A9D6E5; color:var(--card-text-light); border:none; padding:8px 18px;
+    border-radius:20px; font-size:.85rem; font-weight:600; cursor:pointer; transition:all .3s;
+  }
+  .report-tab:hover, .report-tab.active { background:#89C2D9; color:#fff; }
+  .dark-mode .report-tab { background:#364665; color:var(--card-text-dark); }
+  .dark-mode .report-tab:hover, .dark-mode .report-tab.active { background:#89C2D9; color:#fff; }
+  .results-table-wrapper {
+    background:var(--card-light); border:1px solid var(--card-border-light);
+    border-radius:12px; padding:0; overflow:hidden; box-shadow:var(--box-shadow-light);
+  }
+  body.dark-mode .results-table-wrapper { background:var(--card-dark); border-color:var(--card-border-dark); box-shadow:var(--box-shadow-dark); }
+  .table-header { padding:20px 25px; border-bottom:1px solid var(--card-border-light); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  .dark-mode .table-header { border-bottom-color:var(--card-border-dark); }
+  .table-header h3 { font-size:18px; font-weight:600; margin:0; color:var(--card-text-light); }
+  .dark-mode .table-header h3 { color:var(--card-text-dark); }
+  .active-filters-note { font-size:12px; color:#61A5C2; font-weight:600; }
+  .dark-mode .active-filters-note { color:#89C2D9; }
+  .table-responsive {
+    max-height:65vh; overflow-y:auto; overflow-x:auto; position:relative;
+    -webkit-overflow-scrolling:touch;
+    background:
+      linear-gradient(to right, var(--card-light) 30%, rgba(255,255,255,0)),
+      linear-gradient(to right, rgba(255,255,255,0), var(--card-light) 70%) 0 100%,
+      radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.15), rgba(0,0,0,0)),
+      radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.15), rgba(0,0,0,0)) 0 100%;
+    background-repeat:no-repeat;
+    background-color:var(--card-light);
+    background-size:40px 100%, 40px 100%, 14px 100%, 14px 100%;
+    background-attachment:local, local, scroll, scroll;
+  }
+  body.dark-mode .table-responsive { background-color:var(--card-dark); }
+  .results-table { width:max-content; min-width:100%!important; table-layout:auto; border-collapse:separate; border-spacing:0; }
+  .results-table th, .results-table td { padding:15px; text-align:left; border-bottom:1px solid var(--card-border-light); white-space:nowrap; }
+  .results-table th:first-child, .results-table td:first-child,
+  .results-table th:nth-child(2), .results-table td:nth-child(2) {
+    position:sticky; background:var(--card-light); z-index:5;
+  }
+  body.dark-mode .results-table th:first-child, body.dark-mode .results-table td:first-child,
+  body.dark-mode .results-table th:nth-child(2), body.dark-mode .results-table td:nth-child(2) {
+    background:var(--card-dark);
+  }
+  .results-table th:first-child, .results-table td:first-child { left:0; }
+  .results-table th:nth-child(2), .results-table td:nth-child(2) { left:110px; }
+  .results-table thead th:first-child, .results-table thead th:nth-child(2) { z-index:25; }
+  body.dark-mode .results-table th, body.dark-mode .results-table td { border-bottom-color:var(--card-border-dark); }
+  .results-table thead th {
+    position:sticky; top:0; z-index:20; font-weight:600; font-size:12px; text-transform:uppercase;
+    letter-spacing:.5px; background:#A9D6E5; color:var(--card-text-light); box-shadow:inset 0 -1px 0 var(--card-border-light);
+  }
+  body.dark-mode .results-table thead th { background:#364665; color:var(--card-text-dark); box-shadow:inset 0 -1px 0 var(--card-border-dark); }
+  .results-table tbody tr:last-child td { border-bottom:none; }
+  .results-table tbody tr:hover { background:rgba(137,194,217,.1); }
+  .pagination-controls { display:flex; justify-content:space-between; align-items:center; padding:20px 25px; }
+  .pagination-info { font-size:12px; color:#666; }
+  body.dark-mode .pagination-info { color:#e5e5e5; }
+  .pagination-links a, .pagination-links span {
+    padding:8px 16px; margin:0 4px; border:1px solid var(--card-border-light); border-radius:8px;
+    text-decoration:none; color:var(--card-text-light); background:var(--card-light); transition:background .2s;
+    font-size:12px; cursor:pointer; display:inline-block;
+  }
+  body.dark-mode .pagination-links a, body.dark-mode .pagination-links span {
+    border-color:var(--card-border-dark); color:var(--card-text-dark); background:var(--card-dark);
+  }
+  .pagination-links a:hover { background:rgba(137,194,217,.1); }
+  .pagination-links .current-page { background:#89C2D9; color:#fff; border-color:#89C2D9; }
+  .pagination-links .disabled { color:#9ca3af; background:#f3f4f6; cursor:not-allowed; }
+  body.dark-mode .pagination-links .disabled { color:#4b5563; background:#374151; }
+  .back-link {
+    display:inline-flex; align-items:center; background:#89C2D9; color:#fff!important; padding:10px 20px;
+    border:none; font-size:1rem; font-weight:500; border-radius:6px; text-decoration:none; cursor:pointer;
+    transition:background .3s; margin-bottom:25px;
+  }
+  .back-link:hover { background:#61A5C2; }
+  .export-btn {
+    background:#5B9BD5; color:#fff!important; border:none; padding:10px 20px; border-radius:8px;
+    font-size:.9rem; font-weight:500; cursor:pointer; transition:all .3s; display:inline-flex;
+    align-items:center; gap:8px; text-decoration:none; box-shadow:0 2px 4px rgba(91,155,213,.2);
+  }
+  .export-btn:hover { background:#4A8BBE; transform:translateY(-1px); }
+  .exp-row { background:#f8fafc; }
+  .dark-mode .exp-row { background:#1a2332; }
+  .exp-card { background:#fff; padding:25px; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); margin:10px; }
+  .dark-mode .exp-card { background:#18243a; color:#d5d9e4; box-shadow:0 2px 12px rgba(0,0,0,.3); }
+  .exp-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; }
+  .exp-info-row { display:flex; justify-content:space-between; align-items:center; padding:10px; background:#f8fafc; border-radius:6px; }
+  .dark-mode .exp-info-row { background:#1a2332; }
+  .exp-label { font-size:12px; color:#666; font-weight:500; text-transform:uppercase; letter-spacing:.5px; }
+  .dark-mode .exp-label { color:#9ca3af; }
+  .exp-value { font-size:14px; font-weight:600; color:#233344; }
+  .dark-mode .exp-value { color:#d5d9e4; }
+  .exp-value.is-null { color:#b0b8c4; font-weight:500; font-style:italic; }
+  .dark-mode .exp-value.is-null { color:#5a6a85; }
+  .exp-value.is-junk { color:#b45309; }
+  .dark-mode .exp-value.is-junk { color:#fbbf24; }
+  .exp-toolbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+  .exp-toolbar label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; color:#666; }
+  .dark-mode .exp-toolbar label { color:#9ca3af; }
+  .entry-select {
+    background:#f1f5f9; color:var(--card-text-light); border:1px solid var(--card-border-light);
+    border-radius:8px; padding:8px 12px; font-size:13px; min-width:220px;
+  }
+  .dark-mode .entry-select { background:#364665; color:var(--card-text-dark); border-color:var(--card-border-dark); }
+  .entry-count-badge {
+    font-size:11px; font-weight:600; padding:3px 10px; border-radius:12px;
+    background:#e0f2fe; color:#0369a1;
+  }
+  .dark-mode .entry-count-badge { background:#0c4a6e; color:#7dd3fc; }
+  .details-btn {
+    padding:8px 16px; background:#89C2D9; border:none; color:#fff; border-radius:6px;
+    cursor:pointer; font-size:13px; font-weight:500; transition:all .3s;
+  }
+  .details-btn:hover { background:#61A5C2; transform:translateY(-1px); box-shadow:0 2px 8px rgba(137,194,217,.3); }
+  .api-error-banner {
+    background:#fee2e2; border:1px solid #fca5a5; color:#991b1b; border-radius:8px;
+    padding:14px 20px; margin-bottom:20px; display:none; font-weight:500;
+  }
+  .dark-mode .api-error-banner { background:#7f1d1d; border-color:#f87171; color:#fca5a5; }
+  @media (max-width: 640px) {
+    .header { flex-direction:column; align-items:stretch; }
+    .header > div:last-child { justify-content:space-between; }
+    .results-table th, .results-table td { padding:10px 12px; font-size:13px; }
+    .results-table th:nth-child(2), .results-table td:nth-child(2) { left:90px; }
+  }
+</style>
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Loading solar data...</div>
+</div>
+<div class="solar-detail loading" id="mainContent">
+    <div class="api-error-banner" id="apiErrorBanner"></div>
+    {% include "filters/filters.html" %}
+    <!-- Header + report tabs -->
+    <div class="header flex">
+      <div>
+        <h2>Solar Report</h2>
+        <div class="report-tabs">
+          <button class="report-tab active" id="tabMonthly" onclick="switchReport('monthly')">Monthly Report</button>
+          <button class="report-tab" id="tabDaily" onclick="switchReport('daily')">Daily Report</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:15px;align-items:center;">
+        <button class="export-btn" onclick="exportReport()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export to Excel
+        </button>
+        <a href="/index/" class="back-link" style="margin-bottom:0;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 18 18" style="margin-right:7px">
+            <path d="M12 15l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to Dashboard
+        </a>
+      </div>
+    </div>
+    <!-- Results table -->
+    <div class="results-table-wrapper">
+      <div class="table-header">
+        <h3 id="tableTitle">Monthly Solar Report</h3>
+        <span class="active-filters-note" id="activeFiltersNote"></span>
+        <span class="pagination-info" id="periodLabel"></span>
+      </div>
+      <div id="diagnosticsPanel" style="display:none; padding:12px 25px; font-size:12px; color:#7f8c8d; border-bottom:1px solid var(--card-border-light); background:#f8fafc;"></div>
+      <div class="table-responsive">
+        <table class="results-table" id="solarTable">
+          <thead id="solarTableHead"><!-- filled by JS depending on tab --></thead>
+          <tbody id="solarTableBody">
+            <tr><td colspan="12" style="text-align:center;padding:40px;color:#9ca3af;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-controls" id="paginationControls" style="display:none;">
+        <div class="pagination-info" id="paginationInfo"></div>
+        <div class="pagination-links" id="paginationLinks"></div>
+      </div>
+    </div>
+</div>
+<script>
+const PAGE_SIZE = 15;
+let reportType   = 'monthly';   // 'monthly' | 'daily'
+let allRows       = [];
+let currentPage    = 1;
+let currentPeriod  = {};
+
+// NOTE: this page is a SOLAR-ONLY report. Every request to the backend
+// always sends only_solar_presence=1 (see getParams() below), so the
+// API only ever returns sites where sn_master_inc_data.solar_presence
+// = 'yes'. This is not optional / not shown as a checkbox — it's just
+// what this report is for.
+//
+// FILTERING: this page no longer has its own filter inputs. It shares
+// the global filter bar (filters/filters.html, included above) that's
+// used across the app. That bar writes its selections into the URL
+// query string (state_id, district_id, cluster_id, site_id / imei /
+// global_id / site_name, ctmids, date_from, date_to) whenever the user
+// hits "Search", and also auto-restores saved filters into the URL on
+// navigation. So all we need to do here is read those same query
+// params straight off window.location.search and forward the relevant
+// ones to the solar API — see getParams().
+
+const MONTHLY_HEADERS = [
+  ['Global ID','global_id'], ['Site Name','site_name'], ['Circle','circle'],
+  ['Solar Integration Date','solar_installation_date'],
+  ['Reading Start Date','solar_reading_start_date'],
+  ['Reading End Date','solar_reading_end_date'],
+  ['No. of Days','solar_no_of_days'],
+  ['Start KWH','solar_start_kwh'], ['End KWH','solar_end_kwh'],
+  ['Total Solar Units','total_solar_units'], ['Run Hours','solar_run_hours'],
+  ['Remarks','remarks'],
+];
+const DAILY_HEADERS = [
+  ['Global ID','global_id'], ['Site Name','site_name'], ['Circle','circle'],
+  ['Date','date'], ['Start Time','solar_reading_start_time'],
+  ['End Time','solar_reading_end_time'], ['Solar Units','solar_units'],
+  ['Run Hours','solar_run_hours'], ['Remarks','remarks'],
+  ['Accumulative Data','accumulative_data'],
+];
+// Field labels for the raw-entry dropdown view — order matters, matches
+// backend SOLAR_FIELDS in _serialize_readings()
+const RAW_FIELD_LABELS = [
+  ['solar_energy', 'Solar Energy (KWH)'],
+  ['solar_rn_hrs', 'Solar Run Hrs'],
+  ['solar_voltage', 'Solar Voltage'],
+  ['solar_current', 'Solar Current'],
+  ['solar_bb_rn_hrs', 'Battery Bank Run Hrs'],
+  ['solar_eb_rn_hrs', 'EB Run Hrs'],
+  ['solar_dg_rn_hrs', 'DG Run Hrs'],
+  ['mppt_installed', 'MPPT Installed'],
+  ['active_mppt_modules', 'Active MPPT Modules'],
+  ['mppt1_energy', 'MPPT-1 Energy'],
+  ['mppt2_energy', 'MPPT-2 Energy'],
+  ['mppt3_energy', 'MPPT-3 Energy'],
+  ['mppt4_energy', 'MPPT-4 Energy'],
+  ['mppt5_energy', 'MPPT-5 Energy'],
+];
+
+// Human-readable labels for the "N filters applied" note, keyed by the
+// URL param name written by filters/filters.html
+const FILTER_LABELS = {
+  state_id: 'State', district_id: 'District', cluster_id: 'Cluster',
+  site_id: 'Site ID', imei: 'IMEI', global_id: 'Global ID', site_name: 'Site Name',
+  ctmids: 'Client', date_from: 'From Date', date_to: 'To Date',
+};
+
+function esc(str) {
+  if (str == null) return '-';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+// Classifies a raw DB value for display: real number, blank/NULL, or
+// junk text (like the literal "def" some firmware sends instead of a
+// number) — so the UI can visually distinguish "no data" from "bad data"
+// instead of collapsing both to a plain "-".
+function classifyRaw(val) {
+  if (val === null || val === undefined) return { text: '-', cls: 'is-null' };
+  const s = String(val).trim();
+  if (!s || s.toUpperCase() === 'NULL') return { text: '-', cls: 'is-null' };
+  if (isNaN(parseFloat(s.replace(/,/g, '')))) return { text: s, cls: 'is-junk' }; // e.g. "def"
+  return { text: s, cls: '' };
+}
+function showError(msg) { const el = document.getElementById('apiErrorBanner'); el.textContent = msg; el.style.display = 'block'; }
+function hideError() { document.getElementById('apiErrorBanner').style.display = 'none'; }
+function showLoading() { document.getElementById('loadingOverlay').classList.remove('hidden'); document.getElementById('mainContent').classList.add('loading'); }
+function hideLoading() { setTimeout(() => { document.getElementById('loadingOverlay').classList.add('hidden'); document.getElementById('mainContent').classList.remove('loading'); }, 250); }
+
+function switchReport(type) {
+  reportType = type;
+  document.getElementById('tabMonthly').classList.toggle('active', type === 'monthly');
+  document.getElementById('tabDaily').classList.toggle('active', type === 'daily');
+  document.getElementById('tableTitle').textContent = type === 'monthly' ? 'Monthly Solar Report' : 'Daily Solar Report';
+  renderHeader();
+  fetchSolarReport();
+}
+
+function renderHeader() {
+  const headers = reportType === 'monthly' ? MONTHLY_HEADERS : DAILY_HEADERS;
+  const thead = document.getElementById('solarTableHead');
+  thead.innerHTML = '<tr>' + headers.map(h => `<th>${h[0]}</th>`).join('') + '<th>Action</th></tr>';
+}
+
+/**
+ * Reads the filters currently sitting in the URL (put there by the
+ * shared filter bar's Search button, or by its auto-restore-from-
+ * localStorage redirect on page load) and turns them into the query
+ * string we send to the solar report API.
+ */
+function getParams() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const p = new URLSearchParams();
+
+  // Location filters
+  ['state_id', 'district_id', 'cluster_id'].forEach(key => {
+    const v = urlParams.get(key);
+    if (v) p.set(key, v);
+  });
+
+  // Identifier filters. The shared filter bar's "Search By" dropdown
+  // only ever populates ONE of these at a time, but we forward
+  // whichever is present without assuming which one.
+  ['site_id', 'imei', 'global_id', 'site_name'].forEach(key => {
+    const v = urlParams.get(key);
+    if (v) p.set(key, v);
+  });
+
+  // Client filter (comma-separated ctmids list)
+  const ctmids = urlParams.get('ctmids');
+  if (ctmids) p.set('ctmids', ctmids);
+
+  // ALWAYS restrict this report to sites where solar_presence = 'yes' —
+  // this is a solar-only page, so this is not a toggle, it's fixed.
+  p.set('only_solar_presence', '1');
+
+  // Date range. The shared filter bar always uses date_from / date_to,
+  // regardless of report type. The daily endpoint previously expected
+  // start_date / end_date, so we map it here; adjust if your backend
+  // param names differ.
+  const dateFrom = urlParams.get('date_from');
+  const dateTo   = urlParams.get('date_to');
+  if (reportType === 'monthly') {
+    if (dateFrom) p.set('date_from', dateFrom);
+    if (dateTo)   p.set('date_to', dateTo);
+  } else {
+    if (dateFrom) p.set('start_date', dateFrom);
+    if (dateTo)   p.set('end_date', dateTo);
+  }
+
+  return p;
+}
+
+function renderActiveFiltersNote() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const applied = Object.keys(FILTER_LABELS).filter(k => urlParams.get(k));
+  const note = document.getElementById('activeFiltersNote');
+  note.textContent = applied.length
+    ? `Filtered by: ${applied.map(k => FILTER_LABELS[k]).join(', ')}`
+    : '';
+}
+
+async function fetchSolarReport() {
+  showLoading();
+  hideError();
+  renderActiveFiltersNote();
+  const params = getParams();
+  const url = `/api/solar-report/${reportType}/?${params.toString()}`;
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (res.status === 401) { window.location.href = '/'; return; }
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+    const data = await res.json();
+    allRows = data.rows || [];
+    currentPeriod = data.period || {};
+    document.getElementById('periodLabel').textContent =
+      currentPeriod.period_start ? `Period: ${currentPeriod.period_start} to ${currentPeriod.period_end}` : '';
+    const diag = document.getElementById('diagnosticsPanel');
+    if (allRows.length === 0 && currentPeriod) {
+      const parts = [];
+      if ('sites_considered' in currentPeriod) parts.push(`Solar sites checked: ${currentPeriod.sites_considered}`);
+      if ('readings_fetched' in currentPeriod) parts.push(`Telemetry rows found in this period: ${currentPeriod.readings_fetched}`);
+      if ('sites_with_readings_today' in currentPeriod) parts.push(`Sites with any reading in range: ${currentPeriod.sites_with_readings_today}`);
+      if (currentPeriod.unmatched_site_ids && currentPeriod.unmatched_site_ids.length) {
+        parts.push(`Telemetry site_ids with no matching tracker-master row: ${currentPeriod.unmatched_site_ids.join(', ')}`);
+      }
+      if (parts.length) {
+        diag.innerHTML = `<strong>Why is this empty?</strong> ${parts.join(' · ')}`;
+        diag.style.display = 'block';
+      } else {
+        diag.style.display = 'none';
+      }
+    } else {
+      diag.style.display = 'none';
+    }
+    currentPage = 1;
+    renderPage();
+  } catch (err) {
+    showError(`Failed to load solar data: ${err.message}`);
+  } finally {
+    hideLoading();
+  }
+}
+
+function renderPage() {
+  const headers = reportType === 'monthly' ? MONTHLY_HEADERS : DAILY_HEADERS;
+  const tbody = document.getElementById('solarTableBody');
+  const total = allRows.length;
+  const numPages = Math.ceil(total / PAGE_SIZE);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = allRows.slice(start, start + PAGE_SIZE);
+  if (total === 0) {
+    tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" style="text-align:center;padding:40px;color:#9ca3af;">No solar sites found.</td></tr>`;
+    document.getElementById('paginationControls').style.display = 'none';
+    return;
+  }
+  tbody.innerHTML = pageRows.map((row, idx) => {
+    const rowId = `${row.global_id || 'row'}-${start + idx}`;
+    const cells = headers.map(h => `<td>${esc(row[h[1]])}</td>`).join('');
+    return `
+      <tr>
+        ${cells}
+        <td><button class="details-btn" onclick="toggleExpand('${rowId}', this)">View Details ▼</button></td>
+      </tr>
+      <tr id="expand-row-${rowId}" class="exp-row" style="display:none;">
+        <td colspan="${headers.length + 1}"><div id="expand-box-${rowId}"></div></td>
+      </tr>
+    `;
+  }).join('');
+  // stash rows for the expand handler
+  window._solarPageRows = pageRows;
+  renderPagination(total, numPages);
+}
+
+function renderPagination(total, numPages) {
+  const ctrl = document.getElementById('paginationControls');
+  const info = document.getElementById('paginationInfo');
+  const links = document.getElementById('paginationLinks');
+  if (numPages <= 1) { ctrl.style.display = 'none'; return; }
+  ctrl.style.display = 'flex';
+  info.textContent = `Showing page ${currentPage} of ${numPages}`;
+  const navBtn = (label, page, disabled) =>
+    disabled ? `<span class="disabled">${label}</span>` : `<a onclick="goToPage(${page})">${label}</a>`;
+  links.innerHTML =
+    navBtn('« First', 1, currentPage === 1) +
+    navBtn('Previous', currentPage - 1, currentPage === 1) +
+    `<span class="current-page">${currentPage}</span>` +
+    navBtn('Next', currentPage + 1, currentPage === numPages) +
+    navBtn('Last »', numPages, currentPage === numPages);
+}
+
+function goToPage(page) { currentPage = page; renderPage(); document.querySelector('.table-responsive')?.scrollTo({top:0, behavior:'smooth'}); }
+
+/* ------------------------------------------------------------------ *
+ * Expand / details panel
+ * - Default view: "Best available" — the aggregated summary where each
+ *   field independently uses the most recent VALID reading (backend's
+ *   extra + debug_raw_start/end_kwh).
+ * - Dropdown: lets you pick any individual raw poll from the period and
+ *   see exactly what that entry contains, including NULL/junk values,
+ *   for verifying data quality yourself.
+ * ------------------------------------------------------------------ */
+function toggleExpand(rowId, btn) {
+  const row = document.getElementById(`expand-row-${rowId}`);
+  const box = document.getElementById(`expand-box-${rowId}`);
+  if (row.style.display === 'none') {
+    row.style.display = 'table-row';
+    btn.innerHTML = 'Hide Details ▲';
+  } else {
+    row.style.display = 'none';
+    btn.innerHTML = 'View Details ▼';
+    return;
+  }
+  const idx = parseInt(rowId.split('-').pop(), 10) - (currentPage - 1) * PAGE_SIZE;
+  const data = (window._solarPageRows || [])[idx];
+  window._solarExpandData = window._solarExpandData || {};
+  window._solarExpandData[rowId] = data;
+  renderExpandBox(rowId, box, data, 'best');
+}
+
+function renderExpandBox(rowId, box, data, mode) {
+  const readings = (data && data.all_readings) || [];
+  const extra = data && data.extra;
+  if (!readings.length) {
+    box.innerHTML = `<p style="text-align:center;padding:20px;color:#9ca3af;">No raw telemetry entries found for this period.</p>`;
+    return;
+  }
+  let fieldsToShow, kwhStart, kwhEnd;
+  if (mode === 'best' || mode === undefined) {
+    fieldsToShow = extra || {};
+    kwhStart = data.debug_raw_start_kwh;
+    kwhEnd = data.debug_raw_end_kwh;
+  } else {
+    const entry = readings[parseInt(mode, 10)] || {};
+    fieldsToShow = entry;
+    kwhStart = entry.solar_energy;
+    kwhEnd = entry.solar_energy;
+  }
+  const dropdownOptions = [
+    `<option value="best" ${mode === 'best' || mode === undefined ? 'selected' : ''}>★ Best available (latest valid value per field)</option>`,
+    ...readings.map((r, i) =>
+      `<option value="${i}" ${String(mode) === String(i) ? 'selected' : ''}>${esc(r.created_at)}</option>`
+    ),
+  ].join('');
+  const kwhStartFmt = classifyRaw(kwhStart);
+  const kwhEndFmt = classifyRaw(kwhEnd);
+  const fieldRows = RAW_FIELD_LABELS
+    .filter(([key]) => key !== 'solar_energy' && key !== 'solar_rn_hrs')
+    .map(([key, label]) => {
+      const v = classifyRaw(fieldsToShow[key]);
+      return `<div class="exp-info-row"><span class="exp-label">${label}</span><span class="exp-value ${v.cls}">${esc(v.text)}</span></div>`;
+    }).join('');
+  const runHrsVal = classifyRaw(mode === 'best' || mode === undefined ? null : (readings[parseInt(mode,10)] || {}).solar_rn_hrs);
+  box.innerHTML = `
+    <div class="exp-card">
+      <div class="exp-toolbar">
+        <label for="entry-select-${rowId}">Viewing:</label>
+        <select class="entry-select" id="entry-select-${rowId}" onchange="onEntryChange('${rowId}', this.value)">
+          ${dropdownOptions}
+        </select>
+        <span class="entry-count-badge">${readings.length} entr${readings.length === 1 ? 'y' : 'ies'} in this period</span>
+      </div>
+      <div class="exp-grid">
+        <div class="exp-info-row"><span class="exp-label">Solar Energy (KWH)</span><span class="exp-value ${kwhEndFmt.cls}">${esc(kwhEndFmt.text)}</span></div>
+        ${mode === 'best' || mode === undefined
+          ? `<div class="exp-info-row"><span class="exp-label">Raw Start KWH (debug)</span><span class="exp-value ${kwhStartFmt.cls}">${esc(kwhStartFmt.text)}</span></div>
+             <div class="exp-info-row"><span class="exp-label">Raw End KWH (debug)</span><span class="exp-value ${kwhEndFmt.cls}">${esc(kwhEndFmt.text)}</span></div>`
+          : `<div class="exp-info-row"><span class="exp-label">Solar Run Hrs</span><span class="exp-value ${runHrsVal.cls}">${esc(runHrsVal.text)}</span></div>`
+        }
+        ${fieldRows}
+      </div>
+    </div>
+  `;
+}
+
+function onEntryChange(rowId, value) {
+  const box = document.getElementById(`expand-box-${rowId}`);
+  const data = (window._solarExpandData || {})[rowId];
+  renderExpandBox(rowId, box, data, value);
+}
+
+function exportReport() {
+  const p = getParams();
+  p.set('report_type', reportType);
+  window.location.href = `/export_solar_report_excel/?${p.toString()}`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  switchReport('monthly');
+});
+</script>
+{% endblock body %}

@@ -1,0 +1,695 @@
+{% extends "base.html" %}
+{% block div_class %}no-sidebar{% endblock %}
+{% block body %}
+
+<script>
+  /* Apply dark-mode before render to avoid flash — identical to status.html */
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.documentElement.classList.add('dark-mode');
+    document.body.classList.add('dark-mode');
+  }
+</script>
+
+<style>
+  /* =====================================================
+     THEME VARIABLES — same tokens as status.html
+  ===================================================== */
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark:  linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light:       #fff;
+    --card-dark:        #141f34;
+    --card-text-light:  #233344;
+    --card-text-dark:   #d5d9e4;
+    --card-border-light:#e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22,36,59,.2);
+    --box-shadow-dark:  0 2px 8px rgba(10,24,48,.12);
+  }
+
+  div.no-sidebar .sidebar       { display:none!important; }
+  div.no-sidebar .main-content  { display:flex; }
+
+  body {
+    background: var(--background-light)!important;
+    color: var(--card-text-light);
+    min-height:100vh; margin-right:10px; width:100vw!important;
+  }
+  body.dark-mode { background:var(--background-dark)!important; color:var(--card-text-dark); }
+
+  /* =====================================================
+     LOADING OVERLAY
+  ===================================================== */
+  .loading-overlay {
+    position:fixed; inset:0;
+    background:rgba(255,255,255,.95);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    z-index:9999; transition:opacity .3s ease;
+  }
+  .dark-mode .loading-overlay { background:rgba(20,31,52,.95); }
+  .loading-overlay.hidden { opacity:0; pointer-events:none; display:none; }
+
+  .loading-spinner {
+    width:50px; height:50px;
+    border:4px solid #e4e8ef;
+    border-top-color:#89C2D9;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+  }
+  .dark-mode .loading-spinner { border-color:#364665; border-top-color:#89C2D9; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .loading-text {
+    margin-top:20px; font-size:16px; font-weight:500;
+    color:var(--card-text-light);
+  }
+  .dark-mode .loading-text { color:var(--card-text-dark); }
+
+  /* =====================================================
+     LAYOUT
+  ===================================================== */
+  .main-content,
+  .flex-column,
+  .results-table-wrapper,
+  .table-responsive {
+    width:100%!important; max-width:100%!important;
+    padding:0 15px 0 10px!important; margin:0!important;
+  }
+  .main-content { padding:10px!important; transition:opacity .3s ease; }
+  .main-content.loading { opacity:0; }
+  .flex { display:flex; justify-content:space-between; }
+
+  /* =====================================================
+     HEADER
+  ===================================================== */
+  .header {
+    background:var(--card-light);
+    border:1px solid var(--card-border-light);
+    border-radius:12px; padding:25px 30px;
+    margin-bottom:25px; box-shadow:var(--box-shadow-light);
+    display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:20px;
+  }
+  .dark-mode .header {
+    background:var(--card-dark);
+    border-color:var(--card-border-dark);
+    box-shadow:var(--box-shadow-dark);
+  }
+  .header h2 { font-size:24px; font-weight:600; margin:0 0 15px; color:var(--card-text-light); }
+  .dark-mode .header h2 { color:var(--card-text-dark); }
+
+  /* =====================================================
+     KPI BUTTONS
+  ===================================================== */
+  .kpi-filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .kpi-btn {
+    background:#A9D6E5; color:var(--card-text-light);
+    border:none; padding:5px 12px; border-radius:20px;
+    font-size:.75rem; font-weight:500; cursor:pointer;
+    transition:all .3s; display:flex; align-items:center; gap:8px;
+  }
+  .kpi-btn:hover, .kpi-btn.active { background:#89C2D9; color:#fff; }
+  .dark-mode .kpi-btn { background:#364665; color:var(--card-text-dark); }
+  .dark-mode .kpi-btn:hover, .dark-mode .kpi-btn.active { background:#89C2D9; color:#fff; }
+  .kpi-row-label { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:#888; margin:6px 0 4px; }
+  .dark-mode .kpi-row-label { color:#9ca3af; }
+
+  /* =====================================================
+     FILTER BAR (shared filters.html + our own extra row)
+  ===================================================== */
+  .filter-bar {
+    background:var(--card-light); border:1px solid var(--card-border-light);
+    border-radius:12px; padding:20px; display:flex;
+    flex-wrap:wrap; gap:15px; margin-bottom:20px;
+    box-shadow:var(--box-shadow-light);
+  }
+  body.dark-mode .filter-bar {
+    background:var(--card-dark); border-color:var(--card-border-dark);
+    box-shadow:var(--box-shadow-dark);
+  }
+  .filter-group { display:flex; flex-direction:column; flex:1; min-width:140px; }
+  .filter-label {
+    font-weight:500; font-size:12px; margin-bottom:8px;
+    color:#666; text-transform:uppercase; letter-spacing:.5px;
+  }
+  body.dark-mode .filter-label { color:#e5e5e5; }
+  .filter-select, .filter-input {
+    background:#f1f5f9; color:var(--card-text-light);
+    border:1px solid var(--card-border-light);
+    border-radius:8px; padding:10px 12px; font-size:14px; width:100%;
+  }
+  body.dark-mode .filter-select, body.dark-mode .filter-input {
+    background:#364665; color:var(--card-text-dark);
+    border:1px solid var(--card-border-dark);
+  }
+  .filter-select:focus, .filter-input:focus { outline:2px solid #89C2D9; border-color:transparent; }
+  .search-button {
+    background:#89C2D9; color:#fff; font-weight:600;
+    border:none; border-radius:8px; padding:10px 20px;
+    cursor:pointer; height:fit-content; align-self:flex-end; transition:background .2s;
+  }
+  .search-button:hover { background:#61A5C2; }
+  .search-button.secondary { background:#94a3b8; }
+  .search-button.secondary:hover { background:#7c8ba1; }
+
+  /* =====================================================
+     TABLE
+  ===================================================== */
+  .results-table-wrapper {
+    background:var(--card-light); border:1px solid var(--card-border-light);
+    border-radius:12px; padding:0; overflow:hidden;
+    box-shadow:var(--box-shadow-light);
+  }
+  body.dark-mode .results-table-wrapper {
+    background:var(--card-dark); border-color:var(--card-border-dark);
+    box-shadow:var(--box-shadow-dark);
+  }
+  .table-header { padding:20px 25px; border-bottom:1px solid var(--card-border-light); }
+  .dark-mode .table-header { border-bottom-color:var(--card-border-dark); }
+  .table-header h3 { font-size:18px; font-weight:600; margin:0; color:var(--card-text-light); }
+  .dark-mode .table-header h3 { color:var(--card-text-dark); }
+
+  .table-responsive { max-height:65vh; overflow-y:auto; overflow-x:auto; position:relative; }
+  .results-table { width:100%!important; table-layout:auto; border-collapse:separate; border-spacing:0; }
+  .results-table th, .results-table td {
+    padding:14px 15px; text-align:left;
+    border-bottom:1px solid var(--card-border-light);
+    vertical-align:top;
+  }
+  body.dark-mode .results-table th,
+  body.dark-mode .results-table td { border-bottom-color:var(--card-border-dark); }
+  .results-table thead th {
+    position:sticky; top:0; z-index:20;
+    font-weight:600; font-size:12px; text-transform:uppercase;
+    letter-spacing:.5px; background:#A9D6E5;
+    color:var(--card-text-light);
+    box-shadow:inset 0 -1px 0 var(--card-border-light);
+  }
+  body.dark-mode .results-table thead th {
+    background:#364665; color:var(--card-text-dark);
+    box-shadow:inset 0 -1px 0 var(--card-border-dark);
+  }
+  .results-table tbody tr:last-child td { border-bottom:none; }
+  .results-table tbody tr:hover { background:rgba(137,194,217,.1); }
+
+  /* Status badges */
+  .badge { display:inline-block; padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .badge-sent    { background:#dcfce7; color:#15803d; }
+  .badge-pending { background:#fef3c7; color:#92400e; }
+  .badge-failed  { background:#fee2e2; color:#b91c1c; }
+  .dark-mode .badge-sent    { background:#14532d; color:#86efac; }
+  .dark-mode .badge-pending { background:#78350f; color:#fde68a; }
+  .dark-mode .badge-failed  { background:#7f1d1d; color:#fca5a5; }
+
+  /* Message cell */
+  .msg-toggle-btn {
+    margin-top:4px; background:none; border:none; color:#89C2D9;
+    cursor:pointer; font-size:12px; font-weight:600; padding:0;
+  }
+  .msg-toggle-btn:hover { text-decoration:underline; }
+  .exp-row { background:#f8fafc; }
+  .dark-mode .exp-row { background:#1a2332; }
+  .exp-message-box {
+    background:#fff; padding:16px 20px; border-radius:10px;
+    margin:10px; white-space:pre-wrap; line-height:1.6; font-size:14px;
+    box-shadow:0 2px 12px rgba(0,0,0,.06);
+  }
+  .dark-mode .exp-message-box { background:#18243a; color:#d5d9e4; box-shadow:0 2px 12px rgba(0,0,0,.3); }
+
+  /* =====================================================
+     PAGINATION
+  ===================================================== */
+  .pagination-controls {
+    display:flex; justify-content:space-between;
+    align-items:center; padding:20px 25px;
+  }
+  .pagination-info { font-size:12px; color:#666; }
+  body.dark-mode .pagination-info { color:#e5e5e5; }
+  .pagination-links a, .pagination-links span {
+    padding:8px 16px; margin:0 4px;
+    border:1px solid var(--card-border-light);
+    border-radius:8px; text-decoration:none;
+    color:var(--card-text-light); background:var(--card-light);
+    transition:background .2s; font-size:12px; cursor:pointer;
+    display:inline-block;
+  }
+  body.dark-mode .pagination-links a,
+  body.dark-mode .pagination-links span {
+    border-color:var(--card-border-dark);
+    color:var(--card-text-dark); background:var(--card-dark);
+  }
+  .pagination-links a:hover { background:rgba(137,194,217,.1); }
+  .pagination-links .current-page { background:#89C2D9; color:#fff; border-color:#89C2D9; }
+  .pagination-links .disabled { color:#9ca3af; background:#f3f4f6; cursor:not-allowed; }
+  body.dark-mode .pagination-links .disabled { color:#4b5563; background:#374151; }
+
+  /* =====================================================
+     BUTTONS
+  ===================================================== */
+  .back-link {
+    display:inline-flex; align-items:center;
+    background:#89C2D9; color:#fff!important;
+    padding:10px 20px; border:none; font-size:1rem;
+    font-weight:500; border-radius:6px; text-decoration:none;
+    cursor:pointer; transition:background .3s; margin-bottom:25px;
+  }
+  .back-link:hover { background:#61A5C2; }
+
+  .export-btn {
+    background:#5B9BD5; color:#fff!important; border:none;
+    padding:10px 20px; border-radius:8px; font-size:.9rem;
+    font-weight:500; cursor:pointer; transition:all .3s;
+    display:inline-flex; align-items:center; gap:8px;
+    text-decoration:none; box-shadow:0 2px 4px rgba(91,155,213,.2);
+    margin-bottom:22px;
+  }
+  .export-btn:hover { background:#4A8BBE; transform:translateY(-1px); }
+
+  .api-error-banner {
+    background:#fee2e2; border:1px solid #fca5a5;
+    color:#991b1b; border-radius:8px; padding:14px 20px;
+    margin-bottom:20px; display:none; font-weight:500;
+  }
+  .dark-mode .api-error-banner { background:#7f1d1d; border-color:#f87171; color:#fca5a5; }
+</style>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Loading Telegram messages...</div>
+</div>
+
+<main class="main-content loading" id="mainContent">
+  <div class="flex-column">
+
+    <!-- Shared filter bar (site/state/district/cluster/imei/global_id) -->
+    {% include "filters/filters.html" %}
+
+    <!-- Extra message-specific filters -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label class="filter-label">Number</label>
+        <input type="text" id="filter-number" class="filter-input" placeholder="Mobile / Chat ID">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Search (alarm / message)</label>
+        <input type="text" id="filter-search" class="filter-input" placeholder="Search text">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Date From</label>
+        <input type="date" id="filter-date-from" class="filter-input">
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Date To</label>
+        <input type="date" id="filter-date-to" class="filter-input">
+      </div>
+      <button class="search-button" id="msgSearchBtn">Apply</button>
+      <button class="search-button secondary" id="msgResetBtn">Clear</button>
+    </div>
+
+    <!-- Error banner -->
+    <div class="api-error-banner" id="apiErrorBanner"></div>
+
+    <!-- Header -->
+    <div class="top-header-section">
+      <div class="header flex">
+        <div>
+          <h2>Telegram Message Report</h2>
+
+          <div class="kpi-row-label">Status</div>
+          <div class="kpi-filters">
+            <button class="kpi-btn active" id="btnStAll" onclick="applyStatusFilter('')">
+              All (<span id="totalCount">—</span>)
+            </button>
+            <button class="kpi-btn" id="btnStSent" onclick="applyStatusFilter('sent')">
+              Sent (<span id="sentCount">—</span>)
+            </button>
+            <button class="kpi-btn" id="btnStPending" onclick="applyStatusFilter('pending')">
+              Pending (<span id="pendingCount">—</span>)
+            </button>
+            <button class="kpi-btn" id="btnStFailed" onclick="applyStatusFilter('failed')">
+              Failed (<span id="failedCount">—</span>)
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:15px;align-items:center;">
+          <button class="export-btn" onclick="exportMessagesCSV()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Export CSV
+          </button>
+
+          <a href="#" class="back-link" id="backToDashboard">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 18 18" style="margin-right:7px">
+              <path d="M12 15l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages Table -->
+    <div class="results-table-wrapper">
+      <div class="table-header"><h3>Telegram Message Log</h3></div>
+      <div class="table-responsive">
+        <table class="results-table" id="msgTable">
+          <thead>
+            <tr>
+              <th>Time</th><th>Site ID</th><th>Site Name</th>
+              <th>IMEI</th><th>Employee</th><th>Number</th><th>Alarm</th><th>Message</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="msgTableBody">
+            <tr><td colspan="9" style="text-align:center;padding:40px;color:#9ca3af;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-controls" id="paginationControls" style="display:none;">
+        <div class="pagination-info" id="paginationInfo"></div>
+        <div class="pagination-links" id="paginationLinks"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+/* ==========================================================
+   STATE
+========================================================== */
+let currentPage   = 1;
+const PAGE_SIZE   = 20;
+let currentStatus = '';   // '' | 'sent' | 'pending' | 'failed'
+let lastKpi       = { total:0, sent:0, pending:0, failed:0 };
+let numPages      = 1;
+
+/* ==========================================================
+   UTILITIES
+========================================================== */
+function getFilterParams() {
+  const p = new URLSearchParams();
+  const g = id => document.getElementById(id);
+
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+  } catch {}
+
+  const addWithFallback = (key, el, savedKey) => {
+    const val = (el && el.value) || (saved && saved[savedKey]) || '';
+    if (val) p.set(key, val);
+  };
+
+  // shared filters.html fields
+  addWithFallback('site_id',     g('filter-site-id'),       'site_id');
+  addWithFallback('site_name',   g('filter-site-name'),     'site_name');
+  addWithFallback('imei',        g('filter-imei'),          'imei');
+  addWithFallback('global_id',   g('filter-global-id'),     'global_id');
+  addWithFallback('state_id',    g('filter-state'),         'state_id');
+  addWithFallback('district_id', g('filter-district'),      'district_id');
+  addWithFallback('cluster_id',  g('filter-cluster'),       'cluster_id');
+  addWithFallback('ctmids',      g('client-ctmids-hidden'), 'client_ctmids');
+
+  // extra fields
+  const number   = g('filter-number')?.value.trim();
+  const search   = g('filter-search')?.value.trim();
+  const dateFrom = g('filter-date-from')?.value;
+  const dateTo   = g('filter-date-to')?.value;
+  if (number)   p.set('number', number);
+  if (search)   p.set('search', search);
+  if (dateFrom) p.set('date_from', dateFrom);
+  if (dateTo)   p.set('date_to', dateTo);
+
+  if (currentStatus) p.set('status', currentStatus);
+
+  p.set('page', currentPage);
+  p.set('page_size', PAGE_SIZE);
+
+  return p;
+}
+
+function showError(msg) {
+  const el = document.getElementById('apiErrorBanner');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideError() {
+  document.getElementById('apiErrorBanner').style.display = 'none';
+}
+function showLoading() {
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+  document.getElementById('mainContent').classList.add('loading');
+}
+function hideLoading() {
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').classList.add('hidden');
+    document.getElementById('mainContent').classList.remove('loading');
+  }, 300);
+}
+function esc(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function escNl(str) {
+  return esc(str).replace(/\n/g, '<br>');
+}
+
+/* ==========================================================
+   API CALL
+========================================================== */
+async function fetchMessages() {
+  showLoading();
+  hideError();
+
+  const params = getFilterParams();
+  const url    = `/api/message-report/?${params.toString()}`;
+
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+
+    if (res.status === 401) {
+      window.location.href = '/';
+      return;
+    }
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+    const data = await res.json();
+
+    lastKpi     = data.kpi || lastKpi;
+    numPages    = data.num_pages || 1;
+    currentPage = data.page || 1;
+
+    populateStateDropdown(data.states || []);
+    renderKpi();
+    renderTable(data.messages || []);
+    renderPagination(data.total || 0, numPages);
+
+  } catch (err) {
+    showError(`Failed to load messages: ${err.message}`);
+  } finally {
+    hideLoading();
+  }
+}
+
+/* ==========================================================
+   STATE DROPDOWN (from filters.html, values scoped by API)
+========================================================== */
+function populateStateDropdown(states) {
+  const sel = document.getElementById('filter-state');
+  if (!sel) return;
+
+  const current = sel.value;
+  while (sel.options.length > 1) sel.remove(1);
+
+  states.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.state_id;
+    opt.textContent = s.state_name;
+    sel.appendChild(opt);
+  });
+
+  if (current && Array.from(sel.options).some(o => o.value == current)) {
+    sel.value = current;
+  }
+}
+
+/* ==========================================================
+   KPI
+========================================================== */
+function renderKpi() {
+  document.getElementById('totalCount').textContent   = lastKpi.total;
+  document.getElementById('sentCount').textContent    = lastKpi.sent;
+  document.getElementById('pendingCount').textContent = lastKpi.pending;
+  document.getElementById('failedCount').textContent  = lastKpi.failed;
+
+  ['btnStAll','btnStSent','btnStPending','btnStFailed'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const stMap = { '':'btnStAll', 'sent':'btnStSent', 'pending':'btnStPending', 'failed':'btnStFailed' };
+  document.getElementById(stMap[currentStatus]).classList.add('active');
+}
+
+/* ==========================================================
+   TABLE RENDER
+========================================================== */
+function renderTable(messages) {
+  const tbody = document.getElementById('msgTableBody');
+
+  if (!messages.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:40px;color:#9ca3af;">No messages found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = messages.map(m => {
+    const rowId = m.id;
+    const stClass = m.send_status === 1 ? 'badge-sent' : (m.send_status === 2 ? 'badge-failed' : 'badge-pending');
+    const stBadge = `<span class="badge ${stClass}">${esc(m.status_label)}</span>`;
+
+    return `
+      <tr>
+        <td>${esc(m.create_dt) || '-'}</td>
+        <td>${esc(m.site_id)}</td>
+        <td>${esc(m.site_name)}</td>
+        <td>${esc(m.imei)}</td>
+        <td>${esc(m.employee_name) || '-'}</td>
+        <td>${esc(m.number)}</td>
+        <td>${esc(m.alarm_name)}</td>
+        <td>
+          <button class="msg-toggle-btn" onclick="toggleMessage('${rowId}', this)">View</button>
+        </td>
+        <td>${stBadge}</td>
+      </tr>
+      <tr id="exp-row-${rowId}" class="exp-row" style="display:none;">
+        <td colspan="9"><div class="exp-message-box">${escNl(m.message) || '-'}</div></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function toggleMessage(rowId, btn) {
+  const row = document.getElementById(`exp-row-${rowId}`);
+  if (row.style.display === 'none') {
+    row.style.display = 'table-row';
+    btn.textContent = 'Hide';
+  } else {
+    row.style.display = 'none';
+    btn.textContent = 'View';
+  }
+}
+
+/* ==========================================================
+   PAGINATION (server-side)
+========================================================== */
+function renderPagination(total, numPagesArg) {
+  const ctrl  = document.getElementById('paginationControls');
+  const info  = document.getElementById('paginationInfo');
+  const links = document.getElementById('paginationLinks');
+
+  if (numPagesArg <= 1) { ctrl.style.display = 'none'; return; }
+
+  ctrl.style.display = 'flex';
+  info.textContent   = `Showing page ${currentPage} of ${numPagesArg} (${total} messages)`;
+
+  const navBtn = (label, page, disabled) =>
+    disabled
+      ? `<span class="disabled">${label}</span>`
+      : `<a onclick="goToPage(${page})">${label}</a>`;
+
+  let html = '';
+  html += navBtn('« First',  1,               currentPage === 1);
+  html += navBtn('Previous', currentPage - 1, currentPage === 1);
+  html += `<span class="current-page">${currentPage}</span>`;
+  html += navBtn('Next',     currentPage + 1, currentPage === numPagesArg);
+  html += navBtn('Last »',   numPagesArg,     currentPage === numPagesArg);
+
+  links.innerHTML = html;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  fetchMessages();
+  document.querySelector('.table-responsive')?.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ==========================================================
+   FILTERS
+========================================================== */
+function applyStatusFilter(status) {
+  currentStatus = status;
+  currentPage = 1;
+  fetchMessages();
+}
+
+function setupFilterForm() {
+  const filterForm = document.getElementById('filterForm');
+  const searchBtn  = document.querySelector('.btn-search');
+  const resetBtn   = document.querySelector('.btn-reset');
+
+  if (filterForm) {
+    filterForm.submit = function () {};
+  }
+
+  searchBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    currentPage = 1;
+    fetchMessages();
+  });
+
+  resetBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    filterForm?.reset();
+    currentPage = 1;
+    fetchMessages();
+  });
+
+  document.getElementById('msgSearchBtn')?.addEventListener('click', e => {
+    e.preventDefault();
+    currentPage = 1;
+    fetchMessages();
+  });
+
+  document.getElementById('msgResetBtn')?.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('filter-number').value = '';
+    document.getElementById('filter-search').value = '';
+    document.getElementById('filter-date-from').value = '';
+    document.getElementById('filter-date-to').value = '';
+    currentPage = 1;
+    fetchMessages();
+  });
+}
+
+/* ==========================================================
+   EXPORT CSV (full filtered set, not just the current page)
+========================================================== */
+function exportMessagesCSV() {
+  const p = getFilterParams();
+  p.delete('page');
+  p.delete('page_size');
+  window.location.href = `/export-messages-csv/?${p.toString()}`;
+}
+
+document.getElementById('backToDashboard')?.addEventListener('click', e => {
+  e.preventDefault();
+  window.location.href = '/index/';
+});
+
+/* ==========================================================
+   BOOTSTRAP
+========================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  setupFilterForm();
+  fetchMessages();
+});
+</script>
+
+{% endblock body %}

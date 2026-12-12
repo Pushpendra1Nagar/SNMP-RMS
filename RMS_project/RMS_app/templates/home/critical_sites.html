@@ -1,0 +1,505 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block div_class %}container-fluid{% endblock %}
+
+{% block body %}
+
+<!-- Remixicon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.min.css" />
+<style>
+    /* (Keep all existing styles exactly as they are – unchanged) */
+    :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #fff;
+        --card-dark: #141f34;
+        --card-text-light: #233344;
+        --card-text-dark: #d5d9e4;
+        --card-border-light: #e4e8ef;
+        --card-border-dark: #364665;
+        --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+        --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+        --chart-box-light: #fff;
+        --chart-box-dark: #18243a;
+        --chart-border-light: #e4e8ef;
+        --chart-border-dark: #364665;
+    }
+    body.dark-mode { background: var(--background-dark); }
+    body { background: var(--background-light); margin:20px; font-family: Arial, sans-serif; color: #333; }
+    .main-content {
+        margin-left: 72px;
+        margin-top: 1px;
+        width: 100%;
+        max-width: calc(100vw - 72px);
+        transition: margin-left 0.3s;
+        background: var(--background-light);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+    }
+    .sidebar:hover ~ .main-content {
+        margin-left: 260px;
+        max-width: calc(100vw - 260px);
+    }
+    .dark-mode .main-content { background: var(--background-dark); }
+    .content-wrapper { min-height: 100vh; }
+    .page-header {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        color: var(--card-text-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .page-header { background: var(--card-dark); color: var(--card-text-dark); border: 1px solid var(--card-border-dark); }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+    .stat-card {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .dark-mode .stat-card { background: var(--card-dark); border: 1px solid #364665; }
+    
+    .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #012A4A;
+        margin-bottom: 5px;
+    }
+    .dark-mode .stat-value { color: #A9D6E5; }
+    .stat-label {
+        font-size: 14px;
+        color: #000;
+    }
+    .dark-mode .stat-label { color: #fff; }
+    
+    .sites-table-container {
+        background: var(--card-light);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .dark-mode .sites-table-container { background: var(--card-dark); border: 1px solid #364665; }
+    
+    .table-header {
+        padding: 20px 25px;
+        color: #000;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .dark-mode .table-header { color: #fff; border-bottom: 1px solid #364665; }
+    
+    .sites-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+    }
+    .sites-table th,
+    .sites-table td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #e0e0e0;
+        white-space: normal;
+        word-break: break-word;
+    }
+    .dark-mode .sites-table th,
+    .dark-mode .sites-table td { border-bottom: 1px solid #364665; background: #1a2742; color: #fff; }
+    
+    .sites-table th {
+        background: #f5f5f5;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+    .dark-mode .sites-table th { background: #1a2742; color: #fff; }
+
+    .voltage-critical {
+        color: #d32f2f;
+        font-weight: bold;
+    }
+    .badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+    .badge-bsc { background: #ffebee; color: #d32f2f; }
+    .badge-hub { background: #fff3e0; color: #f57c00; }
+    .badge-notified { background: #e8f5e9; color: #388e3c; }
+    .badge-pending { background: #fff8e1; color: #f57f17; }
+    
+    .alarm-list {
+        max-height: 100px;
+        overflow-y: auto;
+        font-size: 11px;
+    }
+    .alarm-item {
+        padding: 3px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .dark-mode .alarm-item { border-bottom: 1px solid #364665; }
+    
+    .action-btn {
+        background: #2196f3;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 11px;
+        cursor: pointer;
+        margin: 2px;
+        white-space: nowrap;
+    }
+    .action-btn:hover { background: #1976d2; }
+
+    /* Loading Overlay */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    .loading-overlay.active { display: flex; }
+    .loading-spinner { text-align: center; color: white; }
+    .spinner {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid #2196f3;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1100px) {
+        .main-content { margin-left: 72px; max-width: calc(100vw - 72px); }
+        .stats-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; }
+        .stat-value { font-size: 26px; }
+        .stat-label { font-size: 13px; }
+        .sites-table { min-width: 620px; }
+        .sites-table th, .sites-table td { padding: 12px 10px; font-size: 13px; }
+    }
+
+    @media (max-width: 700px) {
+        .main-content { margin-left: 0 !important; max-width: 100% !important; }
+        .sidebar:hover ~ .main-content { margin-left: 0 !important; max-width: 100% !important; }
+        .stats-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+        .stat-value { font-size: 22px; }
+        .stat-label { font-size: 12px; }
+        .sites-table { min-width: 480px; }
+        .sites-table th, .sites-table td { font-size: 12px; padding: 10px 8px; }
+        .sites-table th:nth-child(10), .sites-table td:nth-child(10) {
+            display: flex; flex-direction: column; gap: 6px; white-space: normal; padding: 10px 8px;
+        }
+        .action-btn { font-size: 10px; padding: 5px 10px; margin: 2px 0; }
+        .alarm-list { max-height: 90px; font-size: 10px; }
+    }
+
+    @media (max-width: 500px) {
+        .page-header { padding: 15px; margin-bottom: 15px; }
+        .page-header h2 { font-size: 1.2rem; margin-bottom: 8px; }
+        .stats-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+        .stat-value { font-size: 18px; }
+        .stat-label { font-size: 11px; }
+        .sites-table { min-width: 350px; }
+        .sites-table th, .sites-table td { font-size: 11px; padding: 8px 6px; }
+        .badge { padding: 3px 7px; font-size: 9px; }
+        .alarm-list { max-height: 70px; font-size: 9px; }
+        .sites-table th:nth-child(10), .sites-table td:nth-child(10) { padding: 8px 6px; gap: 4px; }
+        .action-btn { font-size: 9px; padding: 4px 8px; margin: 2px 0; }
+    }
+
+    .sites-table-container > div { overflow-x: auto; }
+</style>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading critical sites...</p>
+    </div>
+</div>
+
+<main class="main-content">
+    {% include "filters/filters.html" %}
+    <div class="page-header">
+        <h2 style="margin-bottom: 10px;">{{ category }}</h2>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="totalSites">-</div>
+            <div class="stat-label">Critical Sites</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="sitesCount">-</div>
+            <div class="stat-label">Requiring Action</div>
+        </div>
+    </div>
+
+    <div class="sites-table-container">
+        <div class="table-header">
+            <h3>Site Details</h3>
+            <div>
+                <button class="action-btn" onclick="exportData()"><i class="ri-chat-download-line"></i> Export CSV</button>
+                <button class="action-btn" onclick="refreshData()"><i class="ri-refresh-line"></i> Refresh</button>
+            </div>
+        </div>
+        <div>
+            <table class="sites-table">
+                <thead>
+                    <tr>
+                        <th>Site ID</th>
+                        <th>Site Name</th>
+                        <th>Location</th>
+                        <th>Battery Voltage</th>
+                        <th>Signal</th>
+                        <th>Type</th>
+                        <th>Last Update</th>
+                        <th>Recent Alarms</th>
+                        <th>Notifications</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="sites-table-body">
+                    <tr><td colspan="10" style="text-align: center; padding: 40px; color: #999;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+let filterApplied = false;
+let sitesData = []; // Will hold fetched sites for export
+
+document.addEventListener("DOMContentLoaded", function () {
+    // Load data from API
+    loadCriticalSites();
+    
+    // Initialize filter handling
+    initializeFilters();
+});
+
+function showLoading() {
+    document.getElementById('loadingOverlay').classList.add('active');
+}
+
+function hideLoading() {
+    document.getElementById('loadingOverlay').classList.remove('active');
+}
+
+function downloadAlarms(imei) {
+    showLoading();
+    window.location.href = `/historical-alarms/`;
+}
+
+function refreshData() {
+    showLoading();
+    location.reload();
+}
+
+// ---------- NEW: Load data from API ----------
+async function loadCriticalSites() {
+    showLoading();
+    const params = new URLSearchParams(window.location.search);
+    const apiUrl = `/api/critical-sites/?${params.toString()}`;
+    
+    try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        
+        // Update stats
+        document.getElementById('totalSites').textContent = data.total_sites;
+        document.getElementById('sitesCount').textContent = data.sites.length;
+        
+        // Store for export
+        sitesData = data.sites;
+        
+        // Build table rows
+        const tbody = document.getElementById('sites-table-body');
+        if (data.sites.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px; color: #999;">No critical sites found</td></tr>';
+            hideLoading();
+            return;
+        }
+        
+        let html = '';
+        data.sites.forEach(site => {
+            // Format location
+            const location = `${site.state_name || 'N/A'}<br><small>${site.district_name || ''} - ${site.cluster_name || ''}</small>`;
+            
+            // Format alarms
+            let alarmsHtml = '';
+            if (site.recent_alarms && site.recent_alarms.length > 0) {
+                alarmsHtml = '<div class="alarm-list">';
+                site.recent_alarms.forEach(alarm => {
+                    alarmsHtml += `<div class="alarm-item">${alarm.alarm_name}</div>`;
+                });
+                alarmsHtml += '</div>';
+            } else {
+                alarmsHtml = '<span style="color: #999;">No recent alarms</span>';
+            }
+            
+            // Notifications
+            const l1Notify = site.l1_notified ? 
+                '<span class="badge badge-notified">L1 ✓</span>' : 
+                '<span class="badge badge-pending">L1 Pending</span>';
+            
+            // Type badge
+            const typeBadge = site.is_bsc_hub ? '<span class="badge badge-bsc">BSC/HUB</span>' : '';
+            
+            // Last update
+            const lastUpdate = site.last_update ? new Date(site.last_update).toLocaleString() : 'N/A';
+            
+            html += `
+                <tr>
+                    <td><strong>${site.site_id}</strong></td>
+                    <td>${site.site_name}</td>
+                    <td>${location}</td>
+                    <td><span class="voltage-critical">${site.battery_v}V</span></td>
+                    <td>${site.signal_strength || 'N/A'}</td>
+                    <td>${typeBadge}</td>
+                    <td>${lastUpdate}</td>
+                    <td>${alarmsHtml}</td>
+                    <td>${l1Notify}</td>
+                    <td>
+                        <button class="action-btn view-details-btn" data-imei="${site.imei}">View</button>
+                        <button class="action-btn" onclick="downloadAlarms('${site.imei}')">Alarms</button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+        
+        // Re-attach view details button listeners
+        document.querySelectorAll('.view-details-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const imei = this.getAttribute('data-imei');
+                showLoading();
+                window.location.href = `/single_site_detail/${imei}`;
+            });
+        });
+        
+        hideLoading();
+    } catch (error) {
+        document.getElementById('sites-table-body').innerHTML = 
+            `<tr><td colspan="10" style="color:red; text-align:center;">Error loading data: ${error.message}</td></tr>`;
+        hideLoading();
+    }
+}
+
+// ---------- Export function (uses fetched data) ----------
+function exportData() {
+    if (sitesData.length === 0) {
+        alert('No data to export');
+        return;
+    }
+    
+    let csvContent = "Site ID,Site Name,State,District,Cluster,Battery Voltage,Signal Strength,Type,Last Update,L1 Notified\n";
+    
+    sitesData.forEach(site => {
+        const state = site.state_name || 'N/A';
+        const district = site.district_name || '';
+        const cluster = site.cluster_name || '';
+        const voltage = site.battery_v ? site.battery_v + 'V' : '';
+        const signal = site.signal_strength || 'N/A';
+        const siteType = site.is_bsc_hub ? 'BSC/HUB' : 'Normal';
+        const lastUpdate = site.last_update ? new Date(site.last_update).toLocaleString() : '';
+        const l1Notified = site.l1_notified ? 'Yes' : 'No';
+        
+        csvContent += `"${site.site_id}","${site.site_name}","${state}","${district}","${cluster}","${voltage}","${signal}","${siteType}","${lastUpdate}","${l1Notified}"\n`;
+    });
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    
+    link.setAttribute('href', url);
+    link.setAttribute('download', `critical_sites_${new Date().toISOString().slice(0,10)}.csv`);
+    link.style.visibility = 'hidden';
+    
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// ---------- Filter handling (unchanged) ----------
+function initializeFilters() {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.toString()) {
+        filterApplied = true;
+    }
+    
+    document.addEventListener('filtersChanged', function() {
+        if (!filterApplied) {
+            console.log('Filters changed, applying to critical sites...');
+            applyFilters();
+        }
+    });
+    
+    if (!filterApplied) {
+        const savedFilters = JSON.parse(localStorage.getItem('persistentFilters'));
+        if (savedFilters && Object.keys(savedFilters).length > 0) {
+            setTimeout(function() {
+                applyFilters();
+            }, 500);
+        }
+    }
+}
+
+function applyFilters() {
+    if (filterApplied) return;
+
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    const params = new URLSearchParams();
+
+    const keyMap = {
+        state_id:      'state_id',
+        district_id:   'district_id',
+        cluster_id:    'cluster_id',
+        site_id:       'site_id',
+        imei:          'imei',
+        site_name:     'site_name',
+        global_id:     'global_id',
+        client_ctmids: 'ctmids',   // <-- translate localStorage key to the API's expected param name
+    };
+
+    Object.entries(keyMap).forEach(([savedKey, paramKey]) => {
+        if (savedFilters[savedKey]) {
+            params.append(paramKey, savedFilters[savedKey]);
+        }
+    });
+
+    if (params.toString()) {
+        filterApplied = true;
+        showLoading();
+        window.location.href = `/critical-sites/?${params.toString()}`;
+    }
+}
+</script>
+{% endblock %}

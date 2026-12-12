@@ -1,0 +1,993 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  :root {
+    /* Your base tokens (kept) */
+    --background-light: #c5d4ee;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+
+    /* Two-color palette */
+    --brand-navy: #0c4a6e;
+    --brand-sky:  #60a5fa;
+
+    /* Derived neutrals for chart tracks (no extra brand colors) */
+    --track-light: rgba(12, 74, 110, 0.14);
+    --track-dark:  rgba(96, 165, 250, 0.22);
+
+    /* Spacing */
+    --gap: 16px;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--background-light) ; font-family: Arial, sans-serif; color: #333; }
+  body.dark-mode { background: var(--background-dark); }
+
+
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  gap: var(--gap);
+  margin-bottom: 16px;
+}
+
+  .main-content {
+    margin-left: 72px;
+    width: 100%;
+    max-width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  .sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    max-width: calc(100vw - 260px);
+  }
+  .dark-mode .main-content { background: var(--background-dark); }
+
+
+  /* Header */
+  .header {
+    background: var(--card-light);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--box-shadow-light);
+    margin-bottom: 16px;
+    border: 1px solid var(--card-border-light);
+  }
+  .dark-mode .header {
+    background: var(--card-dark);
+    border: 1px solid var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+  .header-top {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .header h2 { font-size: 22px; font-weight: 600; }
+  .subtle { font-size: 12px; color: #6f7d91; }
+  .dark-mode .subtle { color: #a8b4c6; }
+
+  /* Segment control and selects */
+  .seg {
+    display: inline-flex; padding: 4px; border-radius: 999px;
+    background: #eef6ff; border: 1px solid var(--card-border-light);
+  }
+  .dark-mode .seg { background: #0f1a2c; border-color: var(--card-border-dark); }
+  .seg button {
+    border: 0; background: transparent; padding: 8px 14px; border-radius: 999px;
+    font-size: 12px; cursor: pointer; color: var(--brand-navy);
+  }
+  .seg button.active { background: var(--brand-navy); color: #fff; }
+
+  .period-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .period-controls select {
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; border: 1px solid var(--card-border-light);
+    background: #fff; color: var(--card-text-light);
+  }
+  .dark-mode .period-controls select {
+    background: #0f1a2c; color: var(--card-text-dark); border-color: var(--card-border-dark);
+  }
+  .last-updated { font-size: 12px; color: #6f7d91; margin-top: 6px; }
+  .dark-mode .last-updated { color: #a8b4c6; }
+
+  /* KPI grid (aligned heights) */
+  .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap);
+}
+
+
+  .kpi-card {
+    min-height: 110px;
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: var(--radius);
+    box-shadow: var(--box-shadow-light);
+    padding: 14px;
+    display: grid; align-content: center; gap: 6px;
+    margin-right: 12px;
+  }
+  .dark-mode .kpi-card {
+    background: var(--card-dark);
+    border: 1px solid var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+  .kpi-title { font-size: 12px; color: #6f7d91; }
+  .dark-mode .kpi-title { color: #a8b4c6; }
+  .kpi-value { font-size: 26px; font-weight: 700; color: var(--brand-navy); }
+  .dark-mode .kpi-value { color: var(--brand-sky); }
+  .kpi-sub { font-size: 12px; color: #8a98ad; }
+  .dark-mode .kpi-sub { color: #a8b4c6; }
+
+  /* Analytics cards grid (Switched to a simpler 3-column grid) */
+ .card-grid {
+  display: block; /* Changed from grid to block */
+  gap: var(--gap);
+}
+
+  .analytics-card {
+  background: var(--card-light);
+  border: 1px solid var(--card-border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--box-shadow-light);
+  overflow: hidden;
+  display: none; /* Hide all cards by default */
+  flex-direction: column;
+  min-height: 340px;
+}
+
+.analytics-card.active {
+  display: flex; /* Show only active card */
+}
+  .dark-mode .analytics-card {
+    background: var(--card-dark);
+    border: 1px solid var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-bottom: 1px solid var(--card-border-light);
+  }
+  .dark-mode .card-head { border-bottom: 1px solid var(--card-border-dark); }
+  .card-head h3 { font-size: 14px; font-weight: 600; }
+  .card-body { padding: 14px; flex: 1; display: grid; align-items: center; }
+
+  .analytics-card.is-clickable {
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  }
+  .analytics-card.is-clickable:hover {
+    transform: translateY(-2px);
+    border-color: var(--brand-sky);
+  }
+  .analytics-card.is-clickable:focus-visible {
+    outline: 2px solid var(--brand-sky);
+    outline-offset: 2px;
+  }
+
+  /* Chart pieces (two colors only) */
+  .ring-wrap { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .progress-ring {
+    --size: 140px; --thickness: 14px; --fill: var(--brand-sky);
+    width: var(--size); height: var(--size); border-radius: 50%;
+    background:
+      radial-gradient(closest-side, var(--card-light) calc(50% - var(--thickness)), transparent 0 99.9%, transparent 0),
+      conic-gradient(var(--fill) calc(var(--pct, 0) * 1%), var(--track-light) 0);
+    border: 1px solid var(--card-border-light);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .dark-mode .progress-ring {
+    background:
+      radial-gradient(closest-side, var(--card-dark) calc(50% - var(--thickness)), transparent 0 99.9%, transparent 0),
+      conic-gradient(var(--fill) calc(var(--pct, 0) * 1%), var(--track-dark) 0);
+    border-color: var(--card-border-dark);
+  }
+  .ring-center { text-align: center; }
+  .ring-percent { font-size: 22px; font-weight: 700; color: var(--brand-navy); }
+  .dark-mode .ring-percent { color: var(--brand-sky); }
+
+  /* ✨ --- THIS IS THE FIX --- ✨ */
+  /* This targets the percentage text in the smaller 120px charts */
+  #ringOpenPoints .ring-percent,
+  #ringFire .ring-percent,
+  #ringInfra .ring-percent {
+    font-size: 18px;
+  }
+  /* ✨ --- END FIX --- ✨ */
+
+  .ring-sub { font-size: 12px; color: #6f7d91; }
+  .dark-mode .ring-sub { color: #a8b4c6; }
+
+  .legend { display: grid; gap: 10px; min-width: 0; flex: 1; }
+  .legend-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .legend .label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-sky { background: var(--brand-sky); }
+  .dot-navy { background: var(--brand-navy); }
+
+  .bars { display: grid; gap: 12px; width: 100%; }
+  .bar-row { display: grid; grid-template-columns: minmax(120px,1fr) 60px; align-items: center; gap: 10px; }
+  .bar-label { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { position: relative; height: 10px; border-radius: 999px; background: var(--track-light); border: 1px solid var(--card-border-light); overflow: hidden; }
+  .dark-mode .bar { background: #15233a; border-color: var(--card-border-dark); }
+  .bar-fill { height: 100%; background: var(--brand-sky); width: 0%; transition: width .5s ease; }
+  .bar-value { font-size: 12px; color: #6f7d91; text-align: right; }
+  .dark-mode .bar-value { color: #a8b4c6; }
+
+  /* Chips (two-color) */
+  .chips { display: grid; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; padding: 6px 10px; border-radius: 999px;
+    border: 1px solid var(--brand-navy); color: var(--brand-navy);
+    background: rgba(12, 74, 110, 0.06);
+  }
+  .chip .dot { width: 8px; height: 8px; }
+  .chip.sky {
+    border-color: var(--brand-sky); color: var(--brand-sky);
+    background: rgba(96, 165, 250, 0.08);
+  }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-grid { grid-template-columns: 1fr; }
+    .analytics-card { min-height: auto; }
+  }
+</style>
+
+<div class="main-content">
+<div class="pm-analytics-container">
+  {% include "filters/filters.html" %}
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h2>PM Analytics</h2>
+        <div class="subtle">Preventive Maintenance overview and completions</div>
+      </div>
+      <div class="period-controls">
+        <div class="seg" id="freqSeg">
+          <button class="active" data-value="monthly">Monthly PM</button>
+          <button data-value="quarterly">Quarterly PM</button>
+        </div>
+        <select id="selectYear" aria-label="Year"></select>
+        <select id="selectMonth" aria-label="Month"></select>
+        <select id="selectQuarter" aria-label="Quarter" style="display:none"></select>
+      </div>
+    </div>
+    <div class="last-updated" id="lastUpdated">Last updated: —</div>
+  </div>
+  
+  
+  <div class="dashboard-layout">
+  <div class="card-grid">
+      <div class="analytics-card" data-key="monitoring">
+      <div class="card-head"><h3>Monitoring Monthly PM / Qtrly PM</h3></div>
+      <div class="card-body">
+        <div class="ring-wrap">
+          <div class="progress-ring" id="ringMonitoring" style="--pct: 0;">
+            <div class="ring-center">
+              <div class="ring-percent" id="ringMonitoringPct">0%</div>
+              <div class="ring-sub"><span id="ringMonitoringDone">0</span>/<span id="ringMonitoringSched">0</span> completed</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Completed</div><div class="subtle" id="legendCompleted">—</div></div>
+            <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Pending</div><div class="subtle" id="legendPending">—</div></div>
+            <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Overdue</div><div class="subtle" id="legendOverdue">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-card" data-key="circles">
+      <div class="card-head"><h3>Circle wise completion</h3></div>
+      <div class="card-body"><div class="bars" id="barsCircle"></div></div>
+    </div>
+
+     <div class="analytics-card" data-key="clusters">
+      <div class="card-head"><h3>Hub / Cluster wise completion</h3></div>
+      <div class="card-body"><div class="bars" id="barsCluster"></div></div>
+    </div>
+
+   <div class="analytics-card" data-key="approvals">
+      <div class="card-head"><h3>Zonal Head / CI approvals</h3></div>
+      <div class="card-body">
+        <div class="ring-wrap">
+          <div class="progress-ring" id="ringApprovals" style="--pct: 0; --fill: var(--brand-sky);">
+            <div class="ring-center">
+              <div class="ring-percent" id="ringApprovalsPct">0%</div>
+              <div class="ring-sub"><span id="approvalsDone">0</span>/<span id="approvalsTotal">0</span> approved</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Approved</div><div class="subtle" id="legendApproved">—</div></div>
+            <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Pending</div><div class="subtle" id="legendApprovePending">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-card" data-key="openPoints">
+      <div class="card-head"><h3>Tracking Open points (Overall)</h3></div>
+      <div class="card-body">
+        <div class="ring-wrap">
+          <div class="progress-ring" id="ringOpenPoints" style="--pct: 0; --size: 120px;">
+            <div class="ring-center">
+              <div class="ring-percent" id="ringOpenPointsPct">0%</div>
+              <div class="ring-sub"><span id="openPointsCount">0</span> open</div>
+            </div>
+          </div>
+          <div class="chips">
+            <span class="chip sky"><span class="dot dot-sky"></span>Fire: <strong id="chipFire">0</strong></span>
+            <span class="chip"><span class="dot dot-navy"></span>Infra: <strong id="chipInfra">0</strong></span>
+            <span class="chip sky"><span class="dot dot-sky"></span>Hygiene: <strong id="chipHygiene">0</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+     <div class="analytics-card" data-key="fire">
+      <div class="card-head"><h3>Fire related points</h3></div>
+      <div class="card-body">
+        <div class="ring-wrap">
+          <div class="progress-ring" id="ringFire" style="--pct: 0; --size: 120px;">
+            <div class="ring-center">
+              <div class="ring-percent" id="ringFirePct">0%</div>
+              <div class="ring-sub"><span id="fireOpen">0</span> open</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Open</div><div class="subtle" id="legendFireOpen">—</div></div>
+            <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Closed</div><div class="subtle" id="legendFireClosed">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-card" data-key="infra">
+      <div class="card-head"><h3>Infra related points</h3></div>
+      <div class="card-body">
+        <div class="ring-wrap">
+          <div class="progress-ring" id="ringInfra" style="--pct: 0; --size: 120px;">
+            <div class="ring-center">
+              <div class="ring-percent" id="ringInfraPct">0%</div>
+              <div class="ring-sub"><span id="infraOpen">0</span> open</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Open</div><div class="subtle" id="legendInfraOpen">—</div></div>
+            <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Closed</div><div class="subtle" id="legendInfraClosed">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+   <div class="analytics-card" data-key="hygiene">
+      <div class="card-head"><h3>Hygiene related points</h3></div>
+      <div class="card-body">
+        <div class="ring-wrap">
+          <div class="progress-ring" id="ringHygiene" style="--pct: 0;">
+            <div class="ring-center">
+              <div class="ring-percent" id="ringHygienePct">0%</div>
+              <div class="ring-sub"><span id="hygieneOpen">0</span> open</div>
+            </div>
+          </div>
+          <div class="bars" style="flex:1; min-width:0;" id="barsHygiene"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-card" data-key="certification">
+      <div class="card-head"><h3>Alarms certification tracking</h3></div>
+      <div class="card-body">
+        <div class="ring-wrap">
+          <div class="progress-ring" id="ringCert" style="--pct: 0;">
+            <div class="ring-center">
+              <div class="ring-percent" id="ringCertPct">0%</div>
+              <div class="ring-sub"><span id="certDone">0</span>/<span id="certTotal">0</span> certified</div>
+            </div>
+          </div>
+          <div class="legend">
+            <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Certified</div><div class="subtle" id="legendCertDone">—</div></div>
+            <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Pending</div><div class="subtle" id="legendCertPending">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+   <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Scheduled</div>
+      <div class="kpi-value" id="kpiScheduled">—</div>
+      <div class="kpi-sub">This period</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Completed</div>
+      <div class="kpi-value" id="kpiCompleted">—</div>
+      <div class="kpi-sub">On-time <span id="kpiOntime">—</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Pending</div>
+      <div class="kpi-value" id="kpiPending">—</div>
+      <div class="kpi-sub">Includes in-progress</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Overdue</div>
+      <div class="kpi-value" id="kpiOverdue">—</div>
+      <div class="kpi-sub">Needs attention</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Completion %</div>
+      <div class="kpi-value" id="kpiCompletionPct">—%</div>
+      <div class="kpi-sub">vs Scheduled</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Cert. Pending</div>
+      <div class="kpi-value" id="kpiCertPending">—</div>
+      <div class="kpi-sub">Alarms certification</div>
+    </div>
+  </div>
+</div>
+
+  
+  
+  
+  
+  
+  
+
+<!--  <div class="kpi-grid">-->
+<!--    <div class="kpi-card">-->
+<!--      <div class="kpi-title">Scheduled</div>-->
+<!--      <div class="kpi-value" id="kpiScheduled">—</div>-->
+<!--      <div class="kpi-sub">This period</div>-->
+<!--    </div>-->
+<!--    <div class="kpi-card">-->
+<!--      <div class="kpi-title">Completed</div>-->
+<!--      <div class="kpi-value" id="kpiCompleted">—</div>-->
+<!--      <div class="kpi-sub">On-time <span id="kpiOntime">—</span></div>-->
+<!--    </div>-->
+<!--    <div class="kpi-card">-->
+<!--      <div class="kpi-title">Pending</div>-->
+<!--      <div class="kpi-value" id="kpiPending">—</div>-->
+<!--      <div class="kpi-sub">Includes in-progress</div>-->
+<!--    </div>-->
+<!--    <div class="kpi-card">-->
+<!--      <div class="kpi-title">Overdue</div>-->
+<!--      <div class="kpi-value" id="kpiOverdue">—</div>-->
+<!--      <div class="kpi-sub">Needs attention</div>-->
+<!--    </div>-->
+<!--    <div class="kpi-card">-->
+<!--      <div class="kpi-title">Completion %</div>-->
+<!--      <div class="kpi-value" id="kpiCompletionPct">—%</div>-->
+<!--      <div class="kpi-sub">vs Scheduled</div>-->
+<!--    </div>-->
+<!--    <div class="kpi-card">-->
+<!--      <div class="kpi-title">Cert. Pending</div>-->
+<!--      <div class="kpi-value" id="kpiCertPending">—</div>-->
+<!--      <div class="kpi-sub">Alarms certification</div>-->
+<!--    </div>-->
+<!--  </div>-->
+
+  <!--<div class="card-grid">-->
+  <!--  <div class="analytics-card" data-key="monitoring">-->
+  <!--    <div class="card-head"><h3>Monitoring Monthly PM / Qtrly PM</h3></div>-->
+  <!--    <div class="card-body">-->
+  <!--      <div class="ring-wrap">-->
+  <!--        <div class="progress-ring" id="ringMonitoring" style="--pct: 0;">-->
+  <!--          <div class="ring-center">-->
+  <!--            <div class="ring-percent" id="ringMonitoringPct">0%</div>-->
+  <!--            <div class="ring-sub"><span id="ringMonitoringDone">0</span>/<span id="ringMonitoringSched">0</span> completed</div>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <!--        <div class="legend">-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Completed</div><div class="subtle" id="legendCompleted">—</div></div>-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Pending</div><div class="subtle" id="legendPending">—</div></div>-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Overdue</div><div class="subtle" id="legendOverdue">—</div></div>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+
+  <!--  <div class="analytics-card" data-key="circles">-->
+  <!--    <div class="card-head"><h3>Circle wise completion</h3></div>-->
+  <!--    <div class="card-body"><div class="bars" id="barsCircle"></div></div>-->
+  <!--  </div>-->
+
+  <!--   <div class="analytics-card" data-key="clusters">-->
+  <!--    <div class="card-head"><h3>Hub / Cluster wise completion</h3></div>-->
+  <!--    <div class="card-body"><div class="bars" id="barsCluster"></div></div>-->
+  <!--  </div>-->
+
+  <!-- <div class="analytics-card" data-key="approvals">-->
+  <!--    <div class="card-head"><h3>Zonal Head / CI approvals</h3></div>-->
+  <!--    <div class="card-body">-->
+  <!--      <div class="ring-wrap">-->
+  <!--        <div class="progress-ring" id="ringApprovals" style="--pct: 0; --fill: var(--brand-sky);">-->
+  <!--          <div class="ring-center">-->
+  <!--            <div class="ring-percent" id="ringApprovalsPct">0%</div>-->
+  <!--            <div class="ring-sub"><span id="approvalsDone">0</span>/<span id="approvalsTotal">0</span> approved</div>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <!--        <div class="legend">-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Approved</div><div class="subtle" id="legendApproved">—</div></div>-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Pending</div><div class="subtle" id="legendApprovePending">—</div></div>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+
+  <!--  <div class="analytics-card" data-key="openPoints">-->
+  <!--    <div class="card-head"><h3>Tracking Open points (Overall)</h3></div>-->
+  <!--    <div class="card-body">-->
+  <!--      <div class="ring-wrap">-->
+  <!--        <div class="progress-ring" id="ringOpenPoints" style="--pct: 0; --size: 120px;">-->
+  <!--          <div class="ring-center">-->
+  <!--            <div class="ring-percent" id="ringOpenPointsPct">0%</div>-->
+  <!--            <div class="ring-sub"><span id="openPointsCount">0</span> open</div>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <!--        <div class="chips">-->
+  <!--          <span class="chip sky"><span class="dot dot-sky"></span>Fire: <strong id="chipFire">0</strong></span>-->
+  <!--          <span class="chip"><span class="dot dot-navy"></span>Infra: <strong id="chipInfra">0</strong></span>-->
+  <!--          <span class="chip sky"><span class="dot dot-sky"></span>Hygiene: <strong id="chipHygiene">0</strong></span>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+
+  <!--   <div class="analytics-card" data-key="fire">-->
+  <!--    <div class="card-head"><h3>Fire related points</h3></div>-->
+  <!--    <div class="card-body">-->
+  <!--      <div class="ring-wrap">-->
+  <!--        <div class="progress-ring" id="ringFire" style="--pct: 0; --size: 120px;">-->
+  <!--          <div class="ring-center">-->
+  <!--            <div class="ring-percent" id="ringFirePct">0%</div>-->
+  <!--            <div class="ring-sub"><span id="fireOpen">0</span> open</div>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <!--        <div class="legend">-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Open</div><div class="subtle" id="legendFireOpen">—</div></div>-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Closed</div><div class="subtle" id="legendFireClosed">—</div></div>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+
+  <!--  <div class="analytics-card" data-key="infra">-->
+  <!--    <div class="card-head"><h3>Infra related points</h3></div>-->
+  <!--    <div class="card-body">-->
+  <!--      <div class="ring-wrap">-->
+  <!--        <div class="progress-ring" id="ringInfra" style="--pct: 0; --size: 120px;">-->
+  <!--          <div class="ring-center">-->
+  <!--            <div class="ring-percent" id="ringInfraPct">0%</div>-->
+  <!--            <div class="ring-sub"><span id="infraOpen">0</span> open</div>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <!--        <div class="legend">-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Open</div><div class="subtle" id="legendInfraOpen">—</div></div>-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Closed</div><div class="subtle" id="legendInfraClosed">—</div></div>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+
+  <!-- <div class="analytics-card" data-key="hygiene">-->
+  <!--    <div class="card-head"><h3>Hygiene related points</h3></div>-->
+  <!--    <div class="card-body">-->
+  <!--      <div class="ring-wrap">-->
+  <!--        <div class="progress-ring" id="ringHygiene" style="--pct: 0;">-->
+  <!--          <div class="ring-center">-->
+  <!--            <div class="ring-percent" id="ringHygienePct">0%</div>-->
+  <!--            <div class="ring-sub"><span id="hygieneOpen">0</span> open</div>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <!--        <div class="bars" style="flex:1; min-width:0;" id="barsHygiene"></div>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+
+  <!--  <div class="analytics-card" data-key="certification">-->
+  <!--    <div class="card-head"><h3>Alarms certification tracking</h3></div>-->
+  <!--    <div class="card-body">-->
+  <!--      <div class="ring-wrap">-->
+  <!--        <div class="progress-ring" id="ringCert" style="--pct: 0;">-->
+  <!--          <div class="ring-center">-->
+  <!--            <div class="ring-percent" id="ringCertPct">0%</div>-->
+  <!--            <div class="ring-sub"><span id="certDone">0</span>/<span id="certTotal">0</span> certified</div>-->
+  <!--          </div>-->
+  <!--        </div>-->
+  <!--        <div class="legend">-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-sky"></span>Certified</div><div class="subtle" id="legendCertDone">—</div></div>-->
+  <!--          <div class="legend-row"><div class="label"><span class="dot dot-navy"></span>Pending</div><div class="subtle" id="legendCertPending">—</div></div>-->
+  <!--        </div>-->
+  <!--      </div>-->
+  <!--    </div>-->
+  <!--  </div>-->
+  <!--</div>-->
+</div>
+
+<script>
+document.body.classList.add('no-sidebar');
+
+window.addEventListener("load", function () {
+  if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+
+  const state = {
+    frequency: 'monthly', year: new Date().getFullYear(),
+    month: new Date().getMonth() + 1, quarter: Math.floor(new Date().getMonth()/3) + 1
+  };
+
+  const freqSeg = document.getElementById('freqSeg');
+  const selYear = document.getElementById('selectYear');
+  const selMonth = document.getElementById('selectMonth');
+  const selQuarter = document.getElementById('selectQuarter');
+  const lastUpdatedEl = document.getElementById('lastUpdated');
+
+  // Populate selects
+  (function initPeriodControls() {
+    const y = new Date().getFullYear();
+    for (let yr = y; yr >= y - 4; yr--) {
+      const o = document.createElement('option'); o.value = yr; o.textContent = yr;
+      if (yr === state.year) o.selected = true; selYear.appendChild(o);
+    }
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    months.forEach((m,i)=>{
+      const o = document.createElement('option'); o.value = i+1; o.textContent = m;
+      if (i+1 === state.month) o.selected = true; selMonth.appendChild(o);
+    });
+    ["Q1","Q2","Q3","Q4"].forEach((q,i)=>{
+      const o = document.createElement('option'); o.value=i+1; o.textContent=q;
+      if (i+1 === state.quarter) o.selected = true; selQuarter.appendChild(o);
+    });
+  })();
+
+  function updatePeriodVisibility(){
+    if (state.frequency === 'monthly') { selMonth.style.display=''; selQuarter.style.display='none'; }
+    else { selMonth.style.display='none'; selQuarter.style.display=''; }
+  }
+  freqSeg.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      freqSeg.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active'); state.frequency = b.dataset.value; updatePeriodVisibility(); refresh();
+    });
+  });
+  selYear.addEventListener('change', ()=>{ state.year = +selYear.value; refresh(); });
+  selMonth.addEventListener('change', ()=>{ state.month = +selMonth.value; refresh(); });
+  selQuarter.addEventListener('change', ()=>{ state.quarter = +selQuarter.value; refresh(); });
+  updatePeriodVisibility();
+
+  // Element map
+  const el = {
+    kpiScheduled: document.getElementById('kpiScheduled'),
+    kpiCompleted: document.getElementById('kpiCompleted'),
+    kpiOntime: document.getElementById('kpiOntime'),
+    kpiPending: document.getElementById('kpiPending'),
+    kpiOverdue: document.getElementById('kpiOverdue'),
+    kpiCompletionPct: document.getElementById('kpiCompletionPct'),
+    kpiCertPending: document.getElementById('kpiCertPending'),
+
+    ringMonitoring: document.getElementById('ringMonitoring'),
+    ringMonitoringPct: document.getElementById('ringMonitoringPct'),
+    ringMonitoringDone: document.getElementById('ringMonitoringDone'),
+    ringMonitoringSched: document.getElementById('ringMonitoringSched'),
+    legendCompleted: document.getElementById('legendCompleted'),
+    legendPending: document.getElementById('legendPending'),
+    legendOverdue: document.getElementById('legendOverdue'),
+
+    barsCircle: document.getElementById('barsCircle'),
+    barsCluster: document.getElementById('barsCluster'),
+
+    ringApprovals: document.getElementById('ringApprovals'),
+    ringApprovalsPct: document.getElementById('ringApprovalsPct'),
+    approvalsDone: document.getElementById('approvalsDone'),
+    approvalsTotal: document.getElementById('approvalsTotal'),
+    legendApproved: document.getElementById('legendApproved'),
+    legendApprovePending: document.getElementById('legendApprovePending'),
+
+    ringOpenPoints: document.getElementById('ringOpenPoints'),
+    ringOpenPointsPct: document.getElementById('ringOpenPointsPct'),
+    openPointsCount: document.getElementById('openPointsCount'),
+    chipFire: document.getElementById('chipFire'),
+    chipInfra: document.getElementById('chipInfra'),
+    chipHygiene: document.getElementById('chipHygiene'),
+
+    ringFire: document.getElementById('ringFire'),
+    ringFirePct: document.getElementById('ringFirePct'),
+    fireOpen: document.getElementById('fireOpen'),
+    legendFireOpen: document.getElementById('legendFireOpen'),
+    legendFireClosed: document.getElementById('legendFireClosed'),
+
+    ringInfra: document.getElementById('ringInfra'),
+    ringInfraPct: document.getElementById('ringInfraPct'),
+    infraOpen: document.getElementById('infraOpen'),
+    legendInfraOpen: document.getElementById('legendInfraOpen'),
+    legendInfraClosed: document.getElementById('legendInfraClosed'),
+
+    ringHygiene: document.getElementById('ringHygiene'),
+    ringHygienePct: document.getElementById('ringHygienePct'),
+    hygieneOpen: document.getElementById('hygieneOpen'),
+    barsHygiene: document.getElementById('barsHygiene'),
+
+    ringCert: document.getElementById('ringCert'),
+    ringCertPct: document.getElementById('ringCertPct'),
+    certDone: document.getElementById('certDone'),
+    certTotal: document.getElementById('certTotal'),
+    legendCertDone: document.getElementById('legendCertDone'),
+    legendCertPending: document.getElementById('legendCertPending'),
+  };
+
+  // Helpers
+  const USE_MOCK = true; // This flag controls dummy data
+  function setRingProgress(ringEl, pct) {
+    ringEl.style.setProperty('--pct', Math.max(0, Math.min(100, pct)));
+  }
+  const fmt = n => (n===null||n===undefined||Number.isNaN(n)) ? '—' : n.toLocaleString();
+  const pct = (p,t)=> !t||t<=0 ? 0 : Math.round((p/t)*100);
+  function buildBars(container, items) {
+    container.innerHTML = '';
+    (items||[]).forEach(i=>{
+      const row = document.createElement('div'); row.className='bar-row';
+      const label = document.createElement('div'); label.className='bar-label'; label.title=i.name; label.textContent=i.name;
+      const value = document.createElement('div'); value.className='bar-value'; value.textContent = `${pct(i.completed,i.scheduled)}%`;
+      const bar = document.createElement('div'); bar.className='bar';
+      const fill = document.createElement('div'); fill.className='bar-fill'; fill.style.width = `${pct(i.completed,i.scheduled)}%`;
+      bar.appendChild(fill);
+      const left = document.createElement('div'); left.appendChild(label); left.appendChild(bar);
+      row.appendChild(left); row.appendChild(value);
+      container.appendChild(row);
+    });
+  }
+
+  async function fetchAnalytics(params) {
+    if (!USE_MOCK) {
+      // If you switch USE_MOCK to false, your real API call would go here
+      // const q = new URLSearchParams(params).toString();
+      // const res = await fetch(`/api/pm/analytics?${q}`);
+      // return await res.json();
+    }
+    
+    // --- THIS SECTION GENERATES THE DUMMY DATA ---
+    const scheduled = state.frequency==='monthly' ? 120 : 340;
+    const completed = state.frequency==='monthly' ? 96 : 278;
+    const ontime = Math.round(completed*0.86);
+    const overdue = state.frequency==='monthly' ? 8 : 22;
+    const pending = Math.max(0, scheduled - completed);
+
+    const approvalsTotal = state.frequency==='monthly' ? 140 : 400;
+    const approvalsApproved = Math.round(approvalsTotal*0.72);
+
+    const circles = [
+      { name:"Bhopal", completed:45, scheduled:50 },
+      { name:"Indore", completed:38, scheduled:48 },
+      { name:"Jabalpur", completed:32, scheduled:44 },
+      { name:"Gwalior", completed:28, scheduled:40 },
+      { name:"Sagar", completed:21, scheduled:32 },
+      { name:"Rewa", completed:18, scheduled:28 },
+    ];
+    const clusters = [
+      { name:"MP Nagar", completed:22, scheduled:26 },
+      { name:"Kolar", completed:18, scheduled:24 },
+      { name:"Bairagarh", completed:16, scheduled:22 },
+      { name:"Govindpura", completed:14, scheduled:20 },
+      { name:"Arera Colony", completed:12, scheduled:18 },
+      { name:"Ayodhya", completed:10, scheduled:16 },
+    ];
+
+    const fire = { open: 18, closed: 6 };
+    const infra = { open: 42, closed: 10 };
+    const hygiene = { open: 24, closed: 12 };
+    const openPoints = fire.open + infra.open + hygiene.open;
+
+    const certTotal = 180;
+    const certDone = 152;
+
+    const hygieneSubs = [
+      { name: "Equipment Cleanliness", completed: 18, scheduled: 28 },
+      { name: "Shelter Cleanliness", completed: 22, scheduled: 30 },
+      { name: "Safe Access", completed: 14, scheduled: 20 },
+    ];
+    return {
+      summary: { scheduled, completed, pending, overdue, ontime },
+      circles, clusters,
+      approvals: { total: approvalsTotal, approved: approvalsApproved },
+      points: { openTotal: openPoints, fire, infra, hygiene },
+      certification: { total: certTotal, done: certDone },
+      hygieneSubs
+    };
+  }
+
+  function applyGlobalFilters(params) {
+    if (!window.GlobalFilterManager) return params;
+    const f = window.GlobalFilterManager.loadFilters() || {};
+    if (f.state_id) params.state_id = f.state_id;
+    if (f.district_id) params.district_id = f.district_id;
+    if (f.cluster_id) params.cluster_id = f.cluster_id;
+    if (f.site_id) params.site_id = f.site_id;
+    if (f.date_from) params.date_from = f.date_from;
+    if (f.date_to) params.date_to = f.date_to;
+    return params;
+  }
+
+  async function refresh() {
+    const params = applyGlobalFilters({
+      frequency: state.frequency, year: state.year, month: state.month, quarter: state.quarter
+    });
+    const d = await fetchAnalytics(params);
+
+    // KPIs
+    el.kpiScheduled.textContent = fmt(d.summary.scheduled);
+    el.kpiCompleted.textContent = fmt(d.summary.completed);
+    el.kpiOntime.textContent = fmt(d.summary.ontime);
+    el.kpiPending.textContent = fmt(d.summary.pending);
+    el.kpiOverdue.textContent = fmt(d.summary.overdue);
+    el.kpiCompletionPct.textContent = `${pct(d.summary.completed, d.summary.scheduled)}%`;
+    el.kpiCertPending.textContent = fmt(Math.max(0, d.certification.total - d.certification.done));
+
+    // Monitoring ring
+    const monitoringPct = pct(d.summary.completed, d.summary.scheduled);
+    setRingProgress(el.ringMonitoring, monitoringPct);
+    el.ringMonitoringPct.textContent = `${monitoringPct}%`;
+    el.ringMonitoringDone.textContent = fmt(d.summary.completed);
+    el.ringMonitoringSched.textContent = fmt(d.summary.scheduled);
+    el.legendCompleted.textContent = fmt(d.summary.completed);
+    el.legendPending.textContent = fmt(d.summary.pending);
+    el.legendOverdue.textContent = fmt(d.summary.overdue);
+
+    // Bars
+    buildBars(el.barsCircle, d.circles);
+    buildBars(el.barsCluster, d.clusters);
+
+    // Approvals ring
+    const appPct = pct(d.approvals.approved, d.approvals.total);
+    setRingProgress(el.ringApprovals, appPct);
+    el.ringApprovalsPct.textContent = `${appPct}%`;
+    el.approvalsDone.textContent = fmt(d.approvals.approved);
+    el.approvalsTotal.textContent = fmt(d.approvals.total);
+    el.legendApproved.textContent = fmt(d.approvals.approved);
+    el.legendApprovePending.textContent = fmt(Math.max(0, d.approvals.total - d.approvals.approved));
+
+    // Open points (overall)
+    const totalPoints = d.points.openTotal + d.points.fire.closed + d.points.infra.closed + d.points.hygiene.closed;
+    const openPct = pct(d.points.openTotal, totalPoints || d.points.openTotal);
+    setRingProgress(el.ringOpenPoints, openPct);
+    el.ringOpenPointsPct.textContent = `${openPct}%`;
+    el.openPointsCount.textContent = fmt(d.points.openTotal);
+    el.chipFire.textContent = fmt(d.points.fire.open);
+    el.chipInfra.textContent = fmt(d.points.infra.open);
+    el.chipHygiene.textContent = fmt(d.points.hygiene.open);
+
+    // Fire ring
+    const fireTotal = d.points.fire.open + d.points.fire.closed;
+    const firePct = pct(d.points.fire.open, fireTotal || d.points.fire.open);
+    setRingProgress(el.ringFire, firePct);
+    el.ringFirePct.textContent = `${firePct}%`;
+    el.fireOpen.textContent = fmt(d.points.fire.open);
+    el.legendFireOpen.textContent = fmt(d.points.fire.open);
+    el.legendFireClosed.textContent = fmt(d.points.fire.closed);
+
+    // Infra ring
+    const infraTotal = d.points.infra.open + d.points.infra.closed;
+    const infraPct = pct(d.points.infra.open, infraTotal || d.points.infra.open);
+    setRingProgress(el.ringInfra, infraPct);
+    el.ringInfraPct.textContent = `${infraPct}%`;
+    el.infraOpen.textContent = fmt(d.points.infra.open);
+    el.legendInfraOpen.textContent = fmt(d.points.infra.open);
+    el.legendInfraClosed.textContent = fmt(d.points.infra.closed);
+
+    // Hygiene ring + subs
+    const hygTotal = d.points.hygiene.open + d.points.hygiene.closed;
+    const hygPct = pct(d.points.hygiene.open, hygTotal || d.points.hygiene.open);
+    setRingProgress(el.ringHygiene, hygPct);
+    el.ringHygienePct.textContent = `${hygPct}%`;
+    el.hygieneOpen.textContent = fmt(d.points.hygiene.open);
+    buildBars(el.barsHygiene, d.hygieneSubs);
+
+    // Certification
+    const certPct = pct(d.certification.done, d.certification.total);
+    setRingProgress(el.ringCert, certPct);
+    el.ringCertPct.textContent = `${certPct}%`;
+    el.certDone.textContent = fmt(d.certification.done);
+    el.certTotal.textContent = fmt(d.certification.total);
+    el.legendCertDone.textContent = fmt(d.certification.done);
+    el.legendCertPending.textContent = fmt(Math.max(0, d.certification.total - d.certification.done));
+
+    lastUpdatedEl.textContent = `Last updated: ${new Date().toLocaleString()}`;
+  }
+
+  // Global filter hook
+//   if (window.GlobalFilterManager) {
+//     window.GlobalFilterManager.addFilterListener(() => refresh());
+//   }
+
+  refresh();
+  setInterval(refresh, 120000);
+});
+</script>
+<script>
+    // Navigation-based card switching
+const navCardMap = {
+  'Monitoring Monthly PM / Qtrly PM': 'monitoring',
+  'Circle wise completion': 'circles',
+  'Hub/Cluster wise completion': 'clusters',
+  'Zonal Head/ CI approvals': 'approvals',
+  'Tracking Open points for closure': 'openPoints',
+  'Tracking Fire related points for closure': 'fire',
+  'Tracking Infra related Open points': 'infra',
+  'Tracking Hygiene related points': 'hygiene',
+  'Alarms certification points tracking': 'certification'
+};
+
+function showOnlyCard(dataKey) {
+  // Remove active class from all cards
+  const allCards = document.querySelectorAll('.analytics-card');
+  allCards.forEach(card => {
+    card.classList.remove('active');
+  });
+  
+  // Add active class to selected card
+  const selectedCard = document.querySelector(`.analytics-card[data-key="${dataKey}"]`);
+  if (selectedCard) {
+    selectedCard.classList.add('active');
+  }
+}
+
+// Add click event listeners to navigation links
+document.addEventListener('DOMContentLoaded', function() {
+  const navLinks = document.querySelectorAll('nav a[href*="pm_analytics"]');
+  
+  navLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      const linkText = this.textContent.trim();
+      const cardKey = navCardMap[linkText];
+      
+      if (cardKey) {
+        e.preventDefault(); // Prevent default navigation
+        showOnlyCard(cardKey);
+        
+        // Update URL without reload (optional)
+        const url = new URL(window.location);
+        url.searchParams.set('view', cardKey);
+        window.history.pushState({}, '', url);
+      }
+    });
+  });
+  
+  // Check URL parameter on page load
+  const urlParams = new URLSearchParams(window.location.search);
+  const viewParam = urlParams.get('view');
+  
+  if (viewParam) {
+    showOnlyCard(viewParam);
+  } else {
+    // Show first card by default
+    showOnlyCard('monitoring');
+  }
+});
+
+</script>
+</div>
+{% endblock %}

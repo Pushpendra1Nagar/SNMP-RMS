@@ -1,0 +1,1211 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --background-light: #f8f9fa;
+    --secondary-color: #3498db;
+    --secondary-color-dark: #5dade2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--background-light); margin:20px; font-family: Arial, sans-serif; color: #333; }
+  body.dark-mode{
+      background: var(--background-dark) !important;
+  }
+  .main-content {
+    margin-left: 72px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+  }
+  .dark-mode .main-content {
+    background: var(--background-dark);
+  }
+  .sidebar:hover ~ .main-content {
+    margin-left: 250px;
+    width: calc(100vw - 250px);
+  }
+  .alarm-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .header {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+  }
+  .dark-mode .header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .header-title-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .header h2 {
+    color: var(--card-text-light);
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0;
+  }
+  .dark-mode .header h2 {
+    color: var(--card-text-dark);
+  }
+  .live-indicator {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    color: #28a745;
+    font-weight: 500;
+    background: rgba(40, 167, 69, 0.1);
+    border-radius: 12px;
+    gap: 5px;
+  }
+ .live-dot {
+    width: 8px;
+    height: 8px;
+    background: #28a745;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .connection-status {
+    margin-left: 30px;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+  .status-connected {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+  }
+  .status-disconnected {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+  }
+  .last-updated {
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 15px;
+  }
+  .dark-mode .last-updated {
+    color: #999;
+  }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    background: #A9D6E5;
+    color: var(--card-text-light);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 500;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: #89C2D9;
+    color: white;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+  }
+  .stat-card {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 36, 59, 0.3);
+  }
+  .dark-mode .stat-card {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+  .dark-mode .stat-card:hover {
+    box-shadow: 0 4px 12px rgba(10, 24, 48, 0.2);
+  }
+  .stat-card.active {
+    background: rgba(137, 194, 217, 0.2);
+    border-color: #89C2D9;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    transition: all 0.3s ease;
+  }
+  .stat-value.updated {
+    transform: scale(1.1);
+    color: #007bff;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: #666;
+  }
+  .dark-mode .stat-label {
+    color: #e5e5e5;
+  }
+  .stat-total { color: #5e7bfd; }
+  .stat-major { color: #f9a120; }
+  .stat-minor { color: #ffd600; }
+  .stat-open { color: #ed4040; }
+  .stat-closed { color: #28a745; }
+  .stat-fire { color: #ff0000; }
+  .stat-night-door { color: #8a2be2; }
+  .table-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    overflow: hidden;
+  }
+  .dark-mode .table-container {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+  .table-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--card-border-light);
+  }
+  .dark-mode .table-header {
+    border-bottom: 1px solid var(--card-border-dark);
+  }
+  .table-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--card-text-light);
+  }
+  .dark-mode .table-header h3 {
+    color: var(--card-text-dark);
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border-light);
+  }
+  .dark-mode .data-table th,
+  .dark-mode .data-table td {
+    border-bottom: 1px solid var(--card-border-dark);
+  }
+  .data-table th {
+    background: #A9D6E5;
+    font-weight: 600;
+    color: var(--card-text-light);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .dark-mode .data-table th {
+    background: #364665;
+    color: var(--card-text-dark);
+  }
+  .data-table tbody tr:hover {
+    background: rgba(137, 194, 217, 0.1);
+  }
+  .new-alarm {
+    animation: highlightNew 3s ease-out;
+  }
+  @keyframes highlightNew {
+    0% { background-color: rgba(0, 123, 255, 0.3); }
+    100% { background-color: transparent; }
+  }
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge-danger {
+    background: rgba(237, 64, 64, 0.1);
+    color: #ed4040;
+  }
+  .badge-success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+  }
+  .severity-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .severity-major {
+    background: rgba(249, 161, 32, 0.1);
+    color: #f9a120;
+  }
+  .severity-minor {
+    background: rgba(255, 214, 0, 0.1);
+    color: #d4a900;
+  }
+  .severity-fire {
+    background: rgba(255, 0, 0, 0.1);
+    color: #ff0000;
+  }
+  .severity-night-door {
+    background: rgba(138, 43, 226, 0.1);
+    color: #8a2be2;
+  }
+  .active-time {
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+  }
+  .dark-mode .active-time {
+    color: #999;
+  }
+  .alarm-list {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .alarm-item {
+    display: inline-block;
+    margin-right: 8px;
+    margin-bottom: 4px;
+  }
+  @media (max-width: 768px) {
+    .header-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .header-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .stats-grid {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    .data-table {
+      font-size: 12px;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 10px 8px;
+    }
+  }
+  .export-buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .export-btn {
+    background: #5B9BD5;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(91, 155, 213, 0.2);
+    height: fit-content;
+  }
+  .export-btn:hover {
+    background: #4A8BBE;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(91, 155, 213, 0.3);
+  }
+  .export-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(91, 155, 213, 0.2);
+  }
+  .export-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .dark-mode .export-btn {
+    background: #5B9BD5;
+    box-shadow: 0 2px 4px rgba(91, 155, 213, 0.3);
+  }
+  .dark-mode .export-btn:hover {
+    background: #4A8BBE;
+    box-shadow: 0 4px 8px rgba(91, 155, 213, 0.4);
+  }
+  .export-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .export-dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: white;
+    min-width: 250px;
+    box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+    border-radius: 8px;
+    z-index: 1000;
+    top: calc(100% + 8px);
+    right: 0;
+    overflow: hidden;
+    border: 1px solid #e4e8ef;
+  }
+  .dark-mode .export-dropdown-content {
+    background-color: #1e2936;
+    box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.4);
+    border: 1px solid #364665;
+  }
+  .export-dropdown-content a {
+    color: #233344;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s ease;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+  }
+  .export-dropdown-content a:last-child {
+    border-bottom: none;
+  }
+  .dark-mode .export-dropdown-content a {
+    color: #d5d9e4;
+    border-bottom: 1px solid #2a3a4e;
+  }
+  .export-dropdown-content a:hover {
+    background-color: #e8f4f8;
+    color: #5B9BD5;
+  }
+  .dark-mode .export-dropdown-content a:hover {
+    background-color: #2a3a4e;
+    color: #89C2D9;
+  }
+  .export-dropdown.active .export-dropdown-content {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .export-icon {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    flex-shrink: 0;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .btn-history {
+    background: #61A5C2;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(97, 165, 194, 0.2);
+    height: fit-content;
+  }
+  .btn-history:hover {
+    background: #4A8BBE;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(97, 165, 194, 0.3);
+  }
+  .btn-history:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(97, 165, 194, 0.2);
+  }
+  .dark-mode .btn-history {
+    background: #61A5C2;
+    box-shadow: 0 2px 4px rgba(97, 165, 194, 0.3);
+  }
+  .dark-mode .btn-history:hover {
+    background: #4A8BBE;
+    box-shadow: 0 4px 8px rgba(97, 165, 194, 0.4);
+  }
+  .btn-history svg {
+    width: 18px;
+    height: 18px;
+  }
+  .back-btn {
+    background: var(--secondary-color);
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(52, 152, 219, 0.3);
+  }
+  .back-btn:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(52, 152, 219, 0.4);
+  }
+  .dark-mode .back-btn {
+    background: var(--secondary-color-dark);
+  }
+  .dark-mode .back-btn:hover {
+    background: #3498db;
+  }
+  .table-scroll {
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+  }
+  .data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #A9D6E5;
+  }
+  .dark-mode .data-table thead th {
+    background: #364665;
+    color: var(--card-text-dark);
+  }
+  .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-light);
+  }
+  .dark-mode .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-dark);
+  }
+  .site-status-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-block;
+  }
+  .status-soeb {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+  }
+  .status-sodg {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+  }
+  .status-sobt {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+  }
+</style>
+
+<div class="main-content">
+<div class="alarm-container">
+  {% include "filters/filters.html" %}
+  <div class="header">
+    <div class="header-top">
+      <div class="header-title-section">
+        <h2>Live Alarm Dashboard</h2>
+        <span class="live-indicator">
+          <div class="live-dot"></div>LIVE
+        </span>
+        <span class="connection-status status-connected" id="connectionStatus">Connected</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-history" onclick="goToHistoricalAlarms()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Historical Alarms
+        </button>
+
+        <div class="export-dropdown" id="exportDropdown">
+          <button class="export-btn" onclick="toggleExportDropdown()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Export Alarms
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div class="export-dropdown-content" id="exportDropdownContent">
+            <a onclick="exportAlarms(); return false;">
+              <svg class="export-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              </svg>
+              Export All Alarms
+            </a>
+          </div>
+        </div>
+
+        <button onclick="goBack()" class="back-btn">
+          ← Back to Dashboard
+        </button>
+      </div>
+    </div>
+    <div class="last-updated" id="lastUpdated">Last updated: Loading...</div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-status="all">All Alarms</button>
+      <button class="filter-btn" data-status="Open">Active Alarms</button>
+      <button class="filter-btn" data-status="Closed">Closed Today</button>
+      <button class="filter-btn" data-status="Major">Major</button>
+      <button class="filter-btn" data-status="Minor">Minor</button>
+      <button class="filter-btn" data-status="Fire">Fire & Smoke</button>
+      <button class="filter-btn" data-status="NightDoor">Night Door Access</button>
+    </div>
+  </div>
+
+  <div class="stats-grid" style="display:none">
+    <div class="stat-card" data-status="all">
+      <div class="stat-value stat-total" id="totalAlarmsCount">0</div>
+      <div class="stat-label">Total Alarms</div>
+    </div>
+    <div class="stat-card" data-status="Open">
+      <div class="stat-value stat-open" id="openAlarmsCount">0</div>
+      <div class="stat-label">Active Alarms</div>
+    </div>
+    <div class="stat-card" data-status="Closed">
+      <div class="stat-value stat-closed" id="closedAlarmsCount">0</div>
+      <div class="stat-label">Closed Today</div>
+    </div>
+    <div class="stat-card" data-status="Major">
+      <div class="stat-value stat-major" id="majorAlarmsCount">0</div>
+      <div class="stat-label">Major Alarms</div>
+    </div>
+    <div class="stat-card" data-status="Minor">
+      <div class="stat-value stat-minor" id="minorAlarmsCount">0</div>
+      <div class="stat-label">Minor Alarms</div>
+    </div>
+    <div class="stat-card" data-status="Fire">
+      <div class="stat-value stat-fire" id="fireAlarmsCount">0</div>
+      <div class="stat-label">Fire & Smoke</div>
+    </div>
+    <div class="stat-card" data-status="NightDoor">
+      <div class="stat-value stat-night-door" id="nightDoorAlarmsCount">0</div>
+      <div class="stat-label">Night Door Access</div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header">
+      <h3>Alarm Details (Real-Time Feed)</h3>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table" id="alarmsTable">
+        <thead>
+          <tr>
+            <th>Global ID</th>
+            <th>Site Name</th>
+            <th>Active Alarms</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Site Status</th>
+            <th>Active Time</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Alarm Type</th>
+            <th>Device Make</th>
+            <th>Start Volt</th>
+            <th>End Volt</th>
+          </tr>
+        </thead>
+        <tbody id="alarmsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// Safe back navigation
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = '/site-running-status-dashboard/';
+  }
+}
+
+function goToHistoricalAlarms() {
+  window.open('/historical-alarms/', '_blank');
+}
+
+document.body.classList.add('no-sidebar');
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+  }
+
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const statCards = document.querySelectorAll(".stat-card");
+  const tableBody = document.getElementById("alarmsTableBody");
+  const totalCountElem = document.getElementById("totalAlarmsCount");
+  const openCountElem = document.getElementById("openAlarmsCount");
+  const closedCountElem = document.getElementById("closedAlarmsCount");
+  const majorCountElem = document.getElementById("majorAlarmsCount");
+  const minorCountElem = document.getElementById("minorAlarmsCount");
+  const fireCountElem = document.getElementById("fireAlarmsCount");
+  const nightDoorCountElem = document.getElementById("nightDoorAlarmsCount");
+  const lastUpdatedElem = document.getElementById("lastUpdated");
+  const connectionStatusElem = document.getElementById("connectionStatus");
+
+  let alarmData = [];
+  let currentFilter = "all";
+  let updateInterval;
+  let previousAlarmCount = 0;
+
+  // Read URL parameters on page load
+  function getUrlParameters() {
+    const urlParams = new URLSearchParams(window.location.search);
+    return {
+      severity: urlParams.get('severity')
+    };
+  }
+
+  // Apply URL parameters to set initial filter
+  function applyUrlParameters() {
+    const params = getUrlParameters();
+    if (params.severity) {
+      currentFilter = params.severity;
+      filterBtns.forEach(btn => {
+        btn.classList.remove("active");
+        if (btn.dataset.status === params.severity) btn.classList.add("active");
+      });
+      statCards.forEach(card => {
+        card.classList.remove("active");
+        if (card.dataset.status === params.severity) card.classList.add("active");
+      });
+    }
+  }
+
+  const smpsAlarmSeverityMap = {
+    'HIGH_TEMPERATURE': 'Major',
+    'FIRE_and_SMOKE': 'Fire',
+    'LOW_BATTERY_VOLTAGE': 'Major',
+    'MAINS_FAIL': 'Major',
+    'DG_ON': 'Major',
+    'DG_Failed_to_start': 'Major',
+    'SITE_ON_BATTERY': 'Major',
+    'EMERGENCY_FAULT': 'Minor',
+    'ALTERNATOR_FAULT': 'Minor',
+    'DG_OVERLOAD': 'Minor',
+    'DG_FUEL_LEVEL_LOW1': 'Minor',
+    'DG_FUEL_LEVEL_LOW2': 'Minor',
+    'LLOP_FAULT': 'Minor',
+    'DG_Failed_to_stop': 'Minor',
+    'DOOR_ALARM': 'Minor',
+    'reserve': 'Minor'
+  };
+
+  function isLLOPFaultAlarm(alarm) {
+    const activeAlarms = alarm.active_alarms || [];
+    for (const alarmItem of activeAlarms) {
+      if (alarmItem.field === 'LLOP_FAULT' || alarmItem.name === 'LLOP Fault') return true;
+    }
+    const closedAlarms = alarm.closed_alarms || [];
+    for (const alarmItem of closedAlarms) {
+      if (alarmItem.field === 'LLOP_FAULT' || alarmItem.name === 'LLOP Fault') return true;
+    }
+    return false;
+  }
+
+  function isMainsAvailableAlarm(alarm) {
+    if (alarm.alarm_name === 'MAINS_AVAILABLE' || alarm.alarm_field === 'MAINS_AVAILABLE') return true;
+    if (alarm.active_alarms && Array.isArray(alarm.active_alarms)) {
+      if (alarm.active_alarms.some(a => a.field === 'MAINS_AVAILABLE' || a.name === 'MAINS_AVAILABLE')) return true;
+    }
+    if (alarm.closed_alarms && Array.isArray(alarm.closed_alarms)) {
+      if (alarm.closed_alarms.some(a => a.field === 'MAINS_AVAILABLE' || a.name === 'MAINS_AVAILABLE')) return true;
+    }
+    return false;
+  }
+
+  function isNightTime(timestamp) {
+    const hours = new Date(timestamp).getHours();
+    return hours >= 22 || hours < 6;
+  }
+
+  function isDoorAlarm(alarmField, alarmName) {
+    if (alarmField === 'DOOR_ALARM') return true;
+    const doorAlarmPatterns = ['door-open', 'door open', 'dopn', 'door_open'];
+    const lowerName = (alarmName || '').toLowerCase();
+    return doorAlarmPatterns.some(pattern => lowerName.includes(pattern));
+  }
+
+  function getSeverityFromAlarms(alarm) {
+    const timestamp = alarm.created_dt || alarm.create_dt || alarm.start_time;
+    const activeAlarms = alarm.active_alarms || [];
+    const closedAlarms = alarm.closed_alarms || [];
+    const allAlarms = [...activeAlarms, ...closedAlarms];
+
+    if (allAlarms.length === 0) return 'Minor';
+
+    for (const alarmItem of allAlarms) {
+      if (alarmItem.field === 'FIRE_and_SMOKE') return 'Fire';
+      if (alarmItem.field === 'DOOR_ALARM' && timestamp && isNightTime(timestamp)) return 'NightDoor';
+    }
+
+    let highestSeverity = 'Minor';
+    for (const alarmItem of allAlarms) {
+      const severity = smpsAlarmSeverityMap[alarmItem.field] || 'Minor';
+      if (severity === 'Major') highestSeverity = 'Major';
+    }
+    return highestSeverity;
+  }
+
+  function getAlarmUniqueKey(alarm) {
+    const siteId = alarm.site_id || '';
+    const imei = alarm.imei || '';
+    const timestamp = alarm.created_dt || alarm.create_dt || alarm.start_time;
+
+    const activeAlarmFields = (alarm.active_alarms || [])
+      .map(a => a.field)
+      .sort()
+      .join(',');
+
+    if (alarm.event_id && activeAlarmFields) {
+      return `smps-${alarm.event_id}-${activeAlarmFields}`;
+    }
+
+    if (alarm.alarm_status === 'Closed') {
+      return `smps-${siteId}-${imei}-${activeAlarmFields}-${timestamp}`;
+    }
+
+    return `smps-${siteId}-${imei}-${activeAlarmFields}`;
+  }
+
+  function formatTimestamp(timestamp) {
+    if (!timestamp) return "N/A";
+    const d = new Date(timestamp);
+    const date = d.toLocaleDateString();
+    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `${date} ${time}`;
+  }
+
+  function updateLastUpdated() {
+    lastUpdatedElem.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+  }
+
+  function animateKpiValue(element) {
+    element.classList.add('updated');
+    setTimeout(() => element.classList.remove('updated'), 600);
+  }
+
+  function updateKpiCounts(data, animate = false) {
+    let total = data.length;
+    let open = 0, closed = 0, major = 0, minor = 0, fire = 0, nightDoor = 0;
+
+    data.forEach(alarm => {
+      if (alarm.alarm_status === 'Open') open++;
+      else closed++;
+
+      const severity = getSeverityFromAlarms(alarm);
+      if (severity === 'Fire') fire++;
+      else if (severity === 'NightDoor') nightDoor++;
+      else if (severity === 'Major') major++;
+      else minor++;
+    });
+
+    if (animate && total !== previousAlarmCount) {
+      animateKpiValue(totalCountElem);
+      animateKpiValue(openCountElem);
+    }
+
+    totalCountElem.textContent = total;
+    openCountElem.textContent = open;
+    closedCountElem.textContent = closed;
+    majorCountElem.textContent = major;
+    minorCountElem.textContent = minor;
+    fireCountElem.textContent = fire;
+    nightDoorCountElem.textContent = nightDoor;
+    previousAlarmCount = total;
+  }
+
+  function applyGlobalFilters(data) {
+    if (!window.GlobalFilterManager) return data;
+    const filters = window.GlobalFilterManager.loadFilters();
+    if (!filters) return data;
+
+    return data.filter(alarm => {
+      if (filters.site_id && String(alarm.site_id || '').trim() !== String(filters.site_id).trim()) return false;
+      if (filters.imei && alarm.imei !== filters.imei) return false;
+      if (filters.state_id && String(alarm.state_id) !== String(filters.state_id)) return false;
+      if (filters.district_id && String(alarm.dist_id) !== String(filters.district_id)) return false;
+      if (filters.cluster_id && String(alarm.cluster_id) !== String(filters.cluster_id)) return false;
+      if (filters.date_from && new Date(alarm.created_dt || alarm.create_dt) < new Date(filters.date_from)) return false;
+      if (filters.date_to && new Date(alarm.created_dt || alarm.create_dt) > new Date(filters.date_to)) return false;
+      return true;
+    });
+  }
+
+  function renderTable(newAlarms = []) {
+    tableBody.innerHTML = "";
+
+    alarmData.forEach(alarm => {
+      const severity = getSeverityFromAlarms(alarm);
+
+      if (currentFilter !== "all") {
+        if (currentFilter === "Open" && alarm.alarm_status !== "Open") return;
+        if (currentFilter === "Closed" && alarm.alarm_status !== "Closed") return;
+        if (["Major", "Minor", "Fire", "NightDoor"].includes(currentFilter) && severity !== currentFilter) return;
+      }
+
+      const row = document.createElement("tr");
+      const alarmKey = getAlarmUniqueKey(alarm);
+      const isNew = newAlarms.some(newAlarm => getAlarmUniqueKey(newAlarm) === alarmKey);
+      if (isNew) row.classList.add('new-alarm');
+
+      let alarmsList = '';
+      if (alarm.active_alarms && alarm.active_alarms.length > 0) {
+        alarmsList = alarm.active_alarms.map(a => {
+          let name = a.name;
+          if (a.field === 'HIGH_TEMPERATURE' && alarm.room_temperature_display) {
+            name += ` (${alarm.room_temperature_display})`;
+          }
+          return name;
+        }).join(', ');
+      } else if (alarm.closed_alarms && alarm.closed_alarms.length > 0) {
+        alarmsList = alarm.closed_alarms.map(a => {
+          let name = a.name;
+          if (a.field === 'HIGH_TEMPERATURE' && alarm.room_temperature_display) {
+            name += ` (${alarm.room_temperature_display})`;
+          }
+          return name;
+        }).join(', ');
+      } else {
+        alarmsList = '<em style="color: #999;">No active alarms</em>';
+      }
+
+      let statusClass = alarm.alarm_status === 'Open' ? 'badge-danger' : 'badge-success';
+      let statusLabel = alarm.alarm_status === 'Open' ? 'ACTIVE' : 'CLOSED';
+      let statusBadge = `<span class="status-badge ${statusClass}">${statusLabel}</span>`;
+
+      let severityClass = '', severityLabel = '';
+      if (severity === 'Fire') { severityClass = 'severity-fire'; severityLabel = 'FIRE & SMOKE'; }
+      else if (severity === 'NightDoor') { severityClass = 'severity-night-door'; severityLabel = 'NIGHT DOOR ACCESS'; }
+      else if (severity === 'Major') { severityClass = 'severity-major'; severityLabel = 'MAJOR'; }
+      else { severityClass = 'severity-minor'; severityLabel = 'MINOR'; }
+      let severityBadge = `<span class="severity-badge ${severityClass}">${severityLabel}</span>`;
+
+      const activeTime = alarm.active_time_formatted || '0s';
+      const alarmTypeDisplay = alarm.source_table || 'SMPS';
+      const deviceMake = alarm.device_make || 'N/A';
+      const startTime = formatTimestamp(alarm.start_time_display || alarm.start_time || alarm.created_dt || alarm.create_dt);
+      const endTime = (alarm.end_time_display || alarm.end_time)
+        ? formatTimestamp(alarm.end_time_display || alarm.end_time)
+        : '<span style="color: #999;">—</span>';
+
+      let startVolt = 'N/A';
+      if (alarm.start_volt !== undefined && alarm.start_volt !== null && alarm.start_volt !== '') {
+        startVolt = `${parseFloat(alarm.start_volt).toFixed(2)}V`;
+      }
+      let endVolt = 'N/A';
+      if (alarm.end_volt !== undefined && alarm.end_volt !== null && alarm.end_volt !== '') {
+        endVolt = `${parseFloat(alarm.end_volt).toFixed(2)}V`;
+      }
+
+      const siteStatus = alarm.site_running_status || 'N/A';
+      let siteStatusClass = 'site-status-badge';
+      if (siteStatus === 'SOEB') siteStatusClass += ' status-soeb';
+      else if (siteStatus === 'SODG') siteStatusClass += ' status-sodg';
+      else if (siteStatus === 'SOBT') siteStatusClass += ' status-sobt';
+      const siteStatusBadge = `<span class="${siteStatusClass}">${siteStatus}</span>`;
+
+      row.innerHTML = `
+        <td><strong>${alarm.global_id || 'N/A'}</strong></td>
+        <td>${alarm.site_name || 'N/A'}</td>
+        <td class="alarm-list">${alarmsList}</td>
+        <td>${severityBadge}</td>
+        <td>${statusBadge}</td>
+        <td>${siteStatusBadge}</td>
+        <td class="active-time">${activeTime}</td>
+        <td>${startTime}</td>
+        <td>${endTime}</td>
+        <td>${alarmTypeDisplay}</td>
+        <td>${deviceMake}</td>
+        <td>${startVolt}</td>
+        <td>${endVolt}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+
+    if (alarmData.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="13" style="text-align: center; padding: 40px; color: #999;">No alarms found</td></tr>';
+    }
+  }
+
+  function fetchAlarms() {
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+
+    const queryParams = new URLSearchParams();
+    Object.keys(savedFilters).forEach(key => {
+      if (savedFilters[key] && key !== 'alarm_t') {
+        queryParams.append(key, savedFilters[key]);
+      }
+    });
+
+    const filterQueryString = queryParams.toString();
+    const apiUrl = filterQueryString ? `/api/alarms/?${filterQueryString}` : '/api/alarms/';
+
+    fetch(apiUrl)
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+      })
+      .then(data => {
+        let smpsAlarms = [];
+        if (data && data.data && Array.isArray(data.data)) {
+          smpsAlarms = data.data;
+        } else if (data && data.alarms && Array.isArray(data.alarms)) {
+          smpsAlarms = data.alarms;
+        } else if (Array.isArray(data)) {
+          smpsAlarms = data;
+        }
+
+        smpsAlarms.sort((a, b) => {
+          const timeA = new Date(a.created_dt || a.create_dt || a.start_time).getTime();
+          const timeB = new Date(b.created_dt || b.create_dt || b.start_time).getTime();
+          return timeB - timeA;
+        });
+
+        const previousData = [...alarmData];
+        let rawData = applyGlobalFilters(smpsAlarms);
+        rawData = rawData.filter(alarm => !isLLOPFaultAlarm(alarm) && !isMainsAvailableAlarm(alarm));
+
+        const uniqueAlarms = new Map();
+        rawData.forEach(alarm => {
+          const key = getAlarmUniqueKey(alarm);
+          if (!uniqueAlarms.has(key)) {
+            uniqueAlarms.set(key, alarm);
+          } else {
+            const existing = uniqueAlarms.get(key);
+            const existingTime = new Date(existing.created_dt || existing.create_dt || existing.start_time);
+            const newTime = new Date(alarm.created_dt || alarm.create_dt || alarm.start_time);
+            if (newTime > existingTime) uniqueAlarms.set(key, alarm);
+          }
+        });
+
+        alarmData = Array.from(uniqueAlarms.values());
+
+        const newAlarms = alarmData.filter(alarm => {
+          const alarmKey = getAlarmUniqueKey(alarm);
+          const previousAlarm = previousData.find(prev => getAlarmUniqueKey(prev) === alarmKey);
+          if (!previousAlarm) return true;
+          if (previousAlarm.alarm_status === 'Closed' && alarm.alarm_status === 'Open') return true;
+          return false;
+        });
+
+        updateKpiCounts(alarmData, true);
+        renderTable(newAlarms);
+        updateLastUpdated();
+        connectionStatusElem.textContent = "Connected";
+        connectionStatusElem.classList.remove("status-disconnected");
+        connectionStatusElem.classList.add("status-connected");
+      })
+      .catch(err => {
+        console.error('Error fetching alarms:', err);
+        connectionStatusElem.textContent = "Disconnected";
+        connectionStatusElem.classList.remove("status-connected");
+        connectionStatusElem.classList.add("status-disconnected");
+        if (alarmData.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="13" style="text-align: center; padding: 40px; color: #dc3545;">Error loading alarms. Please refresh the page.</td></tr>';
+        }
+      });
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.status;
+      renderTable();
+      filterBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      statCards.forEach(card => card.classList.remove("active"));
+      statCards.forEach(card => {
+        if (card.dataset.status === currentFilter) card.classList.add("active");
+      });
+    });
+  });
+
+  statCards.forEach(card => {
+    card.addEventListener("click", () => {
+      currentFilter = card.dataset.status;
+      renderTable();
+      statCards.forEach(c => c.classList.remove("active"));
+      card.classList.add("active");
+      filterBtns.forEach(btn => btn.classList.remove("active"));
+      filterBtns.forEach(btn => {
+        if (btn.dataset.status === currentFilter) btn.classList.add("active");
+      });
+    });
+  });
+
+  applyUrlParameters();
+  fetchAlarms();
+  updateInterval = setInterval(fetchAlarms, 30000);
+
+  if (window.GlobalFilterManager) {
+    window.GlobalFilterManager.addFilterListener(() => { fetchAlarms(); });
+  }
+
+  window.addEventListener('beforeunload', () => {
+    if (updateInterval) clearInterval(updateInterval);
+  });
+});
+
+function toggleExportDropdown() {
+  const dropdown = document.getElementById('exportDropdown');
+  dropdown.classList.toggle('active');
+}
+
+document.addEventListener('click', function (event) {
+  const dropdown = document.getElementById('exportDropdown');
+  if (!dropdown.contains(event.target)) {
+    dropdown.classList.remove('active');
+  }
+});
+
+function extractTextFromElement(element) {
+  const badges = element.querySelectorAll('.status-badge, .severity-badge');
+  if (badges.length > 0) return badges[0].textContent.trim();
+  if (element.querySelector('em')) return '';
+  return element.textContent.trim();
+}
+
+function exportAlarms() {
+  document.getElementById('exportDropdown').classList.remove('active');
+
+  const table = document.getElementById('alarmsTable');
+  const rows = table.querySelectorAll('tbody tr');
+
+  if (rows.length === 0 || (rows.length === 1 && rows[0].cells.length === 1)) {
+    alert('No data available to export');
+    return;
+  }
+
+  const exportData = [];
+  const headers = [
+    'Global ID', 'Site Name', 'Active Alarms', 'Severity', 'Status', 'Site Status',
+    'Active Time', 'Start Time', 'End Time', 'Alarm Type', 'Device Make',
+    'Start Volt', 'End Volt'
+  ];
+  exportData.push(headers);
+
+  rows.forEach(row => {
+    if (row.cells.length < 13) return;
+    const cells = row.cells;
+    exportData.push([
+      extractTextFromElement(cells[0]),
+      extractTextFromElement(cells[1]),
+      extractTextFromElement(cells[2]),
+      extractTextFromElement(cells[3]),
+      extractTextFromElement(cells[4]),
+      extractTextFromElement(cells[5]),
+      extractTextFromElement(cells[6]),
+      extractTextFromElement(cells[7]),
+      extractTextFromElement(cells[8]),
+      extractTextFromElement(cells[9]),
+      extractTextFromElement(cells[10]),
+      extractTextFromElement(cells[11]),
+      extractTextFromElement(cells[12])
+    ]);
+  });
+
+  if (exportData.length <= 1) {
+    alert('No data available to export');
+    return;
+  }
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(exportData);
+  ws['!cols'] = [
+    { wch: 15 }, { wch: 25 }, { wch: 35 }, { wch: 18 }, { wch: 12 },
+    { wch: 14 }, { wch: 15 }, { wch: 20 }, { wch: 20 }, { wch: 12 },
+    { wch: 15 }, { wch: 12 }, { wch: 12 }
+  ];
+  XLSX.utils.book_append_sheet(wb, ws, 'Alarms');
+
+  const currentFilter = document.querySelector('.filter-btn.active')?.textContent || 'All';
+  const filename = `Live_Alarms_${currentFilter.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.xlsx`;
+  XLSX.writeFile(wb, filename);
+}
+</script>
+</div>
+{% endblock %}

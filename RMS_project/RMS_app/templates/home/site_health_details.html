@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Health Details</title>
+    
+    <!-- CRITICAL: Dark mode detection script BEFORE styles -->
+    <script>
+      (function() {
+        try {
+          const isDarkMode = localStorage.getItem('darkMode') === 'true';
+          if (isDarkMode) {
+            document.documentElement.classList.add('dark-mode');
+          }
+        } catch (e) {
+          console.error('Dark mode script error:', e);
+        }
+      })();
+    </script>
+    
+    <style>
+        :root {
+            --background-light: #c5d4eeff;
+            --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+            --card-light: #fff;
+            --card-dark: #141f34;
+            --card-text-light: #233344;
+            --card-text-dark: #d5d9e4;
+            --card-border-light: #e4e8ef;
+            --card-border-dark: #364665;
+            --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+            --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+            --stat-warning: #ff9800;
+        }
+        
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        /* Set background on html element */
+        html {
+            background: var(--background-light);
+        }
+        
+        html.dark-mode {
+            background: var(--background-dark);
+        }
+        
+        /* Body inherits from html */
+        body { 
+            background: inherit;
+            font-family: Arial, sans-serif; 
+            color: var(--card-text-light);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        html.dark-mode body {
+            color: var(--card-text-dark);
+        }
+        
+        .header {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dark-mode .header {
+            background: var(--card-dark);
+            box-shadow: var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+        }
+        
+        .header h2 {
+            color: var(--card-text-light);
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .dark-mode .header h2 {
+            color: var(--card-text-dark);
+        }
+        
+        .back-btn {
+            background: #89C2D9;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background: #61A5C2;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            background: #A9D6E5;
+            color: var(--card-text-light);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .filter-btn:hover, .filter-btn.active {
+            background: #89C2D9;
+            color: white;
+        }
+        
+        .dark-mode-toggle {
+            background: #364665;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .dark-mode .dark-mode-toggle {
+            background: #89C2D9;
+            color: var(--card-text-light);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(22, 36, 59, 0.3);
+        }
+        
+        .dark-mode .stat-card {
+            background: var(--card-dark);
+            box-shadow: var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+        }
+        
+        .dark-mode .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(10, 24, 48, 0.25);
+        }
+        
+        .stat-card.active {
+            border: 2px solid #89C2D9;
+            background: rgba(137, 194, 217, 0.05);
+        }
+        
+        .dark-mode .stat-card.active {
+            border: 2px solid #89C2D9;
+            background: rgba(137, 194, 217, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .dark-mode .stat-label {
+            color: #e5e5e5;
+        }
+        
+        .stat-total { color: #61A5C2; }
+        .stat-up { color: #4caf50; }
+        .stat-down { color: #01497C; }
+        .stat-non-comm { color: #ff9800; }
+        
+        .sites-container {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .site-card {
+            background: var(--card-light);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            overflow: hidden;
+        }
+        
+        .dark-mode .site-card {
+            background: var(--card-dark);
+            box-shadow: var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+        }
+        
+        .site-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--card-border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dark-mode .site-header {
+            border-bottom: 1px solid var(--card-border-dark);
+        }
+        
+        .site-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--card-text-light);
+        }
+        
+        .dark-mode .site-title {
+            color: var(--card-text-dark);
+        }
+        
+        .site-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            text-align: center;
+            display: inline-block;
+            min-width: 50px;
+        }
+        
+        .status-up {
+            background: rgba(76, 175, 80, 0.1);
+            color: #4caf50;
+        }
+        
+        .status-down {
+            background: rgba(1, 73, 124, 0.1);
+            color: #01497C;
+        }
+        
+        .status-non-comm {
+            background: rgba(255, 152, 0, 0.1);
+            color: #ff9800;
+        }
+        
+        .site-info {
+            padding: 15px 25px;
+            color: #666;
+            font-size: 14px;
+            border-bottom: 1px solid var(--card-border-light);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 10px;
+        }
+        
+        .dark-mode .site-info {
+            color: #e5e5e5;
+            border-bottom: 1px solid var(--card-border-dark);
+        }
+        
+        .info-item {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+        }
+        
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+        
+        .alarm-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+        
+        .alarm-table th,
+        .alarm-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border-light);
+            word-wrap: break-word;
+        }
+        
+        .dark-mode .alarm-table th,
+        .dark-mode .alarm-table td {
+            border-bottom: 1px solid var(--card-border-dark);
+        }
+        
+        .alarm-table th {
+            background: #A9D6E5;
+            font-weight: 600;
+            color: var(--card-text-light);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dark-mode .alarm-table th {
+            background: #364665;
+            color: var(--card-text-dark);
+        }
+        
+        .alarm-table tbody tr:hover {
+            background: rgba(137, 194, 217, 0.1);
+        }
+        
+        .open-alarm {
+            background: rgba(1, 73, 124, 0.1);
+            color: #01497C;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+            font-size: 11px;
+        }
+        
+        .no-alarms {
+            text-align: center;
+            color: #4caf50;
+            font-style: italic;
+            padding: 30px 25px;
+        }
+        
+        .loading-message,
+        .error-message {
+            text-align: center;
+            padding: 40px;
+            font-size: 16px;
+            color: #666;
+            background: var(--card-light);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+        }
+        
+        .dark-mode .loading-message,
+        .dark-mode .error-message {
+            background: var(--card-dark);
+            box-shadow: var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+            color: var(--card-text-dark);
+        }
+        
+        .error-message {
+            color: #01497C;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            .alarm-table {
+                font-size: 11px;
+            }
+            .alarm-table th,
+            .alarm-table td {
+                padding: 8px 6px;
+            }
+            .site-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            .site-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h2>Site Health Details (<span id="statusFilter">all</span>)</h2>
+            <div class="filters">
+                <a href="?status=all" class="filter-btn">All Sites</a>
+                <a href="?status=up" class="filter-btn">Up Sites</a>
+                <a href="?status=down" class="filter-btn">Down Sites</a>
+                <a href="?status=non_comm" class="filter-btn">Non Comm Sites</a>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌓 Toggle Theme</button>
+            <!-- Export button -->
+            <button class="back-btn" id="exportBtn" onclick="exportExcel()" style="background:#1A7A3A; border:none; cursor:pointer;">
+                ⬇ Export Excel
+            </button>
+            <a href="{% url 'dashboard' %}" class="back-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+    
+    <!-- Stats grid – will be populated by JavaScript -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">Loading stats...</div>
+    </div>
+    
+    <!-- Sites container – will be populated by JavaScript -->
+    <div class="sites-container" id="sitesContainer">
+        <div class="loading-message">Loading site data...</div>
+    </div>
+
+    <script>
+    
+    function mapFilterKey(key) {
+    return key === 'client_ctmids' ? 'ctmids' : key;
+}
+        // ---------- Dark mode ----------
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark-mode');
+            const isDark = document.documentElement.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+        }
+
+        // ---------- Persistent filters (unchanged) ----------
+        document.addEventListener('DOMContentLoaded', function() {
+            applyPersistentFilters();
+        });
+
+        function applyPersistentFilters() {
+            const savedFilters = JSON.parse(localStorage.getItem('persistentFilters'));
+            if (!savedFilters) return;
+
+            const queryParams = new URLSearchParams();
+            Object.keys(savedFilters).forEach(key => {
+                if (savedFilters[key]) queryParams.append(mapFilterKey(key), savedFilters[key]);
+            });
+            const filterQueryString = queryParams.toString();
+            if (!filterQueryString) return;
+
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const href = btn.getAttribute('href');
+                if (href) {
+                    const url = new URL(href, window.location.origin);
+                    Object.keys(savedFilters).forEach(key => {
+                        if (savedFilters[key]) url.searchParams.set(mapFilterKey(key), savedFilters[key]);
+                    });
+                    btn.setAttribute('href', url.pathname + url.search);
+                }
+            });
+
+            // Update stat cards
+            document.querySelectorAll('.stat-card').forEach(card => {
+                const href = card.getAttribute('href');
+                if (href) {
+                    const url = new URL(href, window.location.origin);
+                    Object.keys(savedFilters).forEach(key => {
+                        if (savedFilters[key]) url.searchParams.set(mapFilterKey(key), savedFilters[key]);
+                    });
+                    card.setAttribute('href', url.pathname + url.search);
+                }
+            });
+
+            // Update back button
+            const backBtn = document.querySelector('.back-btn');
+            if (backBtn) {
+                const href = backBtn.getAttribute('href');
+                if (href) {
+                    const separator = href.includes('?') ? '&' : '?';
+                    backBtn.setAttribute('href', `${href}${separator}${filterQueryString}`);
+                }
+            }
+
+            // Update all other links
+            document.querySelectorAll('a[href]').forEach(link => {
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('#') || href.startsWith('javascript:') || 
+                    href.startsWith('mailto:') || href.startsWith('tel:') ||
+                    href.startsWith('http://') || href.startsWith('https://') ||
+                    link.classList.contains('filter-btn') || link.classList.contains('stat-card') ||
+                    link.classList.contains('back-btn')) return;
+
+                const separator = href.includes('?') ? '&' : '?';
+                link.setAttribute('href', `${href}${separator}${filterQueryString}`);
+            });
+        }
+
+       
+        // ---------- Auto‑reload with saved filters ----------
+        const savedFilters = JSON.parse(localStorage.getItem("persistentFilters"));
+        const alreadyReloaded = sessionStorage.getItem("filtersReloadedSiteHealth");
+        const navType = performance.getEntriesByType("navigation")[0]?.type;
+
+        if (savedFilters && !alreadyReloaded && navType === "navigate") {
+            const params = new URLSearchParams(window.location.search);
+            let hasNewFilters = false;
+            Object.keys(savedFilters).forEach(key => {
+                const mappedKey = mapFilterKey(key);
+                if (savedFilters[key] && !params.has(mappedKey)) {
+                    params.set(mappedKey, savedFilters[key]);
+                    hasNewFilters = true;
+                }
+            });
+            if (hasNewFilters) {
+                sessionStorage.setItem("filtersReloadedSiteHealth", "true");
+                window.location.replace(`${window.location.pathname}?${params.toString()}`);
+            }
+        }
+
+        window.addEventListener("beforeunload", () => {
+            sessionStorage.removeItem("filtersReloadedSiteHealth");
+        });
+
+        // ---------- Export function (unchanged) ----------
+        function exportExcel() {
+            const btn = document.getElementById('exportBtn');
+            btn.textContent = '⏳ Exporting...';
+            btn.disabled = true;
+            const params = new URLSearchParams(window.location.search);
+            const link = document.createElement('a');
+            link.href = `{% url 'export_site_health_excel' %}?${params.toString()}`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => { btn.textContent = '⬇ Export Excel'; btn.disabled = false; }, 3000);
+        }
+
+        // ---------- NEW: Fetch data from API and render ----------
+        async function fetchSiteHealthData() {
+            const params = new URLSearchParams(window.location.search);
+            const apiUrl = `/api/site-health-details/?${params.toString()}`;
+
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                // Update status filter display
+                document.getElementById('statusFilter').textContent = data.status_filter.toUpperCase();
+
+                // Update stats grid
+                updateStatsGrid(data.kpi_data, data.status_filter);
+
+                // Update sites container
+                updateSitesContainer(data.sites);
+
+                // Re‑apply active class to filter buttons based on current status
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    const hrefParams = new URLSearchParams(btn.getAttribute('href').split('?')[1] || '');
+                    if (hrefParams.get('status') === data.status_filter) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            } catch (error) {
+                document.getElementById('sitesContainer').innerHTML = 
+                    `<div class="error-message">Error loading data: ${error.message}</div>`;
+            }
+        }
+
+        function updateStatsGrid(kpi, currentStatus) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <a href="?status=all" class="stat-card ${currentStatus === 'all' ? 'active' : ''}">
+                    <div class="stat-value stat-total">${kpi.total_sites}</div>
+                    <div class="stat-label">Total Sites</div>
+                </a>
+                <a href="?status=up" class="stat-card ${currentStatus === 'up' ? 'active' : ''}">
+                    <div class="stat-value stat-up">${kpi.up_sites}</div>
+                    <div class="stat-label">Up Sites</div>
+                </a>
+                <a href="?status=down" class="stat-card ${currentStatus === 'down' ? 'active' : ''}">
+                    <div class="stat-value stat-down">${kpi.down_sites}</div>
+                    <div class="stat-label">Down Sites</div>
+                </a>
+                <a href="?status=non_comm" class="stat-card ${currentStatus === 'non_comm' ? 'active' : ''}">
+                    <div class="stat-value stat-non-comm">${kpi.non_comm_sites}</div>
+                    <div class="stat-label">Non Comm</div>
+                </a>
+            `;
+        }
+
+        function updateSitesContainer(sites) {
+            const container = document.getElementById('sitesContainer');
+            if (!sites || sites.length === 0) {
+                container.innerHTML = '<div class="loading-message">No sites found for the selected filter.</div>';
+                return;
+            }
+
+            let html = '';
+            sites.forEach((site, index) => {
+                const statusClass = site.status === 'UP' ? 'status-up' : 
+                                    (site.status === 'DOWN' ? 'status-down' : 'status-non-comm');
+                
+                // Build alarms table if any
+                let alarmsHtml = '';
+                if (site.alarms && site.alarms.length > 0) {
+                    alarmsHtml = `
+                        <div class="table-wrapper">
+                            <table class="alarm-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 10%;">Alarm Name</th>
+                                        <th style="width: 12%;">Start Time</th>
+                                        <th style="width: 10%;">End Time</th>
+                                        <th style="width: 8%;">Site ID</th>
+                                        <th style="width: 10%;">Global ID</th>
+                                        <th style="width: 12%;">IMEI</th>
+                                        <th style="width: 10%;">State</th>
+                                        <th style="width: 8%;">Start Volt</th>
+                                        <th style="width: 8%;">End Volt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${site.alarms.map(alarm => `
+                                        <tr>
+                                            <td>${alarm.alarm_name}</td>
+                                            <td>${alarm.create_dt || ''}</td>
+                                            <td>${alarm.end_time ? alarm.end_time : '<span class="open-alarm">Open</span>'}</td>
+                                            <td>${site.site_id}</td>
+                                            <td>${alarm.global_id || site.global_id}</td>
+                                            <td>${alarm.imei || ''}</td>
+                                            <td>${alarm.state_name || ''}</td>
+                                            <td>${alarm.start_volt || ''}</td>
+                                            <td>${alarm.end_volt || ''}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    alarmsHtml = '<div class="no-alarms">No LVD Cut alarms for this site.</div>';
+                }
+
+                // Additional info for non-comm sites
+                let extraInfo = '';
+                if (site.status === 'NON_COMM') {
+                    extraInfo = `
+                        <div class="info-item"><span class="info-label">Last Comm:</span> <span>${site.last_communication || 'N/A'}</span></div>
+                        <div class="info-item"><span class="info-label">Battery V:</span> <span>${site.battery_v || 'N/A'}</span></div>
+                        <div class="info-item"><span class="info-label">Signal:</span> <span>${site.signal_dbm || '-'}</span></div>
+                        <div class="info-item"><span class="info-label">IMEI:</span> <span>${site.imei || 'N/A'}</span></div>
+                    `;
+                }
+
+                html += `
+                    <div class="site-card fade-in" style="animation-delay: ${index * 0.1}s;">
+                        <div class="site-header">
+                            <h3 class="site-title">${site.site_name}</h3>
+                            <span class="site-status ${statusClass}">${site.status}</span>
+                        </div>
+                        <div class="site-info">
+                            <div class="info-item"><span class="info-label">Site ID:</span> <span>${site.site_id}</span></div>
+                            <div class="info-item"><span class="info-label">Global ID:</span> <span>${site.global_id}</span></div>
+                            <div class="info-item"><span class="info-label">Last Alarm:</span> <span>${site.last_alarm_time || 'No recent alarms'}</span></div>
+                            <div class="info-item"><span class="info-label">Battery LVD Trip Setting:</span> <span>${site.battery_lvd_trip}</span></div>
+                            <div class="info-item"><span class="info-label">Load LVD Trip Setting:</span> <span>${site.load_lvd_trip}</span></div>
+                            ${extraInfo}
+                        </div>
+                        ${alarmsHtml}
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Fetch data when page loads
+        document.addEventListener('DOMContentLoaded', fetchSiteHealthData);
+    </script>
+</body>
+</html>

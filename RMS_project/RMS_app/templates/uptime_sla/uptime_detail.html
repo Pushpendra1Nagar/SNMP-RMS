@@ -1,0 +1,547 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site-wise Uptime Details - RMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background-light: #e6f0ff;
+            --card-light: #ffffff;
+            --card-text-light: #1a365d;
+            --card-border-light: #c5d9ff;
+            --box-shadow-light: 0 2px 8px rgba(26, 54, 93, 0.15);
+            --accent-blue: #01497C;
+            --accent-light-blue: #61A5C2;
+            --accent-medium-blue: #2A6F97;
+            --accent-dark-blue: #013A63;
+            --accent-very-light-blue: #89C2D9;
+            --accent-very-dark-blue: #012A4A;
+            --accent-super-light-blue: #c5e0f4;
+        }
+
+        body {
+            background: var(--background-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--card-text-light);
+            padding-top: 70px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--accent-medium-blue), var(--accent-dark-blue));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--box-shadow-light);
+        }
+
+        /* ── Date filter bar ── */
+        .date-filter-bar {
+            background: var(--card-light);
+            border: 1px solid var(--card-border-light);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--box-shadow-light);
+            display: flex;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .date-filter-bar .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .date-filter-bar label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-dark-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .date-filter-bar input[type="date"] {
+            border: 1px solid var(--card-border-light);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: var(--card-text-light);
+            background: var(--background-light);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .date-filter-bar input[type="date"]:focus {
+            border-color: var(--accent-medium-blue);
+            box-shadow: 0 0 0 2px rgba(42, 111, 151, 0.2);
+        }
+
+        .btn-apply {
+            background: var(--accent-medium-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-apply:hover { background: var(--accent-dark-blue); }
+
+        /* ── Stats bar ── */
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-pill {
+            background: var(--card-light);
+            border: 1px solid var(--card-border-light);
+            border-radius: 10px;
+            padding: 10px 20px;
+            text-align: center;
+            box-shadow: var(--box-shadow-light);
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .stat-pill .stat-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            line-height: 1.1;
+        }
+
+        .stat-pill .stat-lbl {
+            font-size: 11px;
+            color: #667;
+            margin-top: 2px;
+        }
+
+        .stat-pill.met  { border-left: 4px solid var(--accent-medium-blue); }
+        .stat-pill.fail { border-left: 4px solid var(--accent-dark-blue); }
+        .stat-pill.total { border-left: 4px solid var(--accent-light-blue); }
+
+        /* ── Cards ── */
+        .site-card {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .site-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(26, 54, 93, 0.2);
+        }
+
+        .uptime-indicator {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 700;
+            margin: auto;
+            border: 3px solid var(--card-border-light);
+        }
+
+        .uptime-excellent { background: linear-gradient(135deg, var(--accent-medium-blue), var(--accent-light-blue)); color: white; }
+        .uptime-good      { background: linear-gradient(135deg, var(--accent-light-blue), var(--accent-very-light-blue)); color: white; }
+        .uptime-warning   { background: linear-gradient(135deg, var(--accent-very-light-blue), var(--accent-super-light-blue)); color: var(--card-text-light); }
+        .uptime-danger    { background: linear-gradient(135deg, var(--accent-dark-blue), var(--accent-very-dark-blue)); color: white; }
+
+        .badge-large { padding: 0.4rem 0.9rem; font-size: 0.85rem; border-radius: 20px; }
+
+        .bg-success { background: linear-gradient(135deg, var(--accent-medium-blue), var(--accent-light-blue)) !important; color: white; }
+        .bg-danger  { background: linear-gradient(135deg, var(--accent-dark-blue), var(--accent-very-dark-blue)) !important; color: white; }
+
+        .text-muted { color: #4a5568 !important; }
+
+        hr { border-color: var(--card-border-light); opacity: 0.6; }
+
+        .spinner-border.text-primary { color: var(--accent-medium-blue) !important; }
+
+        .alert-custom {
+            padding: 2rem; text-align: center; border-radius: 12px;
+            background: var(--card-light); border: 1px solid var(--card-border-light);
+            box-shadow: var(--box-shadow-light);
+        }
+
+        .search-box {
+            border: 1px solid var(--card-border-light);
+            border-radius: 8px;
+            padding: 10px 15px;
+            width: 100%;
+            font-size: 14px;
+            color: var(--card-text-light);
+            background: var(--card-light);
+            margin-bottom: 1.2rem;
+            outline: none;
+        }
+        .search-box:focus { border-color: var(--accent-medium-blue); box-shadow: 0 0 0 2px rgba(42,111,151,0.2); }
+
+        .alert-info   { background: linear-gradient(135deg, var(--accent-very-light-blue), var(--accent-super-light-blue)); border: 1px solid var(--accent-light-blue); color: var(--card-text-light); }
+        .alert-danger { background: linear-gradient(135deg, #fed7d7, #feb2b2); border: 1px solid #fc8181; color: var(--card-text-light); }
+
+        .metric-row { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+        .metric-box { flex: 1; background: var(--background-light); border-radius: 8px; padding: 6px 4px; text-align: center; }
+        .metric-box .m-val { font-size: 15px; font-weight: 700; color: var(--accent-blue); }
+        .metric-box .m-lbl { font-size: 10px; color: #667; margin-top: 1px; }
+
+        @media (max-width: 576px) {
+            .date-filter-bar { flex-direction: column; }
+            .stats-bar { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid px-4">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="mb-1"><i class="fas fa-list-ul"></i> Site-wise Uptime Details</h1>
+                <p class="mb-0">Circle: <strong id="circleName">{{ circle_name }}</strong></p>
+                <p class="mb-0"><small>Period: <span id="dateRangeDisplay">—</span></small></p>
+            </div>
+            <button class="btn btn-light fw-semibold" onclick="window.history.back()">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Date Filter Bar -->
+    <div class="date-filter-bar">
+        <div class="field-group">
+            <label>Start Date</label>
+            <input type="date" id="detailStartDate">
+        </div>
+        <div class="field-group">
+            <label>End Date</label>
+            <input type="date" id="detailEndDate">
+        </div>
+        <button class="btn-apply" onclick="applyDateFilter()">
+            <i class="fas fa-filter"></i> Apply
+        </button>
+        <button class="btn-apply" style="background: var(--accent-light-blue);" onclick="resetDateFilter()">
+            <i class="fas fa-undo"></i> Reset
+        </button>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="stats-bar" id="statsBar" style="display:none!important">
+        <!-- filled dynamically -->
+    </div>
+    <div class="stats-bar" id="summaryStats">
+        <div class="stat-pill total">
+            <div class="stat-val" id="statTotal">—</div>
+            <div class="stat-lbl">Total Sites</div>
+        </div>
+        <div class="stat-pill met">
+            <div class="stat-val" id="statMet">—</div>
+            <div class="stat-lbl">SLA Met</div>
+        </div>
+        <div class="stat-pill fail">
+            <div class="stat-val" id="statFail">—</div>
+            <div class="stat-lbl">SLA Failed</div>
+        </div>
+        <div class="stat-pill total">
+            <div class="stat-val" id="statAvgUptime">—</div>
+            <div class="stat-lbl">Avg Uptime %</div>
+        </div>
+        <div class="stat-pill fail">
+            <div class="stat-val" id="statTotalOutages">—</div>
+            <div class="stat-lbl">Total Outages</div>
+        </div>
+        <div class="stat-pill fail">
+            <div class="stat-val" id="statTotalDowntime">—</div>
+            <div class="stat-lbl">Total Downtime (hrs)</div>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <input type="text" class="search-box" id="searchBox"
+           placeholder="🔍  Search by Site ID or Site Name..." onkeyup="filterSites()">
+
+    <!-- Sites Grid -->
+    <div id="sitesContainer" class="row">
+        <div class="col-12 text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading site data...</p>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let allSites   = [];
+    let circleId   = '';
+    let currentStart = '';
+    let currentEnd   = '';
+
+    /* ── On load ─────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams  = new URLSearchParams(window.location.search);
+        circleId         = urlParams.get('circle_id') || '';
+        currentStart     = urlParams.get('start_date') || '';
+        currentEnd       = urlParams.get('end_date')   || '';
+
+        // Pre-fill date inputs from URL
+        document.getElementById('detailStartDate').value = currentStart;
+        document.getElementById('detailEndDate').value   = currentEnd;
+
+        updateDateRangeDisplay(currentStart, currentEnd);
+        loadSiteDetails(currentStart, currentEnd);
+    });
+
+    /* ── Date helpers ─────────────────────────────────── */
+    function updateDateRangeDisplay(start, end) {
+        document.getElementById('dateRangeDisplay').textContent =
+            (start && end) ? `${start}  →  ${end}` : '—';
+    }
+
+    function applyDateFilter() {
+        const start = document.getElementById('detailStartDate').value;
+        const end   = document.getElementById('detailEndDate').value;
+
+        if (!start || !end) {
+            alert('Please select both start and end dates.');
+            return;
+        }
+        if (start > end) {
+            alert('Start date cannot be after end date.');
+            return;
+        }
+
+        currentStart = start;
+        currentEnd   = end;
+        updateDateRangeDisplay(start, end);
+
+        // Update URL without reload so back-button works
+        const url = new URL(window.location.href);
+        url.searchParams.set('start_date', start);
+        url.searchParams.set('end_date',   end);
+        window.history.replaceState({}, '', url.toString());
+
+        loadSiteDetails(start, end);
+    }
+
+    function resetDateFilter() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const origStart = urlParams.get('start_date') || currentStart;
+        const origEnd   = urlParams.get('end_date')   || currentEnd;
+
+        document.getElementById('detailStartDate').value = origStart;
+        document.getElementById('detailEndDate').value   = origEnd;
+
+        applyDateFilter();
+    }
+
+    /* ── Persistent filter params from localStorage ───── */
+    function getFilterParams() {
+        const saved = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+        let p = '';
+        const keys = [
+            'state_id','district_id','cluster_id','site_id','site_name',
+            'global_id','operator_id','site_status','site_category',
+            'site_sub_category','customer_site_id','technician_id',
+            'tenant_id','site_type','site_on','imei','date_from','date_to'
+        ];
+        keys.forEach(k => {
+            if (saved[k]) p += `&${k}=${k === 'site_name' ? encodeURIComponent(saved[k]) : saved[k]}`;
+        });
+        return p;
+    }
+
+    /* ── Main data load ───────────────────────────────── */
+    async function loadSiteDetails(startDate, endDate) {
+        // Show spinner
+        document.getElementById('sitesContainer').innerHTML = `
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2">Loading site data...</p>
+            </div>`;
+
+        // Reset stats
+        ['statTotal','statMet','statFail','statAvgUptime','statTotalOutages','statTotalDowntime']
+            .forEach(id => document.getElementById(id).textContent = '—');
+
+        try {
+            const filterParams = getFilterParams();
+            const url = `/api/uptime-sla/site-wise/?circle_id=${circleId}&start_date=${startDate}&end_date=${endDate}${filterParams}`;
+
+            console.log('📡 Fetching:', url);
+            const response = await fetch(url);
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            const result = await response.json();
+            console.log('✅ API response:', result);
+
+            if (result.status === 'success') {
+                allSites = result.data || [];
+
+                // Update circle name from first site
+                if (allSites.length > 0 && allSites[0].circle) {
+                    document.getElementById('circleName').textContent = allSites[0].circle;
+                }
+
+                updateSummaryStats(allSites);
+                renderSites(allSites);
+            } else {
+                showError('Failed to load data: ' + (result.message || 'Unknown error'));
+            }
+        } catch (error) {
+            console.error('❌ Error loading site details:', error);
+            showError('Error loading data: ' + error.message);
+        }
+    }
+
+    /* ── Summary stats ────────────────────────────────── */
+    function updateSummaryStats(sites) {
+        if (!sites.length) {
+            ['statTotal','statMet','statFail','statAvgUptime','statTotalOutages','statTotalDowntime']
+                .forEach(id => document.getElementById(id).textContent = '0');
+            return;
+        }
+
+        const total        = sites.length;
+        const met          = sites.filter(s => s.sla_met).length;
+        const fail         = total - met;
+        const avgUptime    = (sites.reduce((acc, s) => acc + (s.uptime_percent || 0), 0) / total).toFixed(2);
+        const totalOutages = sites.reduce((acc, s) => acc + (s.outage_count || 0), 0);
+        const totalDown    = sites.reduce((acc, s) => acc + (s.downtime_hours || 0), 0).toFixed(2);
+
+        document.getElementById('statTotal').textContent        = total;
+        document.getElementById('statMet').textContent          = met;
+        document.getElementById('statFail').textContent         = fail;
+        document.getElementById('statAvgUptime').textContent    = avgUptime + '%';
+        document.getElementById('statTotalOutages').textContent = totalOutages;
+        document.getElementById('statTotalDowntime').textContent = totalDown;
+    }
+
+    /* ── Render cards ─────────────────────────────────── */
+    function renderSites(sites) {
+        const container = document.getElementById('sitesContainer');
+        container.innerHTML = '';
+
+        if (!sites.length) {
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="alert alert-custom alert-info">
+                        <i class="fas fa-info-circle fa-3x mb-3" style="color:var(--accent-medium-blue)"></i>
+                        <h4>No Sites Found</h4>
+                        <p>No site data available for the selected filters and date range.</p>
+                        <button class="btn btn-light mt-2" onclick="window.history.back()">Go Back</button>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        sites.forEach(site => {
+            const up = site.uptime_percent || 0;
+            const uptimeClass = up >= 99.5 ? 'uptime-excellent'
+                              : up >= 99   ? 'uptime-good'
+                              : up >= 98   ? 'uptime-warning'
+                              :              'uptime-danger';
+
+            const outages  = site.outage_count  || 0;
+            const downHrs  = site.downtime_hours || 0;
+            const slaTarget = site.sla_target    || 99.5;
+            const slaClass  = site.sla_met ? 'bg-success' : 'bg-danger';
+            const slaText   = site.sla_met ? 'SLA Met'    : 'SLA Failed';
+
+            container.innerHTML += `
+                <div class="col-md-6 col-lg-4 col-xl-3 site-item"
+                     data-site-id="${site.site_id || ''}"
+                     data-site-name="${(site.site_name || '').toLowerCase()}">
+                    <div class="site-card">
+                        <div class="row align-items-center g-2">
+                            <div class="col-4">
+                                <div class="uptime-indicator ${uptimeClass}">${up}%</div>
+                            </div>
+                            <div class="col-8">
+                                <h6 class="mb-1 text-truncate" title="${site.site_name || 'N/A'}">${site.site_name || 'N/A'}</h6>
+                                <small class="text-muted d-block">ID: ${site.site_id || '—'}</small>
+                                <small class="text-muted d-block">IMEI: ${site.imei || '—'}</small>
+                                <span class="badge badge-large ${slaClass} mt-1">${slaText}</span>
+                            </div>
+                        </div>
+                        <hr class="my-2">
+                        <div class="metric-row">
+                            <div class="metric-box">
+                                <div class="m-val">${outages}</div>
+                                <div class="m-lbl">Outages</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="m-val">${downHrs}</div>
+                                <div class="m-lbl">Down hrs</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="m-val">${slaTarget}%</div>
+                                <div class="m-lbl">SLA Target</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        console.log(`✅ Rendered ${sites.length} sites`);
+    }
+
+    /* ── Error display ────────────────────────────────── */
+    function showError(message) {
+        document.getElementById('sitesContainer').innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-custom alert-danger">
+                    <i class="fas fa-exclamation-triangle fa-3x mb-3" style="color:var(--accent-dark-blue)"></i>
+                    <h4>Error Loading Data</h4>
+                    <p>${message}</p>
+                    <button class="btn btn-light mt-2" onclick="loadSiteDetails(currentStart,currentEnd)">Retry</button>
+                    <button class="btn btn-light mt-2" onclick="window.history.back()">Go Back</button>
+                </div>
+            </div>`;
+    }
+
+    /* ── Search/filter ────────────────────────────────── */
+    function filterSites() {
+        const term = document.getElementById('searchBox').value.toLowerCase().trim();
+        if (!term) { renderSites(allSites); return; }
+
+        const filtered = allSites.filter(s =>
+            (s.site_id   && String(s.site_id).toLowerCase().includes(term)) ||
+            (s.site_name && s.site_name.toLowerCase().includes(term)) ||
+            (s.imei      && String(s.imei).toLowerCase().includes(term))
+        );
+        renderSites(filtered);
+        // Keep summary stats showing full data totals even when searching
+        // (update only card count label)
+    }
+</script>
+</body>
+</html>

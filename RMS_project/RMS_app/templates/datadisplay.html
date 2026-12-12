@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Device Update Data</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 20px;
+        }
+        h2 {
+            text-align: center;
+        }
+        form {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            padding: 8px;
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 14px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #007bff;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Update Records</h2>
+
+    <form method="get">
+        <input type="text" name="imei" placeholder="Search by IMEI" value="{{ search_imei }}">
+        <button type="submit">Search</button>
+        {% if search_imei %}
+            <a href="{% url 'display_data' %}" style="margin-left:10px; color:#007bff; text-decoration:none;">Clear</a>
+        {% endif %}
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>IMEI</th>
+                <th>FW Version</th>
+                <th>FS Version</th>
+                <th>FW Update Version</th>
+                <th>FS Update Version</th>
+                <th>FW URL</th>
+                <th>FS URL</th>
+                <th>FW SHA256</th>
+                <th>FS SHA256</th>
+                <th>Updated At</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row.imei }}</td>
+                <td>{{ row.fw_ver }}</td>
+                <td>{{ row.fs_ver }}</td>
+                <td>{{ row.fw_up_ver }}</td>
+                <td>{{ row.fs_up_ver }}</td>
+                <td>{{ row.fw_url }}</td>
+                <td>{{ row.fs_url }}</td>
+                <td>{{ row.fw_sha256 }}</td>
+                <td>{{ row.fs_sha256 }}</td>
+                <td>{{ row.update_at }}</td>
+                <td>{{ row.created_at }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="11">No data found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

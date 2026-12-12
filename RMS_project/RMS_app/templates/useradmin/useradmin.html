@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  /* ---------- Main Content ---------- */
+/* Main content */
+.main-content {
+  margin-left: 72px;
+  margin-top: 56px;
+  padding: 24px;
+  width: calc(100% - 72px);     /* Use 100% not 100vw to avoid overflow */
+  min-height: calc(100vh - 56px);
+  background: #eef3f7;          /* Light mode background */
+  transition: margin-left 0.3s, width 0.3s, background 0.3s;
+  box-sizing: border-box;       /* Ensure padding included in width */
+}
+
+/* Sidebar hover */
+.sidebar:hover ~ .main-content {
+  margin-left: 260px;
+  width: calc(100% - 260px);    /* Use % instead of vw */
+}
+
+
+  /* ---------- Card ---------- */
+  .card {
+    background: #ffffff;
+    padding: 20px;
+    margin-bottom: 24px;        /* Slightly more spacing for consistency */
+    border-radius: 12px;
+    box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.1);
+    color: #212529;
+    transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+  }
+
+  h2, h5 {
+    color: #343a40;
+    margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+
+  p {
+    color: #495057;
+    margin-bottom: 24px;
+    transition: color 0.3s;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;                  /* Uniform spacing between form elements */
+  }
+
+  label {
+    font-weight: 600;
+    transition: color 0.3s;
+  }
+
+  .inpt, select {
+    width: 100%;
+    padding: 10px;              /* Slightly larger padding for better UI */
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+  }
+
+  button {
+    background-color: #118ab2;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    align-self: flex-start;     /* Align button with form start */
+  }
+
+  button:hover {
+    background-color: #0d6efd;
+  }
+
+  /* ---------- Dark Mode ---------- */
+  .dark-mode .main-content {
+    background: #101c2c;
+    color: #d5d9e4;
+  }
+
+  .dark-mode .card {
+    background: #141f34;
+    color: #f0f2f8;
+    box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.5);
+  }
+
+  .dark-mode h2, 
+  .dark-mode h5, 
+  .dark-mode label, 
+  .dark-mode p {
+    color: #ffffff;
+  }
+
+  .dark-mode .inpt, 
+  .dark-mode select {
+    background: #1e2a3a;
+    color: #f0f2f8;
+    border: 1px solid #3a4760;
+  }
+
+  .dark-mode .inpt::placeholder {
+    color: #b0b6c5;
+  }
+
+  .dark-mode button {
+    background-color: #0d6efd;
+  }
+
+  .dark-mode button:hover {
+    background-color: #0b5ed7;
+  }
+
+  /* Optional: Theme toggle button */
+  .theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: #06d6a0;
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 1000;
+  }
+</style>
+
+<!-- Theme toggle button -->
+<button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+<main class="main-content">
+  <h2>Admin Panel</h2>
+  <p>Manage users, system settings, and permissions.</p>
+
+  <div class="card">
+    <h5>User Management</h5>
+    <form method="POST" onsubmit="return validateForm()">
+      {% csrf_token %}
+      <label for="name">Name</label>
+      <input class="inpt" id="name" name="name" type="text" placeholder="Enter name" required />
+      <label for="username">Username</label>
+      <input class="inpt" id="username" name="username" type="text" placeholder="Enter username" required />
+      <label for="password">Password</label>
+      <input class="inpt" id="password" name="password" type="password" placeholder="Enter password" required />
+      <label for="confirm-password">Confirm Password</label>
+      <input class="inpt" id="confirm-password" name="confirm_password" type="password" placeholder="Confirm password" required />
+      <label for="role">Role</label>
+      <select id="role" name="role" required>
+        <option value="" selected disabled>Select</option>
+        <option value="SOC operator">SOC operator</option>
+        <option value="Circle Manager">Circle Manager</option>
+        <option value="Technician">Technician</option>
+        <option value="Management">Management</option>
+      </select>
+      <button type="submit">Add User</button>
+    </form>
+  </div>
+</main>
+
+
+<script>
+function validateForm() {
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirm-password").value;
+
+  if (password !== confirmPassword) {
+    alert("Passwords do not match!");
+    return false;
+  }
+  return true;
+}
+
+// Theme toggle function
+function toggleTheme() {
+  document.body.classList.toggle("dark-mode");
+}
+</script>
+{% endblock body %}

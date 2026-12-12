@@ -1,0 +1,821 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+/* ============================= */
+/*         THEME COLORS          */
+/* ============================= */
+:root {
+    --background-light: #c5d4ee;
+    --background-dark: #141f34;
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --accent-blue: #01497C;
+    --accent-light-blue: #61A5C2;
+    --accent-medium-blue: #2A6F97;
+    --accent-dark-blue: #013A63;
+    --accent-very-light-blue: #89C2D9;
+    --accent-very-dark-blue: #012A4A;
+}
+
+/* ============================= */
+/*          BASE STYLES          */
+/* ============================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--background-light);
+    color: var(--card-text-light);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+body.dark-mode {
+    background: var(--background-dark);
+    color: var(--card-text-dark);
+}
+
+.main-content {
+    margin-left: 72px;
+    margin-top: 56px;
+    padding: 24px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s, background 0.2s;
+    min-height: calc(100vh - 56px);
+}
+
+.sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ============================= */
+/*           HEADER              */
+/* ============================= */
+.header {
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.header-left h1 {
+    color: var(--accent-blue);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.dark-mode .header-left h1 {
+    color: var(--accent-light-blue);
+}
+
+.header-left p {
+    color: var(--card-text-light);
+    opacity: 0.8;
+}
+
+.dark-mode .header-left p {
+    color: var(--card-text-dark);
+}
+
+.header h1 {
+    color: var(--accent-blue);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .header h1 {
+    color: var(--accent-light-blue);
+}
+
+.header p {
+    color: var(--card-text-light);
+    font-size: 1.1rem;
+    opacity: 0.8;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .header p {
+    color: var(--card-text-dark);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: all 0.3s ease;
+    box-shadow: var(--box-shadow-light);
+}
+
+.dark-mode .stat-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.stat-number {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.stat-card:nth-child(1) .stat-number {
+    color: var(--accent-blue);
+}
+
+.stat-card:nth-child(2) .stat-number {
+    color: var(--accent-medium-blue);
+}
+
+.stat-card:nth-child(3) .stat-number {
+    color: var(--accent-light-blue);
+}
+
+.stat-card:nth-child(4) .stat-number {
+    color: var(--accent-very-light-blue);
+}
+
+.stat-label {
+    color: var(--card-text-light);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .stat-label {
+    color: var(--card-text-dark);
+}
+
+.chart-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 40px;
+    transition: all 0.3s ease;
+    box-shadow: var(--box-shadow-light);
+}
+
+.dark-mode .chart-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.chart-title {
+    color: var(--accent-blue);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .chart-title {
+    color: var(--accent-light-blue);
+}
+
+.chart-container {
+    width: 100%;
+    height: 300px;
+    position: relative;
+}
+
+.table-card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 16px;
+    padding: 32px;
+    transition: all 0.3s ease;
+    overflow-x: auto;
+    box-shadow: var(--box-shadow-light);
+}
+
+.dark-mode .table-card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.table-title {
+    color: var(--accent-blue);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    transition: color 0.3s ease;
+}
+
+.dark-mode .table-title {
+    color: var(--accent-light-blue);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+thead {
+    border-bottom: 2px solid var(--card-border-light);
+}
+
+.dark-mode thead {
+    border-bottom-color: var(--card-border-dark);
+}
+
+th {
+    color: var(--card-text-light);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    padding: 16px;
+    transition: color 0.3s ease;
+    background: var(--accent-very-light-blue);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode th {
+    color: white;
+    background: var(--accent-medium-blue);
+}
+
+td {
+    color: var(--card-text-light);
+    font-size: 0.9rem;
+    padding: 16px;
+    border-bottom: 1px solid var(--card-border-light);
+    transition: all 0.3s ease;
+}
+
+.dark-mode td {
+    color: var(--card-text-dark);
+    border-bottom-color: var(--card-border-dark);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: rgba(137, 194, 217, 0.1);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-align: center;
+    min-width: 100px;
+}
+
+.status-completed {
+    background: rgba(137, 194, 217, 0.2);
+    color: var(--accent-very-light-blue);
+}
+
+.status-in-progress {
+    background: rgba(97, 165, 194, 0.2);
+    color: var(--accent-light-blue);
+}
+
+.status-scheduled {
+    background: rgba(1, 58, 99, 0.2);
+    color: var(--accent-dark-blue);
+}
+
+.dark-mode .status-scheduled {
+    background: rgba(1, 58, 99, 0.4);
+    color: var(--accent-very-light-blue);
+}
+
+.priority-high {
+    color: #e74c3c;
+    font-weight: 600;
+}
+
+.priority-medium {
+    color: #f39c12;
+    font-weight: 600;
+}
+
+.priority-low {
+    color: #27ae60;
+    font-weight: 600;
+}
+
+.filters {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.filter-select {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: var(--card-text-light);
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    min-width: 150px;
+}
+
+.dark-mode .filter-select {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+}
+
+.search-input {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 8px;
+    padding: 10px 16px;
+    color: var(--card-text-light);
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    flex-grow: 1;
+    min-width: 250px;
+}
+
+.dark-mode .search-input {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+}
+
+.search-input::placeholder {
+    color: var(--card-text-light);
+    opacity: 0.7;
+}
+
+.dark-mode .search-input::placeholder {
+    color: var(--card-text-dark);
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .main-content {
+        margin-left: 0;
+        width: 100vw;
+    }
+    
+    .sidebar:hover ~ .main-content {
+        margin-left: 0;
+        width: 100vw;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        padding: 16px;
+        margin-top: 56px;
+    }
+
+    .header h1 {
+        font-size: 2rem;
+    }
+
+    .header p {
+        font-size: 1rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+    }
+
+    .stat-card {
+        padding: 24px 16px;
+    }
+
+    .chart-card,
+    .table-card {
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .chart-title,
+    .table-title {
+        font-size: 1.3rem;
+        margin-bottom: 16px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+    table {
+        font-size: 0.8rem;
+        min-width: 600px;
+    }
+
+    th,
+    td {
+        padding: 12px 8px;
+    }
+
+    .filters {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .search-input {
+        min-width: 100%;
+    }
+
+    .filter-select {
+        min-width: 100%;
+    }
+
+    .status-badge {
+        min-width: 80px;
+        padding: 4px 12px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 12px;
+    }
+
+    .header h1 {
+        font-size: 1.75rem;
+    }
+
+    .chart-container {
+        height: 200px;
+    }
+
+    .stat-card {
+        padding: 20px 12px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+    }
+
+    .chart-card,
+    .table-card {
+        padding: 16px;
+    }
+}
+
+/* Loading state */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .loading {
+    color: var(--card-text-dark);
+}
+</style>
+
+<main class="main-content">
+    <div class="container">
+        <div class="header">
+            <h1>Tower Maintenance Records</h1>
+            <p>Monitor and manage maintenance activities for your telecom infrastructure</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">186</div>
+                <div class="stat-label">Maintenances Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">31</div>
+                <div class="stat-label">Scheduled Maintenances</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">9.7%</div>
+                <div class="stat-label">Overdue Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">97.3%</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2 class="chart-title">Maintenance Trend</h2>
+            <div class="chart-container">
+                <canvas id="maintenanceChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h2 class="table-title">Maintenance Overview</h2>
+            
+            <div class="filters">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search by Tower ID or Location...">
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="completed">Completed</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="scheduled">Scheduled</option>
+                </select>
+                <select class="filter-select" id="priorityFilter">
+                    <option value="">All Priority</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tower ID</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Priority</th>
+                            <th>Last Maintenance</th>
+                            <th>Next Scheduled</th>
+                            <th>Technician</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maintenanceTableBody">
+                        <tr>
+                            <td><strong>TX-1023</strong></td>
+                            <td>Houston, TX</td>
+                            <td><span class="status-badge status-in-progress">In Progress</span></td>
+                            <td class="priority-high">High</td>
+                            <td>Mar 15, 2024</td>
+                            <td>Apr 15, 2024</td>
+                            <td>John Smith</td>
+                        </tr>
+                        <tr>
+                            <td><strong>FL-3087</strong></td>
+                            <td>Orlando, FL</td>
+                            <td><span class="status-badge status-completed">Completed</span></td>
+                            <td class="priority-medium">Medium</td>
+                            <td>Apr 2, 2024</td>
+                            <td>Jul 2, 2024</td>
+                            <td>Maria Garcia</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CA-2148</strong></td>
+                            <td>Los Angeles, CA</td>
+                            <td><span class="status-badge status-scheduled">Scheduled</span></td>
+                            <td class="priority-low">Low</td>
+                            <td>Mar 28, 2024</td>
+                            <td>Apr 28, 2024</td>
+                            <td>Robert Johnson</td>
+                        </tr>
+                        <tr>
+                            <td><strong>NY-5671</strong></td>
+                            <td>New York, NY</td>
+                            <td><span class="status-badge status-completed">Completed</span></td>
+                            <td class="priority-high">High</td>
+                            <td>Apr 1, 2024</td>
+                            <td>Jul 1, 2024</td>
+                            <td>Sarah Williams</td>
+                        </tr>
+                        <tr>
+                            <td><strong>IL-8923</strong></td>
+                            <td>Chicago, IL</td>
+                            <td><span class="status-badge status-in-progress">In Progress</span></td>
+                            <td class="priority-medium">Medium</td>
+                            <td>Feb 20, 2024</td>
+                            <td>May 20, 2024</td>
+                            <td>Michael Brown</td>
+                        </tr>
+                        <tr>
+                            <td><strong>AZ-4567</strong></td>
+                            <td>Phoenix, AZ</td>
+                            <td><span class="status-badge status-scheduled">Scheduled</span></td>
+                            <td class="priority-low">Low</td>
+                            <td>Mar 10, 2024</td>
+                            <td>Jun 10, 2024</td>
+                            <td>David Miller</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+// Chart data and configuration
+const data = {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    datasets: [
+        {
+            label: 'Completed',
+            data: [12, 15, 18, 16, 20, 22, 25, 23, 19, 16, 14, 16],
+            borderColor: '#89C2D9',
+            backgroundColor: 'rgba(137, 194, 217, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: '#89C2D9',
+            pointBorderColor: '#89C2D9',
+            pointHoverRadius: 6
+        },
+        {
+            label: 'Scheduled',
+            data: [8, 10, 12, 14, 15, 13, 11, 12, 14, 16, 18, 15],
+            borderColor: '#2A6F97',
+            backgroundColor: 'rgba(42, 111, 151, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: '#2A6F97',
+            pointBorderColor: '#2A6F97',
+            pointHoverRadius: 6
+        }
+    ]
+};
+
+// Function to get current theme colors
+function getThemeColors() {
+    const isDark = document.body.classList.contains('dark-mode');
+    return {
+        textColor: isDark ? '#d5d9e4' : '#233344',
+        gridColor: isDark ? '#364665' : '#e4e8ef',
+        cardBg: isDark ? '#141f34' : '#fff'
+    };
+}
+
+const config = {
+    type: 'line',
+    data: data,
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+                labels: {
+                    color: getThemeColors().textColor,
+                    usePointStyle: true,
+                    padding: 20
+                }
+            },
+            tooltip: {
+                mode: 'index',
+                intersect: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 30,
+                ticks: {
+                    stepSize: 5,
+                    color: getThemeColors().textColor
+                },
+                grid: {
+                    color: getThemeColors().gridColor
+                },
+                title: {
+                    display: true,
+                    text: 'Number of Maintenances',
+                    color: getThemeColors().textColor
+                }
+            },
+            x: {
+                ticks: {
+                    color: getThemeColors().textColor
+                },
+                grid: {
+                    display: false
+                }
+            }
+        },
+        interaction: {
+            intersect: false,
+            mode: 'nearest'
+        }
+    }
+};
+
+// Initialize chart
+let chart;
+function initializeChart() {
+    const ctx = document.getElementById('maintenanceChart').getContext('2d');
+    chart = new Chart(ctx, config);
+}
+
+// Update chart colors based on theme
+function updateChartColors() {
+    if (!chart) return;
+    
+    const colors = getThemeColors();
+    
+    chart.options.scales.y.ticks.color = colors.textColor;
+    chart.options.scales.y.grid.color = colors.gridColor;
+    chart.options.scales.y.title.color = colors.textColor;
+    chart.options.scales.x.ticks.color = colors.textColor;
+    chart.options.plugins.legend.labels.color = colors.textColor;
+
+    chart.update();
+}
+
+// Table filtering functionality
+function initializeTableFilters() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const priorityFilter = document.getElementById('priorityFilter');
+    const tableBody = document.getElementById('maintenanceTableBody');
+    const rows = tableBody.getElementsByTagName('tr');
+
+    function filterTable() {
+        const searchText = searchInput.value.toLowerCase();
+        const statusValue = statusFilter.value;
+        const priorityValue = priorityFilter.value;
+
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const cells = row.getElementsByTagName('td');
+            const towerId = cells[0].textContent.toLowerCase();
+            const location = cells[1].textContent.toLowerCase();
+            const status = cells[2].textContent.toLowerCase();
+            const priority = cells[3].textContent.toLowerCase();
+
+            const matchesSearch = towerId.includes(searchText) || location.includes(searchText);
+            const matchesStatus = !statusValue || status.includes(statusValue);
+            const matchesPriority = !priorityValue || priority.includes(priorityValue);
+
+            if (matchesSearch && matchesStatus && matchesPriority) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        }
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    statusFilter.addEventListener('change', filterTable);
+    priorityFilter.addEventListener('change', filterTable);
+}
+
+// Initialize everything when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initializeChart();
+    initializeTableFilters();
+    
+    // Update chart when theme changes
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.attributeName === 'class') {
+                updateChartColors();
+            }
+        });
+    });
+    
+    observer.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class']
+    });
+});
+
+// Handle window resize for better responsiveness
+window.addEventListener('resize', function() {
+    if (chart) {
+        chart.resize();
+    }
+});
+</script>
+{% endblock body %}

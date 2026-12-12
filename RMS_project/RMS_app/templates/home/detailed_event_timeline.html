@@ -1,0 +1,861 @@
+{% extends "base.html" %} 
+{% block div_class %}no-sidebar{% endblock %} 
+{% block body %}
+<style>
+    /* Hide sidebar when no-sidebar class present */
+    div.no-sidebar .sidebar {
+        display: none !important;
+    }
+    div.no-sidebar .main-content {
+        display: flex;
+        width: 100%;
+    }
+
+    :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #fff;
+        --card-dark: #141f34;
+        --card-text-light: #233344;
+        --card-text-dark: #d5d9e4;
+        --card-border-light: #e4e8ef;
+        --card-border-dark: #364665;
+        --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+        --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+        --accent-primary: #89C2D9;
+        --accent-secondary: #61A5C2;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        background: var(--background-light);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        color: var(--card-text-light);
+    }
+    body.dark-mode {
+        background: var(--background-dark);
+        color: var(--card-text-dark);
+    }
+    
+    .main-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 60px 0 0 0;
+        padding: 20px;
+    }
+    
+    .header-section {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    
+    .dark-mode .header-section {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    
+    .header-section h1 {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--card-text-light);
+        margin-bottom: 8px;
+    }
+    .dark-mode .header-section h1 {
+        color: var(--card-text-dark);
+    }
+    .header-section p {
+        color: #666;
+        font-size: 0.95rem;
+        margin: 0;
+    }
+    .dark-mode .header-section p {
+        color: #999;
+    }
+    
+    .site-info-card {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .site-info-card {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    .site-info-card h5 {
+        margin-bottom: 20px;
+        color: var(--card-text-light);
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .dark-mode .site-info-card h5 {
+        color: var(--card-text-dark);
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    .dark-mode .info-item {
+        background: #1e2936;
+    }
+    .info-item i {
+        font-size: 1.3rem;
+        margin-right: 12px;
+        color: var(--accent-secondary);
+    }
+    .info-item strong {
+        min-width: 90px;
+        color: #666;
+        font-size: 0.85rem;
+    }
+    .dark-mode .info-item strong {
+        color: #999;
+    }
+    .info-item div:last-child {
+        color: var(--card-text-light);
+    }
+    .dark-mode .info-item div:last-child {
+        color: var(--card-text-dark);
+    }
+    
+    .timeline-card {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+    }
+    .dark-mode .timeline-card {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+    
+    .timeline-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+    .timeline-header h5 {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--card-text-light);
+    }
+    .dark-mode .timeline-header h5 {
+        color: var(--card-text-dark);
+    }
+    
+    .timeline-filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .filter-btn {
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 2px solid var(--card-border-light);
+        background: var(--card-light);
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.8rem;
+        color: var(--card-text-light);
+    }
+    .dark-mode .filter-btn {
+        background: #1e2936;
+        border-color: var(--card-border-dark);
+        color: var(--card-text-dark);
+    }
+    .filter-btn.active {
+        background: var(--accent-secondary);
+        color: white;
+        border-color: transparent;
+    }
+    
+    .timeline-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 15px;
+        padding: 15px 0;
+        position: relative;
+    }
+    
+    .event-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 12px;
+        border-left: 4px solid var(--accent-secondary);
+        transition: all 0.3s;
+        position: relative;
+        opacity: 0;
+        animation: fadeInUp 0.4s forwards;
+        z-index: 1;
+    }
+    
+    .event-card::after {
+        content: '→';
+        position: absolute;
+        top: 50%;
+        right: -20px;
+        transform: translateY(-50%);
+        color: var(--accent-secondary);
+        font-size: 1.5rem;
+        font-weight: bold;
+        z-index: 2;
+        opacity: 0.6;
+    }
+    .dark-mode .event-card::after {
+        color: var(--accent-primary);
+    }
+    .event-card:last-child::after {
+        display: none;
+    }
+    
+    .event-card::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: -8px;
+        transform: translateY(-50%);
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent-secondary);
+        border: 2px solid var(--card-light);
+        box-shadow: 0 0 0 2px var(--accent-secondary);
+        z-index: 2;
+    }
+    .dark-mode .event-card::before {
+        border-color: var(--card-dark);
+    }
+    
+    .event-card.status-mains::before {
+        background: #28a745;
+        box-shadow: 0 0 0 2px #28a745;
+    }
+    .event-card.status-battery::before {
+        background: #ffc107;
+        box-shadow: 0 0 0 2px #ffc107;
+    }
+    .event-card.status-dg::before {
+        background: #dc3545;
+        box-shadow: 0 0 0 2px #dc3545;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .dark-mode .event-card {
+        background: #1e2936;
+    }
+    .event-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .event-card.status-mains {
+        border-left-color: #28a745;
+        background: linear-gradient(135deg, #e8f5e9 0%, #f8f9fa 100%);
+    }
+    .dark-mode .event-card.status-mains {
+        background: linear-gradient(135deg, rgba(40, 167, 69, 0.15) 0%, #1e2936 100%);
+    }
+    
+    .event-card.status-battery {
+        border-left-color: #ffc107;
+        background: linear-gradient(135deg, #fff8e1 0%, #f8f9fa 100%);
+    }
+    .dark-mode .event-card.status-battery {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, #1e2936 100%);
+    }
+    
+    .event-card.status-dg {
+        border-left-color: #dc3545;
+        background: linear-gradient(135deg, #ffebee 0%, #f8f9fa 100%);
+    }
+    .dark-mode .event-card.status-dg {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.15) 0%, #1e2936 100%);
+    }
+    
+    .event-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 8px;
+    }
+    .event-time {
+        font-size: 0.7rem;
+        color: #666;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .dark-mode .event-time {
+        color: #999;
+    }
+    
+    .event-status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .event-status-indicator.mains {
+        background: #28a745;
+    }
+    .event-status-indicator.battery {
+        background: #ffc107;
+    }
+    .event-status-indicator.dg {
+        background: #dc3545;
+    }
+    
+    .event-status-pill {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    .event-status-pill.mains {
+        background: #28a745;
+        color: white;
+    }
+    .event-status-pill.battery {
+        background: #ffc107;
+        color: #000;
+    }
+    .event-status-pill.dg {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .event-voltage {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--accent-secondary);
+        margin-bottom: 6px;
+    }
+    .event-voltage-change {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 6px;
+    }
+    .voltage-up {
+        background: #d4edda;
+        color: #155724;
+    }
+    .voltage-down {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    .voltage-neutral {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+    
+    .event-details {
+        font-size: 0.7rem;
+        color: #666;
+        margin-top: 6px;
+        line-height: 1.4;
+    }
+    .dark-mode .event-details {
+        color: #999;
+    }
+    .event-detail-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 3px;
+    }
+    
+    .event-alarms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+    }
+    .event-alarm-tag {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    .event-alarm-tag.critical {
+        background: #dc3545;
+        color: white;
+    }
+    .event-alarm-tag.warning {
+        background: #ffc107;
+        color: #000;
+    }
+    .event-alarm-tag.battery-detected {
+        background: #ff6b6b;
+        color: white;
+    }
+    
+    .detection-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        background: var(--accent-secondary);
+        color: white;
+        margin-top: 6px;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #666;
+    }
+    .dark-mode .empty-state {
+        color: #999;
+    }
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.3;
+    }
+    
+    .btn-analyze {
+        background: var(--accent-secondary);
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 10px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .btn-analyze:hover {
+        background: #4A8BBE;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(97, 165, 194, 0.3);
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+    .bg-primary {
+        background: rgba(97, 165, 194, 0.1) !important;
+        color: #61A5C2 !important;
+    }
+    .bg-success {
+        background: rgba(40, 167, 69, 0.1) !important;
+        color: #28a745 !important;
+    }
+    .bg-info {
+        background: rgba(23, 162, 184, 0.1) !important;
+        color: #17a2b8 !important;
+    }
+    
+    @media (max-width: 1400px) {
+        .timeline-grid {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+    }
+    @media (max-width: 1024px) {
+        .timeline-grid {
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        }
+    }
+    @media (max-width: 768px) {
+        .main-container {
+            padding: 10px;
+        }
+        .timeline-grid {
+            grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+        }
+        .header-section h1 { 
+            font-size: 20px; 
+        }
+    }
+</style>
+
+<div class="main-container">
+    <div class="header-section">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1><i class="ri-timeline-view"></i> Detailed Event Flow Timeline</h1>
+                <p id="pageSubtitle">Comprehensive view of all events with detailed filters</p>
+            </div>
+            <button class="btn btn-analyze" onclick="window.print()">
+                <i class="ri-printer-line"></i> Print Report
+            </button>
+        </div>
+    </div>
+    
+    <div class="site-info-card">
+        <h5><i class="ri-information-line"></i> Site Information</h5>
+        <div class="row g-3" id="siteInfoContainer">
+            <!-- Site info will be populated by JavaScript -->
+        </div>
+    </div>
+    
+    <div class="timeline-card">
+        <div class="timeline-header">
+            <h5><i class="ri-filter-3-line"></i> Applied Filters</h5>
+            <div class="timeline-filters">
+                <button class="filter-btn active" data-filter="all">All Events</button>
+                <button class="filter-btn" data-filter="battery">Battery Only (SOBT)</button>
+                <button class="filter-btn" data-filter="dg">DG Only (SODG)</button>
+                <button class="filter-btn" data-filter="mains" id="mainsFilterBtn">Mains Only (SOEB)</button>
+            </div>
+        </div>
+        <div id="appliedFiltersContainer" class="mb-3">
+            <!-- Applied filters will be shown here -->
+        </div>
+        <div id="detailedTimelineContainer" class="timeline-grid">
+            <!-- Detailed timeline events will be populated here -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load data from sessionStorage
+    const detailedTimelineData = JSON.parse(sessionStorage.getItem('detailedTimelineData') || '{}');
+    
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!detailedTimelineData.site_info) {
+            document.querySelector('.main-container').innerHTML = '<div class="alert alert-danger">No data available. Please go back to the main page and generate the timeline again.</div>';
+            return;
+        }
+        
+        displaySiteInfo();
+        displayAppliedFilters();
+        renderDetailedTimeline();
+        setupEventFilters();
+    });
+    
+    function displaySiteInfo() {
+        const container = document.getElementById('siteInfoContainer');
+        const site = detailedTimelineData.site_info;
+        const ebPresence = site.eb_presence || 'N/A';
+        const dgPresence = site.dg_presence || 'N/A';
+        const isEbLess = ebPresence === 'No';
+        
+        // Update mains button label if EB is not present
+        const mainsBtn = document.getElementById('mainsFilterBtn');
+        if (mainsBtn && isEbLess) {
+            mainsBtn.innerHTML = 'Mains (No EB)';
+            mainsBtn.title = 'This site has no EB / mains connection';
+        }
+        
+        container.innerHTML = `
+            <div class="col-md-2">
+                <div class="info-item">
+                    <i class="ri-map-pin-line"></i>
+                    <div>
+                        <strong>Site ID</strong>
+                        <div>${site.site_id}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="info-item">
+                    <i class="ri-building-line"></i>
+                    <div>
+                        <strong>Site Name</strong>
+                        <div>${site.site_name}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="info-item">
+                    <i class="ri-global-line"></i>
+                    <div>
+                        <strong>Global ID</strong>
+                        <div>${site.global_id}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="info-item">
+                    <i class="ri-smartphone-line"></i>
+                    <div>
+                        <strong>IMEI</strong>
+                        <div>${site.imei}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="info-item">
+                    <i class="ri-flashlight-line" style="color: ${isEbLess ? '#dc3545' : '#28a745'};"></i>
+                    <div>
+                        <strong>EB Presence</strong>
+                        <div><span class="badge ${isEbLess ? 'bg-danger' : 'bg-success'}">${ebPresence}</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="info-item">
+                    <i class="ri-gas-station-line" style="color: #61A5C2;"></i>
+                    <div>
+                        <strong>DG Presence</strong>
+                        <div><span class="badge bg-primary">${dgPresence}</span></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Update page subtitle
+        document.getElementById('pageSubtitle').textContent = 
+            `Showing ${detailedTimelineData.selected_dates.length} selected date(s) for ${site.site_id} ${isEbLess ? '(EB-less Site: SOBT & SODG)' : ''}`;
+    }
+    
+    function displayAppliedFilters() {
+        const container = document.getElementById('appliedFiltersContainer');
+        const filters = detailedTimelineData.filters;
+        
+        let filtersHtml = '<div class="row g-2">';
+        
+        if (filters.site_id) {
+            filtersHtml += `<div class="col-auto"><span class="badge bg-primary">Site ID: ${filters.site_id}</span></div>`;
+        }
+        if (filters.global_id) {
+            filtersHtml += `<div class="col-auto"><span class="badge bg-primary">Global ID: ${filters.global_id}</span></div>`;
+        }
+        if (filters.imei) {
+            filtersHtml += `<div class="col-auto"><span class="badge bg-primary">IMEI: ${filters.imei}</span></div>`;
+        }
+        
+        filtersHtml += `<div class="col-auto"><span class="badge bg-success">Selected Dates: ${detailedTimelineData.selected_dates.length}</span></div>`;
+        filtersHtml += `<div class="col-auto"><span class="badge bg-info">Total Events: ${detailedTimelineData.correlation_data.length}</span></div>`;
+        
+        filtersHtml += '</div>';
+        container.innerHTML = filtersHtml;
+    }
+    
+    function renderDetailedTimeline() {
+        const container = document.getElementById('detailedTimelineContainer');
+        const events = detailedTimelineData.correlation_data;
+        
+        if (events.length === 0) {
+            container.innerHTML = '<div class="empty-state"><i class="ri-inbox-line"></i><p>No events found for the selected filters</p></div>';
+            return;
+        }
+        
+        container.innerHTML = '';
+        
+        const isEbLess = detailedTimelineData.site_info && detailedTimelineData.site_info.eb_presence === 'No';
+        // Filter out hidden cards first to calculate correct voltage differences, but never hide DG events or events on EB-less sites
+        const visibleEvents = events.filter(event => {
+            if (isEbLess || (event.running_status && event.running_status.toLowerCase().includes('dg'))) {
+                return true;
+            }
+            const hasMainsFail = event.active_alarms && event.active_alarms.some(a => a.toUpperCase().includes('MAINS_FAIL') || a.toUpperCase().includes('MAINS FAIL'));
+            let hasPositiveMainsVoltage = false;
+            if (hasMainsFail && event.mains_voltages) {
+                const mv = event.mains_voltages;
+                if (mv.r > 0 || mv.y > 0 || mv.b > 0) {
+                    hasPositiveMainsVoltage = true;
+                }
+            }
+            return !hasPositiveMainsVoltage;
+        });
+        
+        // Recalculate voltage changes for visible events
+        let prevVoltage = null;
+        visibleEvents.forEach((event, index) => {
+            if (prevVoltage !== null && event.battery_voltage !== null) {
+                event.voltage_change = event.battery_voltage - prevVoltage;
+            } else if (index === 0) {
+                 // Keep the original or set to null if preferred. Usually the first one has no previous Reference.
+                 // We will just let it be whatever it was for the very first event (or recalculate similarly).
+            }
+            if (event.battery_voltage !== null) {
+                prevVoltage = event.battery_voltage;
+            }
+            
+            const card = createEventCard(event, index);
+            container.appendChild(card);
+        });
+    }
+    
+    function createEventCard(event, index) {
+        const status = event.running_status.toLowerCase();
+        let statusClass = 'status-mains';
+        let statusIndicator = 'mains';
+        
+        if (status.includes('battery')) {
+            statusClass = 'status-battery';
+            statusIndicator = 'battery';
+        } else if (status.includes('dg')) {
+            statusClass = 'status-dg';
+            statusIndicator = 'dg';
+        }
+        
+        const card = document.createElement('div');
+        card.className = `event-card ${statusClass}`;
+        card.style.animationDelay = `${index * 0.05}s`;
+        
+        let voltageChangeHtml = '';
+        if (event.voltage_change !== undefined && event.voltage_change !== null) {
+            const changeClass = event.voltage_change > 0 ? 'voltage-up' : event.voltage_change < 0 ? 'voltage-down' : 'voltage-neutral';
+            const changeSymbol = event.voltage_change > 0 ? '↑' : event.voltage_change < 0 ? '↓' : '~';
+            voltageChangeHtml = `<span class="event-voltage-change ${changeClass}">${changeSymbol} ${Math.abs(event.voltage_change).toFixed(2)}V</span>`;
+        }
+        
+        let alarmsHtml = '';
+        if (event.active_alarms && event.active_alarms.length > 0) {
+            alarmsHtml = '<div class="event-alarms">';
+            event.active_alarms.forEach(alarm => {
+                const alarmClass = alarm.toLowerCase().includes('mains') ? 'critical' : 
+                                  alarm.toLowerCase().includes('battery') ? 'battery-detected' : 'warning';
+                alarmsHtml += `<span class="event-alarm-tag ${alarmClass}">${alarm}</span>`;
+            });
+            alarmsHtml += '</div>';
+        }
+        
+        let detectionHtml = '';
+        if (event.detection_method) {
+            detectionHtml = `<div class="detection-badge"><i class="ri-robot-line"></i> ${event.detection_method}</div>`;
+        }
+        
+        let voltageDetailsHtml = '';
+        if (event.mains_voltages || event.dg_voltages) {
+            voltageDetailsHtml = '<div class="event-details">';
+            if (event.mains_voltages) {
+                const mv = event.mains_voltages;
+                voltageDetailsHtml += `<div class="event-detail-row"><span>Mains:</span> <span>R:${mv.r.toFixed(1)}V Y:${mv.y.toFixed(1)}V B:${mv.b.toFixed(1)}V</span></div>`;
+            }
+            if (event.dg_voltages) {
+                const dv = event.dg_voltages;
+                voltageDetailsHtml += `<div class="event-detail-row"><span>DG:</span> <span>R:${dv.r.toFixed(1)}V Y:${dv.y.toFixed(1)}V B:${dv.b.toFixed(1)}V</span></div>`;
+            }
+            voltageDetailsHtml += '</div>';
+        }
+        
+        card.innerHTML = `
+            <div class="event-header">
+                <div class="event-time">
+                    <div class="event-status-indicator ${statusIndicator}"></div>
+                    ${event.time_display}
+                </div>
+            </div>
+            <span class="event-status-pill ${statusIndicator}">${event.running_status}</span>
+            <div class="event-voltage">
+                ${event.battery_voltage ? event.battery_voltage.toFixed(2) + 'V' : 'N/A'}
+                ${voltageChangeHtml}
+            </div>
+            ${voltageDetailsHtml}
+            ${alarmsHtml}
+            ${detectionHtml}
+        `;
+        
+        return card;
+    }
+    
+    function setupEventFilters() {
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const filter = this.dataset.filter;
+                filterEvents(filter);
+            });
+        });
+    }
+    
+    function filterEvents(filterType) {
+        const events = detailedTimelineData.correlation_data || [];
+        let filteredEvents = events;
+        
+        if (filterType !== 'all') {
+            const ft = filterType.toLowerCase();
+            filteredEvents = events.filter(e => {
+                const status = (e.running_status || '').toLowerCase();
+                const source = (e.source_status || '').toLowerCase();
+                if (ft === 'dg' || ft === 'sodg') {
+                    return status.includes('dg') || status.includes('sodg') || source === 'sodg' || source.includes('sodg') || (e.has_dg_power === true);
+                }
+                if (ft === 'battery' || ft === 'sobt') {
+                    return status.includes('battery') || status.includes('sobt') || source === 'sobt' || source.includes('sobt');
+                }
+                if (ft === 'mains' || ft === 'soeb') {
+                    return status.includes('mains') || status.includes('soeb') || source === 'soeb' || source.includes('soeb');
+                }
+                return status.includes(ft);
+            });
+        }
+        
+        const container = document.getElementById('detailedTimelineContainer');
+        container.innerHTML = '';
+        
+        if (filteredEvents.length === 0) {
+            container.innerHTML = '<div class="empty-state"><i class="ri-inbox-line"></i><p>No events found for the selected filter</p></div>';
+            return;
+        }
+        
+        const isEbLess = detailedTimelineData.site_info && detailedTimelineData.site_info.eb_presence === 'No';
+        // Filter out hidden cards first to calculate correct voltage differences, but never hide DG events or events on EB-less sites
+        const visibleEvents = filteredEvents.filter(event => {
+            if (isEbLess || (event.running_status && event.running_status.toLowerCase().includes('dg'))) {
+                return true;
+            }
+            const hasMainsFail = event.active_alarms && event.active_alarms.some(a => a.toUpperCase().includes('MAINS_FAIL') || a.toUpperCase().includes('MAINS FAIL'));
+            let hasPositiveMainsVoltage = false;
+            if (hasMainsFail && event.mains_voltages) {
+                const mv = event.mains_voltages;
+                if (mv.r > 0 || mv.y > 0 || mv.b > 0) {
+                    hasPositiveMainsVoltage = true;
+                }
+            }
+            return !hasPositiveMainsVoltage;
+        });
+        
+        // Recalculate voltage changes for visible events
+        let prevVoltage = null;
+        visibleEvents.forEach((event, index) => {
+            if (prevVoltage !== null && event.battery_voltage !== null) {
+                event.voltage_change = event.battery_voltage - prevVoltage;
+            } else if (index === 0) {
+                // Usually the first one has no previous Reference.
+            }
+            if (event.battery_voltage !== null) {
+                prevVoltage = event.battery_voltage;
+            }
+            const card = createEventCard(event, index);
+            container.appendChild(card);
+        });
+    }
+</script>
+
+{% endblock body %}

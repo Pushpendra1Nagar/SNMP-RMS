@@ -1,0 +1,2174 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block div_class %}main-wrapper{% endblock %}
+
+{% block body %}
+<div class="snmp-page-content">
+
+  <!-- ── Page Header ─────────────────────────────────────────── -->
+  <div class="snmp-header">
+    <div class="snmp-header-left">
+      <div class="snmp-status-dot"></div>
+      <div>
+        <h2 class="snmp-title">SNMP RMS</h2>
+        <span class="snmp-subtitle">Remote Monitoring &amp; Parameter Control</span>
+      </div>
+    </div>
+    <div class="snmp-header-right">
+      <div class="snmp-site-selector">
+        <i class="ri-router-line"></i>
+        <select id="site-select" onchange="onSiteSelected()">
+          <option value="">— Select Site —</option>
+        </select>
+        <!-- Device make badge shown after site selection -->
+        <span class="snmp-make-badge" id="make-badge" style="display:none;"></span>
+        <!-- IP badge -->
+        <span class="snmp-target-badge" id="selected-ip-badge" style="display:none;">
+          <i class="ri-wifi-line"></i>
+          <span id="selected-ip-text">—</span>
+        </span>
+        <!-- Controller Portal Button -->
+        <a id="btn-controller-portal-link" href="#" target="_blank" rel="noopener noreferrer"
+           class="snmp-load-btn cp-header-btn" style="display:none;"
+           title="Open Controller Login Portal in new tab">
+          <i class="ri-login-box-line"></i> <span id="controller-portal-btn-text">Controller Portal</span>
+        </a>
+        <!-- Manual IMEI toggle -->
+        <button type="button" class="snmp-load-btn" onclick="toggleManualSite()" id="btn-manual-site"
+          title="Toggle manual IMEI input">
+          <i class="ri-edit-line"></i> Manual IMEI
+        </button>
+        <div id="manual-site-row" style="display:none;align-items:center;gap:6px;">
+          <input type="text" id="manual-imei-input" placeholder="Router IMEI (e.g. 862051088306527)"
+            style="padding:4px 8px;border:1px solid #ced4da;border-radius:6px;font-family:monospace;font-size:.78rem;width:170px;"
+            oninput="updateMqttPreview()" />
+          <button type="button" class="snmp-load-btn" onclick="applyManualSite()">Set</button>
+        </div>
+      </div>
+      <span class="snmp-clock" id="snmpClock"></span>
+    </div>
+  </div>
+
+  <!-- ── Parameter Selector Card ─────────────────────────────── -->
+  <div class="snmp-selector-card">
+    <div class="snmp-selector-inner">
+
+      <div class="snmp-selector-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <i class="ri-list-settings-line"></i>
+          Select Parameter
+          <span class="snmp-param-count" id="param-count" style="display:none;"></span>
+        </div>
+        <button type="button" class="snmp-load-btn" onclick="enableCustomOidMode()"
+          style="color:#1a73e8;border-color:rgba(26,115,232,.3);">
+          <i class="ri-add-line"></i> Custom OID / Manual Write
+        </button>
+      </div>
+
+      <!-- Loading / empty state for parameters -->
+      <div id="param-placeholder" class="snmp-placeholder">
+        <i class="ri-information-line"></i>
+        Select a site above or click "Custom OID / Manual Write" to write directly via MQTT
+      </div>
+
+      <!-- Parameter selector row (hidden until site chosen) -->
+      <div id="param-selector-row" class="snmp-selector-row" style="display:none;">
+        <div class="snmp-search-wrap">
+          <i class="ri-search-line snmp-search-icon"></i>
+          <input type="text" id="param-search" placeholder="Search parameters…" autocomplete="off"
+            oninput="filterParams()" />
+        </div>
+        <select id="param-select" onchange="onParamSelected()">
+          <option value="">— Choose a Parameter —</option>
+        </select>
+        <button class="snmp-load-btn" onclick="reloadParameters()">
+          <i class="ri-refresh-line"></i> Reload
+        </button>
+      </div>
+
+      <!-- Selected Parameter Info Strip -->
+      <div class="snmp-param-strip" id="param-strip" style="display:none;">
+        <div class="strip-item">
+          <span class="strip-label">Parameter</span>
+          <span class="strip-val" id="strip-name">—</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item">
+          <span class="strip-label">Category</span>
+          <span class="strip-val" id="strip-group">—</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item">
+          <span class="strip-label">Device</span>
+          <span class="strip-badge" id="strip-make">—</span>
+        </div>
+        <div class="strip-divider"></div>
+        <div class="strip-item">
+          <span class="strip-label">IP</span>
+          <span class="strip-val mono" id="strip-ip">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Action Cards ────────────────────────────────────────── -->
+  <div class="snmp-action-grid" id="action-grid" style="display:none;">
+
+    <!-- GET Panel -->
+    <div class="snmp-card snmp-card-get">
+      <div class="snmp-card-head">
+        <i class="ri-download-cloud-line"></i>
+        <span>Read Current Value (SNMP GET)</span>
+      </div>
+      <div class="snmp-oid-preview">
+        <span class="oid-label">OID</span>
+        <input type="text" id="get-oid-input" class="oid-input" placeholder="e.g. 1.3.6.1.4.1.40288.1.1.3.1.6.20.0" />
+      </div>
+      <button class="snmp-btn snmp-btn-get" id="btn-get" onclick="doGet()">
+        <i class="ri-sensor-line"></i> Read Value
+      </button>
+      <div class="snmp-result" id="get-result" style="display:none;">
+        <div class="snmp-result-badge" id="get-badge"></div>
+        <div class="snmp-result-table" id="get-table"></div>
+      </div>
+    </div>
+
+    <!-- SET Panel -->
+    <div class="snmp-card snmp-card-set">
+      <div class="snmp-card-head">
+        <i class="ri-upload-cloud-line"></i>
+        <span>Write New Value (MQTT Gateway)</span>
+      </div>
+      <div class="snmp-oid-preview">
+        <span class="oid-label">OID</span>
+        <input type="text" id="set-oid-input" class="oid-input" placeholder="e.g. 1.3.6.1.4.1.40288.1.1.3.1.6.20.0"
+          oninput="updateMqttPreview()" />
+      </div>
+
+      <!-- Live MQTT Command Preview -->
+      <div class="snmp-mqtt-preview-box">
+        <div class="snmp-mqtt-preview-head">
+          <span><i class="ri-terminal-box-line"></i> MQTT snmp_set Command</span>
+          <span class="snmp-mqtt-topic-badge" id="set-mqtt-topic">config/—/command</span>
+        </div>
+        <pre class="snmp-mqtt-json" id="set-mqtt-payload">{}</pre>
+      </div>
+
+      <div class="snmp-row">
+        <div class="snmp-field">
+          <label>New Value</label>
+          <input type="text" id="set-value" placeholder="e.g. 54.0 or 540000" oninput="updateMqttPreview()" />
+          <small id="set-value-hint" style="font-size: 0.72rem; color: #6c757d; margin-top: 4px; display: block;"></small>
+        </div>
+        <div class="snmp-field snmp-field-type">
+          <label>Data Type</label>
+          <select id="set-type">
+            <option value="auto">Auto Detect</option>
+            <option value="integer">Integer</option>
+            <option value="string">String</option>
+          </select>
+        </div>
+      </div>
+      <button class="snmp-btn snmp-btn-set" id="btn-set" onclick="doSet()">
+        <i class="ri-send-plane-line"></i> Send MQTT Write Command
+      </button>
+      <div class="snmp-result" id="set-result" style="display:none;">
+        <div class="snmp-result-badge" id="set-badge"></div>
+        <div class="snmp-result-table" id="set-table"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state when no param selected -->
+  <div class="snmp-empty-state" id="empty-state">
+    <i class="ri-database-2-line"></i>
+    <p>Select a site, then choose a parameter to read or write its value</p>
+  </div>
+
+  <!-- ── Current Values Table ────────────────────────────────── -->
+  <div class="snmp-card snmp-values-card" id="current-values-card" style="display:none;">
+    <div class="snmp-card-head" style="justify-content:space-between;">
+      <span><i class="ri-table-line"></i> Current Stored Values</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="snmp-values-timestamp" id="values-timestamp"></span>
+        <button class="snmp-load-btn" onclick="loadCurrentValues()">
+          <i class="ri-refresh-line"></i> Refresh
+        </button>
+      </div>
+    </div>
+    <div id="current-values-body">
+      <div class="log-empty">Loading stored values…</div>
+    </div>
+  </div>
+
+  <!-- ── Activity Log ────────────────────────────────────────── -->
+  <div class="snmp-card snmp-log-card">
+    <div class="snmp-card-head" style="justify-content:space-between;">
+      <span><i class="ri-history-line"></i> Activity Log</span>
+      <button class="snmp-clear-btn" onclick="clearLog()">
+        <i class="ri-delete-bin-6-line"></i> Clear
+      </button>
+    </div>
+    <div id="snmp-log">
+      <div class="log-empty">No activity yet — select a site and parameter to begin.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     STYLES
+══════════════════════════════════════════════════════════════ -->
+<style>
+  .main-wrapper {
+    width: 100%;
+  }
+
+  .snmp-page-content {
+    margin-left: 72px;
+    margin-top: 56px;
+    padding: 24px 28px;
+    min-height: calc(100vh - 56px);
+    width: calc(100% - 72px);
+    box-sizing: border-box;
+  }
+
+  /* ── Header ── */
+  .snmp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .snmp-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .snmp-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .snmp-status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #28a745;
+    box-shadow: 0 0 8px rgba(40, 167, 69, .5);
+    flex-shrink: 0;
+    animation: blink 2.5s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+
+    0%,
+    100% {
+      opacity: 1
+    }
+
+    50% {
+      opacity: .35
+    }
+  }
+
+  .snmp-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+    color: #141f34;
+  }
+
+  .snmp-subtitle {
+    font-size: .73rem;
+    color: #6c757d;
+    display: block;
+    margin-top: 1px;
+  }
+
+  .snmp-target-badge {
+    font-size: .73rem;
+    font-weight: 600;
+    background: #e8f0fe;
+    color: #1a73e8;
+    border: 1px solid #c5d8ff;
+    border-radius: 6px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .snmp-clock {
+    font-size: .73rem;
+    color: #6c757d;
+    font-family: 'Courier New', monospace;
+    background: #f1f3f5;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 4px 10px;
+  }
+
+  /* ── Make Badge ── */
+  .snmp-make-badge {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+
+  .snmp-make-badge.orion {
+    background: #e8f0fe;
+    color: #1a73e8;
+    border-color: #c5d8ff;
+  }
+
+  .snmp-make-badge.vertiv {
+    background: #fff3e0;
+    color: #e65100;
+    border-color: #ffcc80;
+  }
+
+  .snmp-make-badge.intelux {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-color: #a5d6a7;
+  }
+
+  .snmp-make-badge.unknown {
+    background: #f5f5f5;
+    color: #757575;
+    border-color: #e0e0e0;
+  }
+
+  /* ── Site Selector ── */
+  .snmp-site-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .snmp-site-selector i {
+    color: #1a73e8;
+    font-size: 1rem;
+  }
+
+  .snmp-site-selector select {
+    padding: 5px 10px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    font-size: .78rem;
+    color: #212529;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .15s;
+    max-width: 280px;
+  }
+
+  .snmp-site-selector select:focus {
+    border-color: #1a73e8;
+  }
+
+  /* ── Controller Portal Header Button ── */
+  .cp-header-btn {
+    background: #059669 !important;
+    color: #ffffff !important;
+    border: 1px solid #059669 !important;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: .78rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none !important;
+    transition: all .15s ease;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(5, 150, 105, 0.25);
+  }
+
+  .cp-header-btn:hover {
+    background: #047857 !important;
+    border-color: #047857 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+    transform: translateY(-1px);
+  }
+
+  /* ── Selector Card ── */
+  .snmp-selector-card {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    overflow: hidden;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .snmp-selector-inner {
+    padding: 18px 22px;
+  }
+
+  .snmp-selector-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: #6c757d;
+    margin-bottom: 12px;
+  }
+
+  .snmp-selector-label i {
+    color: #1a73e8;
+    font-size: .95rem;
+  }
+
+  .snmp-param-count {
+    margin-left: auto;
+    font-size: .68rem;
+    font-weight: 600;
+    background: #e8f0fe;
+    color: #1a73e8;
+    border: 1px solid #c5d8ff;
+    border-radius: 20px;
+    padding: 1px 8px;
+  }
+
+  /* Placeholder */
+  .snmp-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #adb5bd;
+    font-size: .82rem;
+    padding: 10px 0;
+  }
+
+  .snmp-placeholder i {
+    font-size: 1rem;
+  }
+
+  .snmp-selector-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .snmp-search-wrap {
+    position: relative;
+    flex: 0 0 200px;
+  }
+
+  .snmp-search-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #adb5bd;
+    font-size: .9rem;
+    pointer-events: none;
+  }
+
+  .snmp-search-wrap input {
+    width: 100%;
+    padding: 8px 11px 8px 30px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    font-size: .85rem;
+    color: #212529;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .snmp-search-wrap input:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, .1);
+    background: #fff;
+  }
+
+  .snmp-selector-row select {
+    flex: 1;
+    min-width: 220px;
+    padding: 8px 11px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    font-size: .875rem;
+    color: #212529;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    cursor: pointer;
+  }
+
+  .snmp-selector-row select:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, .1);
+    background: #fff;
+  }
+
+  .snmp-load-btn {
+    padding: 8px 14px;
+    background: #f1f3f5;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    font-size: .78rem;
+    color: #495057;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background .12s, color .12s;
+  }
+
+  .snmp-load-btn:hover {
+    background: #e8f0fe;
+    color: #1a73e8;
+    border-color: #c5d8ff;
+  }
+
+  /* ── Param Strip ── */
+  .snmp-param-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    background: #f0f6ff;
+    border: 1px solid #c5d8ff;
+    border-radius: 8px;
+    margin-top: 14px;
+    padding: 10px 16px;
+    gap: 8px;
+  }
+
+  .strip-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 12px;
+  }
+
+  .strip-item:first-child {
+    padding-left: 0;
+  }
+
+  .strip-label {
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #7a9cc8;
+  }
+
+  .strip-val {
+    font-size: .82rem;
+    color: #1a3a6a;
+    font-weight: 600;
+  }
+
+  .strip-val.mono {
+    font-family: 'Courier New', monospace;
+    font-size: .77rem;
+  }
+
+  .strip-divider {
+    width: 1px;
+    height: 30px;
+    background: #c5d8ff;
+    flex-shrink: 0;
+  }
+
+  .strip-badge {
+    font-size: .66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #e8f0fe;
+    color: #1a73e8;
+    border: 1px solid #c5d8ff;
+    display: inline-block;
+    margin-top: 1px;
+  }
+
+  .strip-badge.vertiv {
+    background: #fff3e0;
+    color: #e65100;
+    border-color: #ffcc80;
+  }
+
+  .strip-badge.intelux {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-color: #a5d6a7;
+  }
+
+  /* ── Action Grid ── */
+  .snmp-action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 820px) {
+    .snmp-action-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ── Cards ── */
+  .snmp-card {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, .05);
+    box-sizing: border-box;
+    margin-bottom: 16px;
+  }
+
+  .snmp-card-get {
+    border-top: 3px solid #1a73e8;
+  }
+
+  .snmp-card-set {
+    border-top: 3px solid #28a745;
+  }
+
+  .snmp-values-card {
+    border-top: 3px solid #6f42c1;
+  }
+
+  .snmp-log-card {}
+
+  .snmp-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #6c757d;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+
+  .snmp-card-get .snmp-card-head i {
+    color: #1a73e8;
+    font-size: 1rem;
+  }
+
+  .snmp-card-set .snmp-card-head i {
+    color: #28a745;
+    font-size: 1rem;
+  }
+
+  .snmp-values-card .snmp-card-head i {
+    color: #6f42c1;
+    font-size: 1rem;
+  }
+
+  /* ── OID Preview & Input ── */
+  .snmp-oid-preview {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 12px;
+  }
+
+  .oid-label {
+    font-size: .62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #adb5bd;
+    flex-shrink: 0;
+  }
+
+  .oid-value {
+    font-family: 'Courier New', monospace;
+    font-size: .78rem;
+    color: #495057;
+    word-break: break-all;
+  }
+
+  .oid-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: 'Courier New', monospace;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #1a73e8;
+    outline: none;
+    padding: 2px 0;
+  }
+
+  .oid-input::placeholder {
+    color: #adb5bd;
+    font-weight: normal;
+  }
+
+  /* ── MQTT Command Preview Box ── */
+  .snmp-mqtt-preview-box {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 6px;
+    padding: 8px 11px;
+    margin-bottom: 12px;
+  }
+
+  .snmp-mqtt-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: .68rem;
+    color: #94a3b8;
+    margin-bottom: 5px;
+  }
+
+  .snmp-mqtt-preview-head span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  .snmp-mqtt-topic-badge {
+    background: #1e293b;
+    color: #38bdf8;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: .68rem;
+    word-break: break-all;
+  }
+
+  .snmp-mqtt-json {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    font-size: .74rem;
+    color: #34d399;
+    white-space: pre-wrap;
+    word-break: break-all;
+    line-height: 1.35;
+  }
+
+  /* ── Fields ── */
+  .snmp-field {
+    margin-bottom: 13px;
+  }
+
+  .snmp-field label {
+    display: block;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .9px;
+    color: #495057;
+    margin-bottom: 5px;
+  }
+
+  .snmp-field input,
+  .snmp-field select {
+    width: 100%;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    color: #212529;
+    font-size: .875rem;
+    padding: 8px 11px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .snmp-field input:focus,
+  .snmp-field select:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, .1);
+    background: #fff;
+  }
+
+  .snmp-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .snmp-row .snmp-field {
+    flex: 1;
+  }
+
+  .snmp-field-type {
+    flex: 0 0 140px !important;
+  }
+
+  /* ── Buttons ── */
+  .snmp-btn {
+    width: 100%;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: .84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background .15s, box-shadow .15s, opacity .15s;
+    margin-top: 2px;
+  }
+
+  .snmp-btn-get {
+    background: #1a73e8;
+    color: #fff;
+  }
+
+  .snmp-btn-get:hover {
+    background: #1558b0;
+    box-shadow: 0 3px 10px rgba(26, 115, 232, .3);
+  }
+
+  .snmp-btn-set {
+    background: #28a745;
+    color: #fff;
+  }
+
+  .snmp-btn-set:hover {
+    background: #1e7e34;
+    box-shadow: 0 3px 10px rgba(40, 167, 69, .3);
+  }
+
+  .snmp-btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .snmp-clear-btn {
+    background: transparent;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    font-size: .7rem;
+    color: #6c757d;
+    padding: 3px 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+
+  .snmp-clear-btn:hover {
+    background: #fff0f0;
+    color: #dc3545;
+    border-color: #dc3545;
+  }
+
+  /* ── Spinner ── */
+  .snmp-spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .55s linear infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ── Result ── */
+  .snmp-result {
+    margin-top: 15px;
+    border-top: 1px solid #f0f2f5;
+    padding-top: 13px;
+  }
+
+  .snmp-result-badge {
+    margin-bottom: 9px;
+  }
+
+  .snmp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .9px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .snmp-badge.ok {
+    background: rgba(40, 167, 69, .1);
+    color: #1e7e34;
+    border: 1px solid rgba(40, 167, 69, .25);
+  }
+
+  .snmp-badge.err {
+    background: rgba(220, 53, 69, .1);
+    color: #c82333;
+    border: 1px solid rgba(220, 53, 69, .25);
+  }
+
+  .snmp-result-table {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 5px 10px;
+    font-size: .81rem;
+  }
+
+  .rt-key {
+    color: #6c757d;
+    font-size: .68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    padding-top: 3px;
+  }
+
+  .rt-val {
+    font-family: 'Courier New', monospace;
+    color: #212529;
+    word-break: break-all;
+    padding: 2px 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    border: 1px solid #e9ecef;
+  }
+
+  .rt-val.ok {
+    color: #1e7e34;
+    background: rgba(40, 167, 69, .07);
+    border-color: rgba(40, 167, 69, .2);
+  }
+
+  .rt-val.err {
+    color: #c82333;
+    background: rgba(220, 53, 69, .07);
+    border-color: rgba(220, 53, 69, .2);
+  }
+
+  /* ── Empty State ── */
+  .snmp-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: #adb5bd;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .snmp-empty-state i {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+  }
+
+  .snmp-empty-state p {
+    font-size: .82rem;
+    margin: 0;
+  }
+
+  /* ── Current Values Table ── */
+  .snmp-values-timestamp {
+    font-size: .7rem;
+    color: #6c757d;
+    font-family: 'Courier New', monospace;
+  }
+
+  .values-section {
+    margin-bottom: 20px;
+  }
+
+  .values-section-title {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #6f42c1;
+    margin-bottom: 10px;
+    padding: 4px 0;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+
+  .values-cell {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .values-cell-key {
+    font-size: .65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: #6c757d;
+  }
+
+  .values-cell-val {
+    font-family: 'Courier New', monospace;
+    font-size: .82rem;
+    color: #212529;
+    word-break: break-all;
+  }
+
+  .values-cell-val.null-val {
+    color: #adb5bd;
+    font-style: italic;
+  }
+
+  /* ── Log ── */
+  .snmp-log-card {
+    padding: 18px 22px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #snmp-log {
+    max-height: 190px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: .77rem;
+  }
+
+  #snmp-log::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  #snmp-log::-webkit-scrollbar-thumb {
+    background: #dee2e6;
+    border-radius: 4px;
+  }
+
+  .log-entry {
+    padding: 4px 0;
+    border-bottom: 1px solid #f5f6f8;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .log-entry:last-child {
+    border-bottom: none;
+  }
+
+  .log-time {
+    color: #adb5bd;
+    flex-shrink: 0;
+    font-size: .7rem;
+    padding-top: 1px;
+  }
+
+  .log-msg {
+    color: #495057;
+  }
+
+  .log-entry.ok .log-msg {
+    color: #1e7e34;
+  }
+
+  .log-entry.err .log-msg {
+    color: #c82333;
+  }
+
+  .log-empty {
+    color: #adb5bd;
+    font-size: .77rem;
+    padding: 6px 0;
+  }
+
+  /* ════ DARK MODE ════ */
+  .dark-mode .snmp-title {
+    color: #e0eaf5;
+  }
+
+  .dark-mode .snmp-subtitle {
+    color: #7a8fa8;
+  }
+
+  .dark-mode .snmp-clock {
+    background: #1a2840;
+    border-color: #2a3d58;
+    color: #7a8fa8;
+  }
+
+  .dark-mode .snmp-target-badge {
+    background: #0c1e35;
+    border-color: #1c3a60;
+    color: #5aabf8;
+  }
+
+  .dark-mode .snmp-selector-card {
+    background: #101c2e;
+    border-color: #1c2d43;
+    box-shadow: none;
+  }
+
+  .dark-mode .snmp-selector-label {
+    color: #5a7090;
+  }
+
+  .dark-mode .snmp-selector-label i {
+    color: #5aabf8;
+  }
+
+  .dark-mode .snmp-search-wrap input {
+    background: #0c1825;
+    border-color: #233648;
+    color: #c0d0e0;
+  }
+
+  .dark-mode .snmp-search-wrap input::placeholder {
+    color: #3d5570;
+  }
+
+  .dark-mode .snmp-search-wrap input:focus {
+    border-color: #5aabf8;
+    background: #0e1f32;
+  }
+
+  .dark-mode .snmp-search-icon {
+    color: #3d5570;
+  }
+
+  .dark-mode .snmp-selector-row select {
+    background: #0c1825;
+    border-color: #233648;
+    color: #c0d0e0;
+  }
+
+  .dark-mode .snmp-selector-row select:focus {
+    border-color: #5aabf8;
+    background: #0e1f32;
+  }
+
+  .dark-mode .snmp-load-btn {
+    background: #0c1825;
+    border-color: #233648;
+    color: #7a8fa8;
+  }
+
+  .dark-mode .snmp-load-btn:hover {
+    background: #0e1f32;
+    color: #5aabf8;
+    border-color: #5aabf8;
+  }
+
+  .dark-mode .snmp-param-strip {
+    background: #0c1e35;
+    border-color: #1c3a60;
+  }
+
+  .dark-mode .strip-label {
+    color: #2e5080;
+  }
+
+  .dark-mode .strip-val {
+    color: #a0c4e8;
+  }
+
+  .dark-mode .strip-divider {
+    background: #1c3a60;
+  }
+
+  .dark-mode .strip-badge {
+    background: #0c1e35;
+    color: #5aabf8;
+    border-color: #1c3a60;
+  }
+
+  .dark-mode .snmp-card {
+    background: #101c2e;
+    border-color: #1c2d43;
+    box-shadow: none;
+  }
+
+  .dark-mode .snmp-card-head {
+    color: #5a7090;
+    border-color: #1c2d43;
+  }
+
+  .dark-mode .snmp-oid-preview {
+    background: #0c1825;
+    border-color: #233648;
+  }
+
+  .dark-mode .oid-label {
+    color: #2e4560;
+  }
+
+  .dark-mode .oid-value {
+    color: #7a9cb8;
+  }
+
+  .dark-mode .oid-input {
+    color: #5aabf8;
+  }
+
+  .dark-mode .snmp-mqtt-preview-box {
+    background: #090d16;
+    border-color: #1e293b;
+  }
+
+  .dark-mode .snmp-field label {
+    color: #7a8fa8;
+  }
+
+  .dark-mode .snmp-field input,
+  .dark-mode .snmp-field select {
+    background: #0c1825;
+    border-color: #233648;
+    color: #c0d0e0;
+  }
+
+  .dark-mode .snmp-field input:focus,
+  .dark-mode .snmp-field select:focus {
+    border-color: #5aabf8;
+    background: #0e1f32;
+  }
+
+  .dark-mode .snmp-result {
+    border-color: #1c2d43;
+  }
+
+  .dark-mode .snmp-badge.ok {
+    background: rgba(40, 167, 69, .12);
+    color: #4dbe68;
+    border-color: rgba(40, 167, 69, .28);
+  }
+
+  .dark-mode .snmp-badge.err {
+    background: rgba(220, 53, 69, .12);
+    color: #f06474;
+    border-color: rgba(220, 53, 69, .28);
+  }
+
+  .dark-mode .rt-key {
+    color: #5a7090;
+  }
+
+  .dark-mode .rt-val {
+    background: #0c1825;
+    border-color: #233648;
+    color: #c0d0e0;
+  }
+
+  .dark-mode .rt-val.ok {
+    color: #4dbe68;
+  }
+
+  .dark-mode .rt-val.err {
+    color: #f06474;
+  }
+
+  .dark-mode .snmp-empty-state {
+    color: #2e4560;
+  }
+
+  .dark-mode .values-cell {
+    background: #0c1825;
+    border-color: #233648;
+  }
+
+  .dark-mode .values-cell-key {
+    color: #5a7090;
+  }
+
+  .dark-mode .values-cell-val {
+    color: #c0d0e0;
+  }
+
+  .dark-mode .values-cell-val.null-val {
+    color: #3d5570;
+  }
+
+  .dark-mode .values-section-title {
+    color: #9d7fe8;
+    border-color: #1c2d43;
+  }
+
+  .dark-mode .log-entry {
+    border-color: #1c2d43;
+  }
+
+  .dark-mode .log-time {
+    color: #2e4560;
+  }
+
+  .dark-mode .log-msg {
+    color: #7a8fa8;
+  }
+
+  .dark-mode .log-entry.ok .log-msg {
+    color: #4dbe68;
+  }
+
+  .dark-mode .log-entry.err .log-msg {
+    color: #f06474;
+  }
+
+  .dark-mode .log-empty {
+    color: #2e4560;
+  }
+
+  .dark-mode .snmp-clear-btn {
+    border-color: #233648;
+    color: #5a7090;
+  }
+
+  .dark-mode .snmp-clear-btn:hover {
+    background: rgba(220, 53, 69, .08);
+    color: #f06474;
+    border-color: #f06474;
+  }
+
+  .dark-mode .snmp-placeholder {
+    color: #3d5570;
+  }
+
+  .dark-mode .snmp-site-selector select {
+    background: #0c1825;
+    border-color: #233648;
+    color: #c0d0e0;
+  }
+</style>
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════ -->
+<script>
+  // ── State ─────────────────────────────────────────────────────────────────
+  let selectedSite = null;   // { ip, imei, make, site_name, global_id }
+  let allParameters = [];     // Full parameter list for current device
+  let selectedParam = null;   // { oid, name, category }
+
+  // Columns to skip when rendering stored-values table
+  const SKIP_COLS = new Set(['id', 'ip_address', 'imei', 'site_id', 'created_at', 'log_time']);
+
+
+  // ── Clock ──────────────────────────────────────────────────────────────────
+  (function tick() {
+    const el = document.getElementById('snmpClock');
+    if (el) el.textContent = new Date().toLocaleTimeString();
+    setTimeout(tick, 1000);
+  })();
+
+
+  // ── CSRF ───────────────────────────────────────────────────────────────────
+  function getCsrf() {
+    const v = document.cookie.match('(^|;)\\s*csrftoken\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+  }
+
+
+  // ── Log ────────────────────────────────────────────────────────────────────
+  function addLog(msg, type) {
+    const log = document.getElementById('snmp-log');
+    const empty = log.querySelector('.log-empty');
+    if (empty) empty.remove();
+    const row = document.createElement('div');
+    row.className = 'log-entry ' + (type || '');
+    row.innerHTML = `<span class="log-time">${new Date().toLocaleTimeString()}</span>`
+      + `<span class="log-msg">${msg}</span>`;
+    log.prepend(row);
+  }
+  function clearLog() {
+    document.getElementById('snmp-log').innerHTML = '<div class="log-empty">Log cleared.</div>';
+  }
+
+
+  // ── Render result grid ─────────────────────────────────────────────────────
+  function renderTable(id, rows) {
+    document.getElementById(id).innerHTML = rows
+      .map(([k, v, c]) =>
+        `<span class="rt-key">${k}</span><span class="rt-val ${c || ''}">${v}</span>`
+      ).join('');
+  }
+
+
+  // ════════════════════════════════════════════════════════════════════════════
+  //  SITE LOADING
+  // ════════════════════════════════════════════════════════════════════════════
+  async function loadSites() {
+    try {
+      const res = await fetch('/api/sites/');
+      const data = await res.json();
+
+      if (!data.success) {
+        addLog('Failed to load sites: ' + data.error, 'err');
+        return;
+      }
+
+      const sel = document.getElementById('site-select');
+      sel.innerHTML = '<option value="">— Select Site —</option>';
+
+      // Group by make for easier scanning
+      const groups = { orion: [], vertiv: [], intelux: [], unknown: [] };
+      data.sites.forEach(s => {
+        (groups[s.make] || groups.unknown).push(s);
+      });
+
+      const makeLabels = { orion: '🔵 Orion', vertiv: '🟠 Vertiv', intelux: '🟢 Intelux', unknown: '⚪ Unknown' };
+
+      Object.entries(groups).forEach(([make, sites]) => {
+        if (!sites.length) return;
+        const og = document.createElement('optgroup');
+        og.label = makeLabels[make] || make;
+        sites.forEach(s => {
+          const opt = document.createElement('option');
+          // Store all site data as JSON in value
+          opt.value = JSON.stringify({
+            ip: s.ip,
+            imei: s.imei,
+            make: s.make,
+            site_name: s.site_name,
+            global_id: s.global_id,
+            controller_url: s.controller_url,
+          });
+          opt.textContent = `${s.site_name} (${s.global_id})`;
+          og.appendChild(opt);
+        });
+        sel.appendChild(og);
+      });
+
+      addLog(`Loaded ${data.sites.length} site(s)`, 'ok');
+
+    } catch (e) {
+      addLog('Failed to load sites: ' + e.message, 'err');
+    }
+  }
+
+
+  // ── On site selected ────────────────────────────────────────────────────────
+  async function onSiteSelected() {
+    const sel = document.getElementById('site-select');
+    const value = sel.value;
+
+    // Reset parameter state
+    selectedParam = null;
+    allParameters = [];
+    hideActionGrid();
+    document.getElementById('current-values-card').style.display = 'none';
+    document.getElementById('current-values-body').innerHTML =
+      '<div class="log-empty">Loading stored values…</div>';
+
+    if (!value) {
+      selectedSite = null;
+      document.getElementById('selected-ip-badge').style.display = 'none';
+      document.getElementById('make-badge').style.display = 'none';
+      const cpBtn = document.getElementById('btn-controller-portal-link');
+      if (cpBtn) cpBtn.style.display = 'none';
+      resetControllerPortalSection();
+      document.getElementById('param-selector-row').style.display = 'none';
+      document.getElementById('param-placeholder').style.display = 'flex';
+      document.getElementById('param-count').style.display = 'none';
+      return;
+    }
+
+    try {
+      selectedSite = JSON.parse(value);
+    } catch {
+      return;
+    }
+
+    // Show IP badge
+    const ipBadge = document.getElementById('selected-ip-badge');
+    document.getElementById('selected-ip-text').textContent = `${selectedSite.ip} : 161`;
+    ipBadge.style.display = 'flex';
+
+    // Show make badge
+    const makeBadge = document.getElementById('make-badge');
+    makeBadge.textContent = selectedSite.make.toUpperCase();
+    makeBadge.className = `snmp-make-badge ${selectedSite.make}`;
+    makeBadge.style.display = 'inline-flex';
+
+    // Update Controller Portal Section & Header Button (https://10.0.xx.100/)
+    updateControllerPortalSection(selectedSite);
+
+    addLog(`Site selected → ${selectedSite.site_name} | IP: ${selectedSite.ip} | Make: ${selectedSite.make}`, 'ok');
+
+    // Load parameters for this device
+    await loadDeviceParameters();
+
+    // Load stored values
+    await loadCurrentValues();
+  }
+
+
+  // ── Controller Portal Section Helpers ───────────────────────────────────────
+  function deriveControllerUrl(ipOrNum) {
+    if (!ipOrNum) return 'https://10.0.68.100/';
+    let s = String(ipOrNum).trim();
+    if (s.startsWith('http://') || s.startsWith('https://')) {
+      return s.endsWith('/') ? s : s + '/';
+    }
+    const parts = s.split('.');
+    if (parts.length === 4) {
+      return `https://${parts[0]}.${parts[1]}.${parts[2]}.100/`;
+    }
+    if (parts.length === 1 && !isNaN(parts[0]) && parts[0] !== '') {
+      return `https://10.0.${parts[0]}.100/`;
+    }
+    return `https://${s}/`;
+  }
+
+  function extractRouterOctet(ipOrNum) {
+    if (!ipOrNum) return '68';
+    let s = String(ipOrNum).trim();
+    const parts = s.split('.');
+    if (parts.length === 4) {
+      return parts[2];
+    }
+    if (parts.length === 1 && !isNaN(parts[0]) && parts[0] !== '') {
+      return parts[0];
+    }
+    return s;
+  }
+
+  function updateControllerPortalSection(site) {
+    if (!site) {
+      resetControllerPortalSection();
+      return;
+    }
+    const octet = extractRouterOctet(site.ip);
+    const parts = (site.ip || '').trim().split('.');
+    const ctrlUrl = site.controller_url || (parts.length === 4 ? `https://${parts[0]}.${parts[1]}.${parts[2]}.100/` : deriveControllerUrl(octet));
+
+    const nameEl = document.getElementById('cp-disp-sitename');
+    if (nameEl) nameEl.textContent = `${site.site_name || 'Site'} (${site.global_id || site.imei})`;
+
+    const metaEl = document.getElementById('cp-disp-sitemeta');
+    if (metaEl) metaEl.textContent = `Global ID: ${site.global_id || site.imei || '—'} | Router/Device IP: ${site.ip || '—'}`;
+
+    const makeEl = document.getElementById('cp-disp-make');
+    if (makeEl) {
+      makeEl.textContent = (site.make || 'DEVICE').toUpperCase();
+      makeEl.className = `snmp-make-badge ${site.make}`;
+      makeEl.style.display = 'inline-flex';
+    }
+
+    const inputEl = document.getElementById('cp-router-octet-input');
+    if (inputEl) inputEl.value = octet;
+
+    setControllerPortalUrls(ctrlUrl);
+  }
+
+  function resetControllerPortalSection() {
+    const nameEl = document.getElementById('cp-disp-sitename');
+    if (nameEl) nameEl.textContent = '— Select a site above —';
+
+    const metaEl = document.getElementById('cp-disp-sitemeta');
+    if (metaEl) metaEl.textContent = 'Choose site from top-right dropdown to auto-load router IP';
+
+    const makeEl = document.getElementById('cp-disp-make');
+    if (makeEl) makeEl.style.display = 'none';
+
+    const inputEl = document.getElementById('cp-router-octet-input');
+    const octet = inputEl ? (inputEl.value.trim() || '68') : '68';
+    setControllerPortalUrls(deriveControllerUrl(octet));
+  }
+
+  function onCpRouterInputChange(val) {
+    const octet = (val || '').trim();
+    const ctrlUrl = deriveControllerUrl(octet || '68');
+    setControllerPortalUrls(ctrlUrl);
+  }
+
+  function setControllerPortalUrls(ctrlUrl) {
+    const linkEl = document.getElementById('cp-rendered-url-text');
+    if (linkEl) {
+      linkEl.href = ctrlUrl;
+      linkEl.textContent = ctrlUrl;
+    }
+
+    const mainBtn = document.getElementById('cp-main-open-btn');
+    if (mainBtn) mainBtn.href = ctrlUrl;
+
+    const headerLink = document.getElementById('cp-header-direct-link');
+    if (headerLink) headerLink.href = ctrlUrl;
+
+    const headerBtnLabel = document.getElementById('cp-header-btn-label');
+    if (headerBtnLabel) headerBtnLabel.textContent = `Open (${ctrlUrl.replace('https://', '').replace('/', '')})`;
+
+    const cpBtn = document.getElementById('btn-controller-portal-link');
+    if (cpBtn) {
+      cpBtn.href = ctrlUrl;
+      const cpText = document.getElementById('controller-portal-btn-text');
+      if (cpText) cpText.textContent = `Controller (${ctrlUrl.replace('https://', '').replace('/', '')})`;
+      cpBtn.style.display = 'inline-flex';
+    }
+  }
+
+  function copySectionCpUrl() {
+    const linkEl = document.getElementById('cp-rendered-url-text');
+    const url = linkEl ? linkEl.href : '';
+    if (!url) return;
+    navigator.clipboard.writeText(url).then(() => {
+      const icon = document.getElementById('cp-copy-icon-btn');
+      if (icon) icon.className = 'ri-check-line text-success';
+      setTimeout(() => {
+        if (icon) icon.className = 'ri-file-copy-line';
+      }, 2000);
+    });
+  }
+
+
+  // ════════════════════════════════════════════════════════════════════════════
+  //  PARAMETER LOADING (device-specific)
+  // ════════════════════════════════════════════════════════════════════════════
+  async function loadDeviceParameters() {
+    if (!selectedSite) return;
+
+    document.getElementById('param-placeholder').style.display = 'none';
+    document.getElementById('param-selector-row').style.display = 'none';
+    document.getElementById('param-count').style.display = 'none';
+
+    // Show loading indicator in placeholder
+    const ph = document.getElementById('param-placeholder');
+    ph.style.display = 'flex';
+    ph.innerHTML = '<span class="snmp-spinner" style="border-top-color:#1a73e8;border-color:rgba(26,115,232,.25);"></span>&nbsp;Loading parameters…';
+
+    try {
+      const res = await fetch(`/snmp/api/device-parameters/?imei=${encodeURIComponent(selectedSite.imei)}`);
+      const data = await res.json();
+
+      ph.style.display = 'none';
+
+      if (!data.success) {
+        ph.innerHTML = `<i class="ri-error-warning-line"></i> ${data.error}`;
+        ph.style.display = 'flex';
+        addLog('Parameter load error: ' + data.error, 'err');
+        return;
+      }
+
+      allParameters = data.parameters;
+
+      // Build parameter <select>
+      buildParameterSelect(allParameters);
+
+      // Show row
+      document.getElementById('param-selector-row').style.display = 'flex';
+
+      // Show count
+      const countEl = document.getElementById('param-count');
+      countEl.textContent = `${allParameters.length} parameters`;
+      countEl.style.display = 'inline-flex';
+
+      addLog(
+        `Loaded ${allParameters.length} parameter(s) for ${data.make.toUpperCase()} device`,
+        'ok'
+      );
+
+    } catch (e) {
+      document.getElementById('param-placeholder').innerHTML =
+        `<i class="ri-error-warning-line"></i> Failed to load parameters`;
+      document.getElementById('param-placeholder').style.display = 'flex';
+      addLog('Parameter load failed: ' + e.message, 'err');
+    }
+  }
+
+  async function reloadParameters() {
+    if (!selectedSite) return;
+    await loadDeviceParameters();
+  }
+
+
+  // ── Build <select> from parameters ─────────────────────────────────────────
+  function buildParameterSelect(params) {
+    const sel = document.getElementById('param-select');
+    sel.innerHTML = '<option value="">— Choose a Parameter —</option>';
+
+    // Group by category
+    const cats = {};
+    params.forEach(p => {
+      if (!cats[p.category]) cats[p.category] = [];
+      cats[p.category].push(p);
+    });
+
+    Object.entries(cats).forEach(([cat, items]) => {
+      const og = document.createElement('optgroup');
+      og.label = cat;
+      items.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.oid;
+        opt.textContent = p.name;
+        opt.dataset.name = p.name;
+        opt.dataset.category = p.category;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+  }
+
+
+  // ── Search / filter parameters ──────────────────────────────────────────────
+  function filterParams() {
+    const q = document.getElementById('param-search').value.toLowerCase().trim();
+    const filtered = q
+      ? allParameters.filter(p => p.name.toLowerCase().includes(q))
+      : allParameters;
+    buildParameterSelect(filtered);
+    document.getElementById('param-select').selectedIndex = 0;
+    hideActionGrid();
+  }
+
+
+  // ── Manual IMEI helpers ──────────────────────────────────────────────────
+  function toggleManualSite() {
+    const row = document.getElementById('manual-site-row');
+    const sel = document.getElementById('site-select');
+    if (row.style.display === 'none' || !row.style.display) {
+      row.style.display = 'flex';
+      sel.style.display = 'none';
+      document.getElementById('manual-imei-input').focus();
+    } else {
+      row.style.display = 'none';
+      sel.style.display = 'inline-block';
+    }
+  }
+
+  function applyManualSite() {
+    const imei = (document.getElementById('manual-imei-input').value || '').trim();
+    if (!imei) { alert('Please enter a valid Router IMEI.'); return; }
+
+    selectedSite = {
+      ip: '192.168.100.100',
+      imei: imei,
+      make: 'orion',
+      site_name: `Manual (${imei})`,
+      global_id: imei,
+    };
+
+    const ipBadge = document.getElementById('selected-ip-badge');
+    document.getElementById('selected-ip-text').textContent = 'Router: ' + imei;
+    ipBadge.style.display = 'flex';
+
+    const makeBadge = document.getElementById('make-badge');
+    makeBadge.textContent = 'ROUTER';
+    makeBadge.className = 'snmp-make-badge orion';
+    makeBadge.style.display = 'inline-flex';
+
+    addLog(`Manual Router IMEI applied → ${imei}`, 'ok');
+    enableCustomOidMode();
+    updateMqttPreview();
+  }
+
+  // ── Live MQTT Command Preview ──────────────────────────────────────────────
+  function updateMqttPreview() {
+    const imeiInput = document.getElementById('manual-imei-input');
+    const imei = (selectedSite ? selectedSite.imei : (imeiInput ? imeiInput.value : '')) || '<ROUTER_IMEI>';
+    const oidInput = document.getElementById('set-oid-input');
+    const oid = (oidInput ? oidInput.value : (selectedParam ? selectedParam.oid : '')) || '1.3.6.1.4.1.40288.1.1.3.1.6.20.0';
+    const valInput = document.getElementById('set-value');
+    let val = (valInput ? valInput.value : '').trim();
+    const cleanOid = oid.trim().replace(/^\./, '');
+    const isIntelux = (selectedSite && selectedSite.make === 'intelux') || cleanOid.startsWith('1.3.6.1.4.1.3902.');
+
+    const hintEl = document.getElementById('set-value-hint');
+    let displayVal = val || (isIntelux ? '54.0' : '46.5');
+    let sentVal = displayVal;
+
+    if (isIntelux) {
+      const num = parseFloat(displayVal);
+      if (!isNaN(num) && num < 1000 && (displayVal.includes('.') || (num >= 20 && num <= 100))) {
+        sentVal = String(Math.round(num * 10000));
+        if (hintEl) hintEl.innerHTML = `<i class="ri-information-line"></i> Intelux scaling: <b>${displayVal}V</b> will be sent as <b>${sentVal}</b> (x10000).`;
+      } else {
+        if (hintEl) hintEl.innerHTML = `<i class="ri-information-line"></i> Intelux SPS uses raw integer or decimal volts (e.g. 54.0 -> 540000).`;
+      }
+    } else {
+      if (hintEl) hintEl.innerHTML = `<i class="ri-information-line"></i> Standard parameter value.`;
+    }
+
+    const topicEl = document.getElementById('set-mqtt-topic');
+    if (topicEl) topicEl.textContent = `config/${imei}/command`;
+
+    const payload = {
+      actionable: "snmp_set",
+      oid: cleanOid,
+      value: sentVal
+    };
+
+    const payloadEl = document.getElementById('set-mqtt-payload');
+    if (payloadEl) payloadEl.textContent = JSON.stringify(payload, null, 2);
+  }
+
+  // ── Custom OID Mode ────────────────────────────────────────────────────────
+  function enableCustomOidMode() {
+    selectedParam = {
+      oid: '1.3.6.1.4.1.40288.1.1.3.1.6.20.0',
+      name: 'Custom Parameter',
+      category: 'Manual Write'
+    };
+
+    document.getElementById('param-strip').style.display = 'flex';
+    document.getElementById('strip-name').textContent = 'Custom Parameter (Direct OID)';
+    document.getElementById('strip-group').textContent = 'MQTT Gateway';
+    document.getElementById('strip-ip').textContent = selectedSite ? selectedSite.ip : '192.168.100.100';
+
+    const makeBadge = document.getElementById('strip-make');
+    const make = selectedSite ? selectedSite.make : 'orion';
+    makeBadge.textContent = make.toUpperCase();
+    makeBadge.className = `strip-badge ${make}`;
+
+    const setOidInput = document.getElementById('set-oid-input');
+    if (setOidInput && !setOidInput.value) {
+      setOidInput.value = '1.3.6.1.4.1.40288.1.1.3.1.6.20.0';
+    }
+    const getOidInput = document.getElementById('get-oid-input');
+    if (getOidInput && !getOidInput.value) {
+      getOidInput.value = '1.3.6.1.4.1.40288.1.1.3.1.6.20.0';
+    }
+
+    document.getElementById('action-grid').style.display = 'grid';
+    document.getElementById('empty-state').style.display = 'none';
+
+    updateMqttPreview();
+    if (setOidInput) setOidInput.focus();
+  }
+
+  // ── On parameter selected ───────────────────────────────────────────────────
+  function onParamSelected() {
+    const sel = document.getElementById('param-select');
+    const opt = sel.options[sel.selectedIndex];
+
+    if (!sel.value) {
+      hideActionGrid();
+      return;
+    }
+
+    const oid = sel.value;
+    const name = opt.dataset.name || opt.textContent;
+    const category = opt.dataset.category || '';
+
+    selectedParam = { oid, name, category };
+
+    // Update info strip
+    document.getElementById('strip-name').textContent = name;
+    document.getElementById('strip-group').textContent = category;
+    document.getElementById('strip-ip').textContent = selectedSite ? selectedSite.ip : '—';
+
+    const makeBadge = document.getElementById('strip-make');
+    const make = selectedSite ? selectedSite.make : '';
+    makeBadge.textContent = make.toUpperCase();
+    makeBadge.className = `strip-badge ${make}`;
+
+    document.getElementById('param-strip').style.display = 'flex';
+
+    // Update OID input fields
+    const setOidInput = document.getElementById('set-oid-input');
+    if (setOidInput) setOidInput.value = oid;
+    const getOidInput = document.getElementById('get-oid-input');
+    if (getOidInput) getOidInput.value = oid;
+
+    // Clear previous results
+    ['get-result', 'set-result'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+    document.getElementById('set-value').value = '';
+
+    // Show action grid
+    document.getElementById('action-grid').style.display = 'grid';
+    document.getElementById('empty-state').style.display = 'none';
+
+    updateMqttPreview();
+  }
+
+  function hideActionGrid() {
+    document.getElementById('param-strip').style.display = 'none';
+    document.getElementById('action-grid').style.display = 'none';
+    document.getElementById('empty-state').style.display = 'flex';
+    selectedParam = null;
+  }
+
+
+  // ════════════════════════════════════════════════════════════════════════════
+  //  SNMP GET
+  // ════════════════════════════════════════════════════════════════════════════
+  async function doGet() {
+    const oid = (document.getElementById('get-oid-input')?.value || (selectedParam ? selectedParam.oid : '')).trim();
+    const imei = (selectedSite ? selectedSite.imei : document.getElementById('manual-imei-input')?.value || '').trim();
+
+    if (!oid) { alert('Please enter or select an OID.'); return; }
+    if (!imei) { alert('Please select a site or enter Router IMEI.'); return; }
+
+    const btn = document.getElementById('btn-get');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="snmp-spinner"></span> Reading…';
+
+    try {
+      const res = await fetch('/snmp/api/get/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+        body: JSON.stringify({
+          oid: oid,
+          imei: imei,
+        }),
+      });
+      const d = await res.json();
+
+      document.getElementById('get-result').style.display = 'block';
+
+      if (d.success) {
+        document.getElementById('get-badge').innerHTML =
+          '<span class="snmp-badge ok"><i class="ri-checkbox-circle-line"></i> Read Success</span>';
+        renderTable('get-table', [
+          ['Parameter', (selectedParam && selectedParam.oid === oid) ? selectedParam.name : 'Custom OID', ''],
+          ['Device', (d.make || '').toUpperCase(), ''],
+          ['IP', d.ip || (selectedSite ? selectedSite.ip : '—'), ''],
+          ['Target OID', d.oid, ''],
+          ['Value', d.value, 'ok'],
+          ['Type', d.type, ''],
+        ]);
+        addLog(`READ [${oid}] → ${d.value} (${d.type})`, 'ok');
+      } else {
+        document.getElementById('get-badge').innerHTML =
+          '<span class="snmp-badge err"><i class="ri-close-circle-line"></i> Read Failed</span>';
+        renderTable('get-table', [
+          ['Target OID', d.oid || oid, ''],
+          ['Error', d.error, 'err'],
+        ]);
+        addLog(`READ [${oid}] → ${d.error}`, 'err');
+      }
+
+    } catch (e) {
+      addLog('READ failed: ' + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ri-sensor-line"></i> Read Value';
+    }
+  }
+
+
+  // ════════════════════════════════════════════════════════════════════════════
+  //  SNMP SET (VIA MQTT COMMAND GATEWAY)
+  // ════════════════════════════════════════════════════════════════════════════
+  async function doSet() {
+    const imei = (selectedSite ? selectedSite.imei : (document.getElementById('manual-imei-input')?.value || '')).trim();
+    const oid = (document.getElementById('set-oid-input')?.value || (selectedParam ? selectedParam.oid : '')).trim();
+    const value = document.getElementById('set-value').value.trim();
+    const type = document.getElementById('set-type').value;
+
+    if (!imei) { alert('Please select a site or enter Router IMEI.'); return; }
+    if (!oid) { alert('Please enter or select an OID to write.'); return; }
+    if (!value) { alert('Please enter a value to write.'); return; }
+
+    const btn = document.getElementById('btn-set');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="snmp-spinner"></span> Sending via MQTT…';
+
+    addLog(`[MQTT SEND] Topic: config/${imei}/command | OID: ${oid} | Value: ${value}`, 'info');
+
+    try {
+      const res = await fetch('/snmp/api/set/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+        body: JSON.stringify({
+          oid: oid,
+          value: value,
+          type: type,
+          imei: imei,
+        }),
+      });
+      const d = await res.json();
+
+      document.getElementById('set-result').style.display = 'block';
+
+      if (d.success) {
+        document.getElementById('set-badge').innerHTML =
+          '<span class="snmp-badge ok"><i class="ri-checkbox-circle-line"></i> MQTT Write Success</span>';
+        renderTable('set-table', [
+          ['Parameter', (selectedParam && selectedParam.oid === oid) ? selectedParam.name : 'Custom Parameter', ''],
+          ['Device', (d.make || (selectedSite ? selectedSite.make : 'unknown')).toUpperCase(), ''],
+          ['Target OID', d.oid, ''],
+          ['Value Sent', d.set_value, ''],
+          ['Router Status', d.returned_value || 'success', 'ok'],
+          ['Command Topic', d.topic || `config/${imei}/command`, ''],
+          ['Gateway Action', 'snmp_set', ''],
+        ]);
+        addLog(
+          `[MQTT SUCCESS] OID ${d.oid} = ${d.set_value} successfully applied on router ${imei}`,
+          'ok'
+        );
+        // Reload current stored values to show updated values in table
+        if (selectedSite && typeof loadCurrentValues === 'function') {
+          setTimeout(loadCurrentValues, 2000);
+        }
+      } else {
+        document.getElementById('set-badge').innerHTML =
+          '<span class="snmp-badge err"><i class="ri-close-circle-line"></i> MQTT Write Failed</span>';
+        renderTable('set-table', [
+          ['Target OID', d.oid || oid, ''],
+          ['Command Topic', d.topic || `config/${imei}/command`, ''],
+          ['Error Details', d.error || 'Execution failed or router timed out', 'err'],
+        ]);
+        addLog(`[MQTT FAILED] OID ${oid} → ${d.error}`, 'err');
+      }
+
+    } catch (e) {
+      addLog('[MQTT ERROR] Write failed: ' + e.message, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ri-send-plane-line"></i> Send MQTT Write Command';
+    }
+  }
+
+
+  // ════════════════════════════════════════════════════════════════════════════
+  //  CURRENT STORED VALUES
+  // ════════════════════════════════════════════════════════════════════════════
+  async function loadCurrentValues() {
+    if (!selectedSite) return;
+
+    const card = document.getElementById('current-values-card');
+    const body = document.getElementById('current-values-body');
+
+    card.style.display = 'block';
+    body.innerHTML = '<div class="log-empty">Loading stored values…</div>';
+
+    try {
+      const res = await fetch(
+        `/snmp/api/current-values/?imei=${encodeURIComponent(selectedSite.imei)}`
+      );
+      const data = await res.json();
+
+      if (!data.success) {
+        body.innerHTML = `<div class="log-empty">Error: ${data.error}</div>`;
+        return;
+      }
+
+      if (!data.data || !data.data.length) {
+        body.innerHTML = '<div class="log-empty">No stored data found for this site.</div>';
+        return;
+      }
+
+      // Update timestamp
+      document.getElementById('values-timestamp').textContent =
+        'Last refreshed: ' + new Date().toLocaleTimeString();
+
+      // Render each table section
+      let html = '';
+      data.data.forEach(section => {
+        html += `<div class="values-section">`;
+        html += `<div class="values-section-title">${escHtml(section.table)}</div>`;
+        html += `<div class="values-grid">`;
+
+        const vals = section.values;
+        Object.entries(vals).forEach(([col, val]) => {
+          // Skip internal/identity columns
+          if (SKIP_COLS.has(col)) return;
+
+          // Format column name for display
+          const label = formatColName(col);
+          const isNull = val === null || val === '' || val === undefined;
+          const dispVal = isNull ? 'N/A' : escHtml(String(val));
+          const valClass = isNull ? 'null-val' : '';
+
+          html += `
+          <div class="values-cell">
+            <span class="values-cell-key">${label}</span>
+            <span class="values-cell-val ${valClass}">${dispVal}</span>
+          </div>`;
+        });
+
+        html += `</div></div>`;
+      });
+
+      body.innerHTML = html;
+
+    } catch (e) {
+      body.innerHTML = `<div class="log-empty">Failed to load stored values: ${e.message}</div>`;
+    }
+  }
+
+
+  // ── Helpers ─────────────────────────────────────────────────────────────────
+  function escHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatColName(col) {
+    /*
+      Convert DB column names to human-readable labels.
+      Examples:
+        stFloatVoltage        → Float Voltage
+        battery_LVD_trip_set  → Battery LVD Trip Set
+        float_voltage_set     → Float Voltage Set
+    */
+    // Remove leading 'st' prefix (Vertiv convention)
+    let s = col.replace(/^st/, '');
+    // Split on underscores
+    s = s.replace(/_/g, ' ');
+    // Insert space before uppercase sequences in camelCase
+    s = s.replace(/([a-z])([A-Z])/g, '$1 $2');
+    s = s.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');
+    // Capitalise first letter
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+
+  // ── Enter key shortcut ───────────────────────────────────────────────────────
+  document.getElementById('set-value').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doSet();
+  });
+
+
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  loadSites();
+  updateMqttPreview();
+</script>
+
+{% endblock body %}

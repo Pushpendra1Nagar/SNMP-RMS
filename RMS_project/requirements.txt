@@ -1,0 +1,7 @@
+Django==3.2.25
+djangorestframework==3.15.1
+numpy==1.21.6
+openpyxl==3.1.5
+paho_mqtt==2.1.0
+pandas==3.0.3
+pysnmp==7.1.26

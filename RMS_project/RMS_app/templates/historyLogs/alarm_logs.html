@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History Logs</title>
+    <style>
+        :root {
+            --background-light: #c5d4ee;
+            --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+            --card-light: #fff;
+            --card-dark: #141f34;
+            --card-text-light: #233344;
+            --card-text-dark: #d5d9e4;
+            --card-border-light: #e4e8ef;
+            --card-border-dark: #364665;
+            --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+            --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background-light);
+            color: var(--card-text-light);
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: var(--background-dark);
+            color: var(--card-text-dark);
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0;
+            background-color: transparent;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: var(--card-light);
+            color: var(--card-text-light);
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border-light);
+            box-shadow: var(--box-shadow-light);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .header {
+            background-color: var(--card-dark);
+            color: var(--card-text-dark);
+            border: 1px solid var(--card-border-dark);
+            box-shadow: var(--box-shadow-dark);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .filters {
+            background-color: var(--card-light);
+            color: var(--card-text-light);
+            border-radius: 12px;
+            border: 1px solid var(--card-border-light);
+            box-shadow: var(--box-shadow-light);
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        body.dark-mode .filters {
+            background-color: var(--card-dark);
+            color: var(--card-text-dark);
+            border: 1px solid var(--card-border-dark);
+            box-shadow: var(--box-shadow-dark);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--card-text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        body.dark-mode .filter-group label {
+            color: var(--card-text-dark);
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px 12px;
+            border: 1px solid var(--card-border-light);
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: var(--card-light);
+            color: var(--card-text-light);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .filter-group select,
+        body.dark-mode .filter-group input {
+            background-color: #1a2741;
+            color: var(--card-text-dark);
+            border: 1px solid var(--card-border-dark);
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        .table-wrapper {
+            background-color: var(--card-light);
+            color: var(--card-text-light);
+            border-radius: 10px;
+            border: 1px solid var(--card-border-light);
+            box-shadow: var(--box-shadow-light);
+            height: 70vh;
+            overflow: auto;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .table-wrapper {
+            background-color: var(--card-dark);
+            color: var(--card-text-dark);
+            border: 1px solid var(--card-border-dark);
+            box-shadow: var(--box-shadow-dark);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: #f5f5f5;
+            z-index: 10;
+        }
+
+        body.dark-mode thead {
+            background-color: #1a2741;
+        }
+
+        th {
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--card-text-light);
+            border-bottom: 2px solid var(--card-border-light);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        body.dark-mode th {
+            color: var(--card-text-dark);
+            border-bottom: 2px solid var(--card-border-dark);
+            background-color: #1a2741;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--card-border-light);
+            font-size: 14px;
+            color: var(--card-text-light);
+        }
+
+        body.dark-mode td {
+            border-bottom: 1px solid var(--card-border-dark);
+            color: var(--card-text-dark);
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+            background-color: var(--card-light);
+        }
+
+        body.dark-mode tbody tr {
+            background-color: #141f34;
+        }
+
+        tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        body.dark-mode tbody tr:hover {
+            background-color: #1e2a42;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        body.dark-mode tbody tr:nth-child(even) {
+            background-color: #0f1823;
+        }
+
+        tbody tr:nth-child(even):hover {
+            background-color: #f5f5f5;
+        }
+
+        body.dark-mode tbody tr:nth-child(even):hover {
+            background-color: #1a2741;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--card-text-light);
+            font-size: 16px;
+        }
+
+        body.dark-mode .loading {
+            color: var(--card-text-dark);
+        }
+
+        .error-message {
+            background-color: #FFD1DC;
+            color: #C91F5C;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        body.dark-mode .error-message {
+            background-color: #8B0000;
+            color: #FFB6C6;
+        }
+
+        .success-message {
+            background-color: #A9D6E5;
+            color: #01497C;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        body.dark-mode .success-message {
+            background-color: #003d5c;
+            color: #A9D6E5;
+        }
+
+        .table-wrapper::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-track {
+            background: var(--card-border-light);
+        }
+
+        body.dark-mode .table-wrapper::-webkit-scrollbar-track {
+            background: var(--card-border-dark);
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: #89C2D9;
+            border-radius: 4px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb:hover {
+            background: #61A5C2;
+        }
+
+        .pagination-wrapper {
+            background-color: var(--card-light);
+            color: var(--card-text-light);
+            border-radius: 10px;
+            border: 1px solid var(--card-border-light);
+            box-shadow: var(--box-shadow-light);
+            padding: 16px;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        body.dark-mode .pagination-wrapper {
+            background-color: var(--card-dark);
+            color: var(--card-text-dark);
+            border: 1px solid var(--card-border-dark);
+            box-shadow: var(--box-shadow-dark);
+        }
+
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid #2196F3;
+            background-color: var(--card-light);
+            color: #2196F3;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .pagination-btn {
+            background-color: #1a2741;
+            color: #89C2D9;
+            border-color: #89C2D9;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        body.dark-mode .pagination-btn:hover:not(:disabled) {
+            background-color: #89C2D9;
+            color: #141f34;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--card-text-light);
+        }
+
+        body.dark-mode .pagination-info {
+            color: var(--card-text-dark);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: #01497C;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 100;
+            transition: all 0.3s ease;
+            box-shadow: var(--box-shadow-light);
+        }
+
+        .theme-toggle:hover {
+            background-color: #468FAF;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 1024px) {
+            .filters {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 12px;
+                padding: 16px;
+            }
+            .table-wrapper {
+                height: 60vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+            .filters {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 10px;
+                padding: 12px;
+            }
+            .table-wrapper {
+                height: 50vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filters {
+                grid-template-columns: 1fr;
+            }
+            .table-wrapper {
+                height: 60vh;
+            }
+        }
+        
+        
+                /* Reset button styles */
+        .reset-btn {
+            padding: 10px 12px;
+            border: 1px solid black;
+            border-radius: 8px;
+            background-color: transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .reset-btn:hover {
+            background-color: #E65100;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(230, 81, 0, 0.3);
+        }
+
+        body.dark-mode .reset-btn {
+            background-color: #8B4000;
+            color: #FFE4B5;
+            border-color: #FFE4B5;
+        }
+
+        body.dark-mode .reset-btn:hover {
+            background-color: #E65100;
+            color: white;
+        }
+
+        .theme-toggle {
+            position: fixed;
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>History Logs</h1>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="state_id">State</label>
+                <select id="state_id" name="state_id">
+                    <option value="">All States</option>
+                    {% for state in state_data %}
+                    <option value="{{ state.state_id }}">{{ state.state_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <input type="hidden" id="state-name-hidden" name="state_name" />
+    
+            <div class="filter-group">
+                <label for="dist_id">District</label>
+                <select id="dist_id" name="dist_id">
+                    <option value="">Select a state first</option>
+                </select>
+            </div>
+            <input type="hidden" id="district-name-hidden" name="district_name" />
+
+            <div class="filter-group">
+                <label for="cluster_id">Cluster</label>
+                <select id="cluster_id" name="cluster_id">
+                    <option value="">Select a district first</option>
+                </select>
+            </div>
+            <input type="hidden" id="cluster-name-hidden" name="cluster_name" />
+
+            <div class="filter-group">
+                <label for="imei">IMEI</label>
+                <input type="text" id="imei" name="imei" placeholder="Enter IMEI">
+            </div>
+
+            <div class="filter-group">
+                <label for="month">Month</label>
+                <select id="month" name="month">
+                    <option value="10" selected>October</option>
+                    <option value="09">September</option>
+                    <option value="08">August</option>
+                    <option value="07">July</option>
+                    <option value="06">June</option>
+                    <option value="05">May</option>
+                    <option value="04">April</option>
+                    <option value="03">March</option>
+                    <option value="02">February</option>
+                    <option value="01">January</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="year">Year</label>
+                <select id="year" name="year">
+                    <option value="2025" selected>2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="page_size">Page Size</label>
+                <select id="page_size" name="page_size">
+                    <option value="10">10 per page</option>
+                    <option value="20" selected>20 per page</option>
+                    <option value="50">50 per page</option>
+                    <option value="100">100 per page</option>
+                </select>
+            </div>
+            
+             <div class="filter-group" style="justify-content: flex-end;">
+                <label style="visibility: hidden;">Action</label>
+                <button id="resetBtn" class="reset-btn" onclick="resetFilters()">
+                    🔄 Reset Filters
+                </button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="logsTable">
+                <thead>
+                    <tr>
+                        <th>State</th>
+                        <th>District</th>
+                        <th>Cluster</th>
+                        <th>Site Name</th>
+                        <th>IMEI</th>
+                        <th>Site ID</th>
+                        <th>Global ID</th>
+                        <th>Created Date</th>
+                        <th>Door Alarm</th>
+                        <th>Mains Fail</th>
+                        <th>DG ON</th>
+                        <th>DG Failed to Start</th>
+                        <th>Fuel Level Low 1</th>
+                        <th>Site on Battery</th>
+                        <th>High Temperature</th>
+                        <th>Fire & Smoke</th>
+                        <th>Low Battery Voltage</th>
+                        <th>Emergency Fault</th>
+                        <th>LLOP Fault</th>
+                        <th>DG Overload</th>
+                        <th>Fuel Level Low 2</th>
+                        <th>Alternator Fault</th>
+                        <th>DG Failed to Stop</th>
+                        <th>Reserve</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="24" class="loading">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-wrapper">
+            <button class="pagination-btn" id="prevBtn" onclick="previousPage()">← Previous</button>
+            <span class="pagination-info"><span id="currentPageInfo">Page 1</span></span>
+            <button class="pagination-btn" id="nextBtn" onclick="nextPage()">Next →</button>
+        </div>
+    </div>
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+
+    <script>
+        let currentPage = 1;
+        let pageSize = 20;
+        let totalRecords = 0;
+        let totalPages = 0;
+
+        // IMPORTANT: Replace with your actual backend endpoints
+        const DISTRICT_API_URL = '/get_districts_for_filter/';
+        const CLUSTER_API_URL = '/get_clusters_for_filter/';
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.querySelector('.theme-toggle');
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                btn.textContent = '☀️ Light Mode';
+            } else {
+                btn.textContent = '🌙 Dark Mode';
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = message;
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        // Load districts when state is selected
+        async function loadDistricts(stateId) {
+            const districtSelect = document.getElementById('dist_id');
+            const clusterSelect = document.getElementById('cluster_id');
+            
+            if (!stateId) {
+                districtSelect.innerHTML = '<option value="">Select a state first</option>';
+                clusterSelect.innerHTML = '<option value="">Select a district first</option>';
+                return;
+            }
+
+            try {
+                districtSelect.innerHTML = '<option value="">Loading...</option>';
+                
+                const response = await fetch(`${DISTRICT_API_URL}${stateId}/`);
+                const data = await response.json();
+                
+                districtSelect.innerHTML = '<option value="">All Districts</option>';
+                data.districts.sort((a, b) => a.name.localeCompare(b.name))
+                    .forEach(district => {
+                        const opt = document.createElement('option');
+                        opt.value = district.id;
+                        opt.textContent = district.name;
+                        districtSelect.appendChild(opt);
+                    });
+                
+                // Reset cluster
+                clusterSelect.innerHTML = '<option value="">Select a district first</option>';
+            } catch (error) {
+                console.error('Error loading districts:', error);
+                showError('Failed to load districts');
+                districtSelect.innerHTML = '<option value="">Error loading districts</option>';
+            }
+        }
+
+        // Load clusters when district is selected
+        async function loadClusters(districtId) {
+            const clusterSelect = document.getElementById('cluster_id');
+            
+            if (!districtId) {
+                clusterSelect.innerHTML = '<option value="">Select a district first</option>';
+                return;
+            }
+
+            try {
+                clusterSelect.innerHTML = '<option value="">Loading...</option>';
+                
+                const response = await fetch(`${CLUSTER_API_URL}${districtId}/`);
+                const data = await response.json();
+                
+                clusterSelect.innerHTML = '<option value="">All Clusters</option>';
+                data.clusters.sort((a, b) => a.name.localeCompare(b.name))
+                    .forEach(cluster => {
+                        const opt = document.createElement('option');
+                        opt.value = cluster.id;
+                        opt.textContent = cluster.name;
+                        clusterSelect.appendChild(opt);
+                    });
+            } catch (error) {
+                console.error('Error loading clusters:', error);
+                showError('Failed to load clusters');
+                clusterSelect.innerHTML = '<option value="">Error loading clusters</option>';
+            }
+        }
+
+        async function fetchData() {
+            try {
+                const state_id = document.getElementById('state_id').value;
+                const dist_id = document.getElementById('dist_id').value;
+                const cluster_id = document.getElementById('cluster_id').value;
+                const imei = document.getElementById('imei').value;
+                const month = document.getElementById('month').value;
+                const year = document.getElementById('year').value;
+
+                const params = new URLSearchParams({
+                    state_id: state_id,
+                    dist_id: dist_id,
+                    cluster_id: cluster_id,
+                    imei: imei,
+                    month: month,
+                    year: year,
+                    page: currentPage,
+                    page_size: pageSize,
+                    format: 'json'
+                });
+
+                const response = await fetch(`?${params.toString()}`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.status === 'error') {
+                    showError(data.message || 'No data found');
+                    renderEmptyTable();
+                    return;
+                }
+
+                totalRecords = data.total_records;
+                totalPages = data.total_pages;
+                currentPage = data.current_page;
+
+                renderTable(data.data);
+                updatePaginationButtons();
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                showError('Error fetching data. Please try again.');
+                renderEmptyTable();
+            }
+        }
+
+        function renderEmptyTable() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="24" class="loading">No data found</td>
+                </tr>
+            `;
+            updatePaginationButtons();
+        }
+
+        function renderTable(data) {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                renderEmptyTable();
+                return;
+            }
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                
+                const stateName = row.state_name || (row.state_id ? `State ${row.state_id}` : '-');
+                const distName = row.dist_name || (row.dist_id ? `District ${row.dist_id}` : '-');
+                const clusterName = row.cluster_name || (row.cluster_id ? `Cluster ${row.cluster_id}` : '-');
+                
+                tr.innerHTML = `
+                    <td>${stateName}</td>
+                    <td>${distName}</td>
+                    <td>${clusterName}</td>
+                    <td>${row.site_name || '-'}</td>
+                    <td>${row.gsm_imei_no || '-'}</td>
+                    <td>${row.site_id || '-'}</td>
+                    <td>${row.globel_id || '-'}</td>
+                    <td>${row.created_dt || '-'}</td>
+                    <td>${row.DOOR_ALARM || '0'}</td>
+                    <td>${row.MAINS_FAIL || '0'}</td>
+                    <td>${row.DG_ON || '0'}</td>
+                    <td>${row.DG_Failed_to_start || '0'}</td>
+                    <td>${row.DG_FUEL_LEVEL_LOW1 || '0'}</td>
+                    <td>${row.SITE_ON_BATTERY || '0'}</td>
+                    <td>${row.HIGH_TEMPERATURE || '0'}</td>
+                    <td>${row.FIRE_and_SMOKE || '0'}</td>
+                    <td>${row.LOW_BATTERY_VOLTAGE || '0'}</td>
+                    <td>${row.EMERGENCY_FAULT || '0'}</td>
+                    <td>${row.LLOP_FAULT || '0'}</td>
+                    <td>${row.DG_OVERLOAD || '0'}</td>
+                    <td>${row.DG_FUEL_LEVEL_LOW2 || '0'}</td>
+                    <td>${row.ALTERNATOR_FAULT || '0'}</td>
+                    <td>${row.DG_Failed_to_stop || '0'}</td>
+                    <td>${row.reserve || '0'}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function updatePaginationButtons() {
+            document.getElementById('prevBtn').disabled = currentPage === 1;
+            document.getElementById('nextBtn').disabled = currentPage === totalPages || totalPages === 0;
+            document.getElementById('currentPageInfo').textContent = `Page ${currentPage} of ${totalPages || 1} (${totalRecords} records)`;
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                fetchData();
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                fetchData();
+            }
+        }
+
+        // Event listeners for cascading filters
+        document.getElementById('state_id').addEventListener('change', function() {
+            const stateId = this.value;
+            const selectedOption = this.options[this.selectedIndex];
+            document.getElementById('state-name-hidden').value = selectedOption ? selectedOption.text : '';
+            
+            loadDistricts(stateId);
+            currentPage = 1;
+            fetchData();
+        });
+
+        document.getElementById('dist_id').addEventListener('change', function() {
+            const districtId = this.value;
+            const selectedOption = this.options[this.selectedIndex];
+            document.getElementById('district-name-hidden').value = selectedOption ? selectedOption.text : '';
+            
+            loadClusters(districtId);
+            currentPage = 1;
+            fetchData();
+        });
+
+        document.getElementById('cluster_id').addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            document.getElementById('cluster-name-hidden').value = selectedOption ? selectedOption.text : '';
+            
+            currentPage = 1;
+            fetchData();
+        });
+
+        document.getElementById('imei').addEventListener('input', () => {
+            currentPage = 1;
+            fetchData();
+        });
+
+        document.getElementById('month').addEventListener('change', () => {
+            currentPage = 1;
+            fetchData();
+        });
+
+        document.getElementById('year').addEventListener('change', () => {
+            currentPage = 1;
+            fetchData();
+        });
+
+        document.getElementById('page_size').addEventListener('change', (e) => {
+            pageSize = parseInt(e.target.value);
+            currentPage = 1;
+            fetchData();
+        });
+        
+        
+                function nextPage() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                fetchData();
+            }
+        }
+
+        // ADD THIS NEW RESET FUNCTION
+        function resetFilters() {
+            // Reset all filter inputs to default values
+            document.getElementById('state_id').value = '';
+            document.getElementById('dist_id').innerHTML = '<option value="">Select a state first</option>';
+            document.getElementById('cluster_id').innerHTML = '<option value="">Select a district first</option>';
+            document.getElementById('imei').value = '';
+            document.getElementById('month').value = '10'; // Default to October
+            document.getElementById('year').value = '2025'; // Default to 2025
+            document.getElementById('page_size').value = '20'; // Reset page size
+            
+            // Reset hidden fields
+            document.getElementById('state-name-hidden').value = '';
+            document.getElementById('district-name-hidden').value = '';
+            document.getElementById('cluster-name-hidden').value = '';
+            
+            // Reset page size and current page
+            pageSize = 20;
+            currentPage = 1;
+            
+            // Fetch data with no filters
+            fetchData();
+        }
+
+        // Event listeners for cascading filters
+
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchData();
+        });
+    </script>
+</body>
+</html>

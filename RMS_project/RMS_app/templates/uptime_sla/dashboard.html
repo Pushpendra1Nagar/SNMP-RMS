@@ -1,0 +1,1259 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<style>
+:root {
+    --background-light: #c5d4ee;
+    --background-dark: #141f34;
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --accent-blue: #01497C;
+    --accent-light-blue: #61A5C2;
+    --accent-medium-blue: #2A6F97;
+    --accent-dark-blue: #013A63;
+    --accent-very-light-blue: #89C2D9;
+    --accent-very-dark-blue: #012A4A;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    background: var(--background-light); 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    color: var(--card-text-light);
+    min-height: 100vh;
+}
+body.dark-mode {
+    background: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    color: var(--card-text-dark);
+}
+.main-content {
+    margin-left: 72px;
+    margin-top: 1px;
+    padding: 24px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s, background 0.2s;
+    min-height: calc(100vh - 56px);
+}
+.sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+}
+.header {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.dark-mode .header { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+.header h2 { color: var(--accent-blue); font-size: 24px; font-weight: 600; margin-bottom: 10px; }
+.dark-mode .header h2 { color: var(--accent-light-blue); }
+.header p { font-size: 14px; color: #666; }
+.dark-mode .header p { color: #e5e5e5; }
+.total-sites-badge { background: var(--accent-very-light-blue); padding: 15px 25px; border-radius: 12px; text-align: center; }
+.dark-mode .total-sites-badge { background: var(--accent-medium-blue); }
+.total-sites-badge p { font-size: 12px; margin-bottom: 5px; color: var(--card-text-light); }
+.dark-mode .total-sites-badge p { color: var(--card-text-dark); }
+.total-sites-badge h2 { font-size: 28px; color: var(--accent-blue); }
+.dark-mode .total-sites-badge h2 { color: white; }
+.filter-section {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+}
+.dark-mode .filter-section { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+.summary-card {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+    border-left: 5px solid;
+}
+.summary-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(22, 36, 59, 0.3); }
+.dark-mode .summary-card { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+.summary-card.success { border-left-color: var(--accent-medium-blue); }
+.summary-card.danger  { border-left-color: var(--accent-dark-blue); }
+.summary-card.warning { border-left-color: var(--accent-light-blue); }
+.summary-card.info    { border-left-color: var(--accent-very-light-blue); }
+.summary-card-icon { font-size: 30px; margin-bottom: 10px; color: var(--accent-blue); }
+.dark-mode .summary-card-icon { color: var(--accent-light-blue); }
+.summary-card .value { font-size: 28px; font-weight: bold; margin-bottom: 5px; color: var(--accent-blue); }
+.dark-mode .summary-card .value { color: var(--accent-light-blue); }
+.summary-card .label { font-size: 12px; color: #666; }
+.dark-mode .summary-card .label { color: #e5e5e5; }
+.tabs-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+}
+.dark-mode .tabs-container { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+.tabs-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; }
+.tabs-list::-webkit-scrollbar { height: 6px; }
+.tabs-list::-webkit-scrollbar-thumb { background: var(--accent-light-blue); border-radius: 3px; }
+.tab-trigger {
+    background: transparent;
+    border: 2px solid var(--card-border-light);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--card-text-light);
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+.dark-mode .tab-trigger { border-color: var(--card-border-dark); color: var(--card-text-dark); }
+.tab-trigger:hover { background: var(--accent-very-light-blue); border-color: var(--accent-medium-blue); }
+.tab-trigger.active { background: var(--accent-medium-blue); color: white; border-color: var(--accent-medium-blue); }
+.tab-content { display: none; animation: fadeIn 0.3s ease-in; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.chart-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    position: relative;
+}
+.dark-mode .chart-container { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+.chart-wrapper { position: relative; height: 300px; width: 100%; }
+.table-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    overflow: hidden;
+    margin-top: 20px;
+}
+.dark-mode .table-container { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+.table-header { padding: 20px 25px; border-bottom: 1px solid var(--card-border-light); background: var(--accent-blue); color: white; }
+.dark-mode .table-header { border-bottom: 1px solid var(--card-border-dark); background: var(--accent-dark-blue); }
+.table-header h3 { font-size: 18px; font-weight: 600; color: white; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--card-border-light); font-size: 13px; }
+.dark-mode .data-table th, .dark-mode .data-table td { border-bottom: 1px solid var(--card-border-dark); }
+.data-table th { background: var(--accent-very-light-blue); font-weight: 600; color: var(--card-text-light); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+.dark-mode .data-table th { background: var(--accent-medium-blue); color: white; }
+.data-table tbody tr:hover { background: rgba(137, 194, 217, 0.1); }
+.status-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500; text-align: center; display: inline-block; min-width: 60px; }
+.status-critical { background: rgba(1, 58, 99, 0.2); color: var(--accent-dark-blue); }
+.badge-sla-met   { background: rgba(1, 73, 124, 0.2); color: var(--accent-blue); }
+.badge-sla-failed{ background: rgba(1, 58, 99, 0.2);  color: var(--accent-dark-blue); }
+.loading { text-align: center; padding: 40px; color: var(--card-text-light); }
+.dark-mode .loading { color: var(--card-text-dark); }
+.progress-bar-custom { height: 8px; border-radius: 4px; overflow: hidden; background: #e9ecef; margin-bottom: 5px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-medium-blue), var(--accent-light-blue)); transition: width 0.5s ease; }
+.form-control, .form-select {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    color: var(--card-text-light);
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+.dark-mode .form-control, .dark-mode .form-select { background: var(--card-dark); border: 1px solid var(--card-border-dark); color: var(--card-text-dark); }
+.form-label { color: var(--card-text-light); font-weight: 500; margin-bottom: 8px; }
+.dark-mode .form-label { color: var(--card-text-dark); }
+.btn { background: var(--accent-medium-blue); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; transition: background 0.3s; font-weight: 500; }
+.btn:hover { background: var(--accent-dark-blue); color: white; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-primary { background: var(--accent-medium-blue); }
+.btn-info { background: var(--accent-light-blue); }
+.btn-info:hover { background: var(--accent-medium-blue); }
+/* quick-period active highlight */
+.btn-quick-active { outline: 2px solid white; outline-offset: 2px; }
+/* uptime cell coloring in history tables */
+.uptime-cell-good    { color: #2A6F97; font-weight: 600; }
+.uptime-cell-warning { color: #e0a800; font-weight: 600; }
+.uptime-cell-bad     { color: #013A63; font-weight: 600; }
+.uptime-cell-na      { color: #aaa; font-style: italic; }
+@media (max-width: 768px) {
+    .main-content { margin-left: 0; width: 100vw; margin-top: 56px; }
+    .header { flex-direction: column; gap: 15px; }
+    .summary-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .tabs-list { flex-wrap: wrap; }
+    .chart-wrapper { height: 250px; }
+    .data-table th, .data-table td { padding: 10px 8px; font-size: 12px; }
+}
+</style>
+
+<main class="main-content">
+    {% include "filters/filters.html" %}
+
+    <div class="header">
+        <div>
+            <h2><i class="ri-chart-line"></i> Uptime & SLA Analytics</h2>
+            <p>Comprehensive network performance and compliance monitoring</p>
+        </div>
+        <div class="total-sites-badge">
+            <p>Total Sites</p>
+            <h2 id="totalSites">-</h2>
+        </div>
+    </div>
+
+    <!-- ── Filter Section ── -->
+    <div class="filter-section">
+        <div class="row align-items-end g-3">
+            <div class="col-md-3">
+                <label class="form-label">Start Date</label>
+                <input type="date" class="form-control" id="startDate" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">End Date</label>
+                <input type="date" class="form-control" id="endDate" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Season Filter</label>
+                <select class="form-select" id="seasonFilter">
+                    <option value="">All</option>
+                    <option value="Summer">Summer</option>
+                    <option value="Monsoon">Monsoon</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn w-100" onclick="applyFilters()">
+                    <i class="ri-filter-line"></i> Apply Filters
+                </button>
+            </div>
+        </div>
+        <!-- Quick-select period buttons -->
+        <div class="row mt-3">
+            <div class="col-12">
+                <label class="form-label d-block mb-2" style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;">Quick Select Period</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-info" id="btnWeekly" onclick="setQuickPeriod('weekly')">
+                        <i class="ri-calendar-line"></i> Last 7 Days
+                    </button>
+                    <button class="btn btn-sm btn-info" id="btnMonthly" onclick="setQuickPeriod('monthly')">
+                        <i class="ri-calendar-2-line"></i> Previous Month
+                    </button>
+                    <button class="btn btn-sm btn-info" id="btnQuarterly" onclick="setQuickPeriod('quarterly')">
+                        <i class="ri-bar-chart-2-line"></i> Previous Quarter
+                    </button>
+                    <button class="btn btn-sm" style="background:var(--accent-dark-blue);" onclick="switchToTab('monthHistoryView')">
+                        <i class="ri-history-line"></i> Monthly History
+                    </button>
+                    <button class="btn btn-sm" style="background:var(--accent-dark-blue);" onclick="switchToTab('quarterHistoryView')">
+                        <i class="ri-bar-chart-grouped-line"></i> Quarterly History
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="summary-cards">
+        <div class="summary-card success">
+            <div class="summary-card-icon"><i class="ri-checkbox-circle-line"></i></div>
+            <div class="value" id="slaCompliance">-</div>
+            <div class="label">SLA Compliance</div>
+        </div>
+        <div class="summary-card info">
+            <div class="summary-card-icon"><i class="ri-server-line"></i></div>
+            <div class="value" id="totalSitesCount">-</div>
+            <div class="label">Total Sites</div>
+        </div>
+        <div class="summary-card success">
+            <div class="summary-card-icon"><i class="ri-thumb-up-line"></i></div>
+            <div class="value" id="sitesMeetingSLA">-</div>
+            <div class="label">Sites Meeting SLA</div>
+        </div>
+        <div class="summary-card danger">
+            <div class="summary-card-icon"><i class="ri-alert-line"></i></div>
+            <div class="value" id="sitesFailingSLA">-</div>
+            <div class="label">Sites Failing SLA</div>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-container">
+        <div class="tabs-list">
+            <button class="tab-trigger active" data-tab="circleView"><i class="ri-map-pin-line"></i> Circle-wise Uptime</button>
+            <button class="tab-trigger" data-tab="opcoView"><i class="ri-building-line"></i> OPCO-wise Analysis</button>
+            <button class="tab-trigger" data-tab="attributeView"><i class="ri-bar-chart-line"></i> Attribute Analysis</button>
+            <button class="tab-trigger" data-tab="repeatView"><i class="ri-refresh-line"></i> Repeat Outages</button>
+            <button class="tab-trigger" data-tab="preparednessView"><i class="ri-sun-line"></i> Seasonal Preparedness</button>
+            <button class="tab-trigger" data-tab="monthHistoryView"><i class="ri-history-line"></i> Monthly History</button>
+            <button class="tab-trigger" data-tab="quarterHistoryView"><i class="ri-bar-chart-grouped-line"></i> Quarterly History</button>
+        </div>
+    </div>
+
+    <!-- Circle-wise View -->
+    <div class="tab-content active" id="circleView">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="chart-container">
+                    <h5 class="mb-3">Circle-wise Uptime Comparison</h5>
+                    <div class="chart-wrapper"><canvas id="circleUptimeChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="chart-container">
+                    <h5 class="mb-3">SLA Compliance Distribution</h5>
+                    <div class="chart-wrapper"><canvas id="slaCompliancePie"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>Detailed Circle-wise Data</h3></div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Circle</th><th>Total Sites</th><th>Uptime %</th>
+                            <th>SLA Target</th><th>Downtime (hrs)</th><th>Status</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="circleTableBody">
+                        <tr><td colspan="7" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- OPCO-wise View -->
+    <div class="tab-content" id="opcoView">
+        <div class="chart-container">
+            <h5 class="mb-3">OPCO Performance Comparison</h5>
+            <div class="chart-wrapper"><canvas id="opcoUptimeChart"></canvas></div>
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>OPCO-wise Uptime Details</h3></div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>OPCO</th><th>Total Sites</th><th>Uptime %</th><th>Downtime (hrs)</th></tr>
+                    </thead>
+                    <tbody id="opcoTableBody">
+                        <tr><td colspan="4" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attribute Analysis View -->
+    <div class="tab-content" id="attributeView">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Outages by Cause Type</h5>
+                    <div class="chart-wrapper"><canvas id="causeTypePie"></canvas></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Downtime by Category</h5>
+                    <div class="chart-wrapper"><canvas id="downtimeByCategory"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>Detailed Attribute Analysis</h3></div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Cause Type</th><th>Description</th><th>Outage Count</th><th>Total Downtime (hrs)</th></tr>
+                    </thead>
+                    <tbody id="attributeTableBody">
+                        <tr><td colspan="4" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Repeat Outages View -->
+    <div class="tab-content" id="repeatView">
+        <div class="filter-section">
+            <label class="form-label">Threshold</label>
+            <select class="form-select" id="repeatThreshold" onchange="loadRepeatOutages()">
+                <option value="2" selected>More than 2 outages</option>
+                <option value="3">More than 3 outages</option>
+            </select>
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>Sites with Repeated Outages</h3></div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Site ID</th><th>Site Name</th><th>Circle</th><th>Outage Count</th><th>Total Downtime (hrs)</th></tr>
+                    </thead>
+                    <tbody id="repeatTableBody">
+                        <tr><td colspan="5" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seasonal Preparedness View -->
+    <div class="tab-content" id="preparednessView">
+        <div class="chart-container">
+            <h5 class="mb-3">Preparedness Completion Status</h5>
+            <div class="chart-wrapper"><canvas id="preparednessChart"></canvas></div>
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>Site-wise Preparedness Checklist</h3></div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Site ID</th><th>Site Name</th><th>Circle</th><th>Total Checks</th><th>Completed</th><th>Completion %</th><th>Details</th></tr>
+                    </thead>
+                    <tbody id="preparednessTableBody">
+                        <tr><td colspan="7" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Monthly History View ══ -->
+    <div class="tab-content" id="monthHistoryView">
+        <div class="filter-section mb-3">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div>
+                    <label class="form-label mb-1">Group by</label>
+                    <select class="form-select" id="monthHistoryGroupBy" style="width:auto;" onchange="loadMonthlyHistory()">
+                        <option value="site">Site-wise</option>
+                        <option value="opco">OPCO-wise</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label mb-1">Search</label>
+                    <input type="text" class="form-control" id="monthHistorySearch" style="width:220px;"
+                           placeholder="Filter by name/ID..." onkeyup="filterMonthHistoryTable()">
+                </div>
+                <div style="align-self:flex-end;">
+                    <small id="monthHistoryInfo" style="color:#666;"></small>
+                </div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <h5 class="mb-3" id="monthHistoryChartTitle">Month-wise Uptime Trend (Top 10)</h5>
+            <div style="position:relative;height:350px;width:100%;"><canvas id="monthHistoryChart"></canvas></div>
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>Monthly Uptime — All Periods Since Installation</h3></div>
+            <div style="overflow-x:auto;">
+                <table class="data-table" id="monthHistoryTable">
+                    <thead id="monthHistoryThead"></thead>
+                    <tbody id="monthHistoryTbody">
+                        <tr><td colspan="4" class="loading">Click "Monthly History" or switch to this tab to load data.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ Quarterly History View ══ -->
+    <div class="tab-content" id="quarterHistoryView">
+        <div class="filter-section mb-3">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <div>
+                    <label class="form-label mb-1">Group by</label>
+                    <select class="form-select" id="quarterHistoryGroupBy" style="width:auto;" onchange="loadQuarterlyHistory()">
+                        <option value="site">Site-wise</option>
+                        <option value="opco">OPCO-wise</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label mb-1">Search</label>
+                    <input type="text" class="form-control" id="quarterHistorySearch" style="width:220px;"
+                           placeholder="Filter by name/ID..." onkeyup="filterQuarterHistoryTable()">
+                </div>
+                <div style="align-self:flex-end;">
+                    <small id="quarterHistoryInfo" style="color:#666;"></small>
+                </div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <h5 class="mb-3" id="quarterHistoryChartTitle">Quarter-wise Uptime Trend (Top 10)</h5>
+            <div style="position:relative;height:350px;width:100%;"><canvas id="quarterHistoryChart"></canvas></div>
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>Quarterly Uptime — All Periods Since Installation</h3></div>
+            <div style="overflow-x:auto;">
+                <table class="data-table" id="quarterHistoryTable">
+                    <thead id="quarterHistoryThead"></thead>
+                    <tbody id="quarterHistoryTbody">
+                        <tr><td colspan="4" class="loading">Click "Quarterly History" or switch to this tab to load data.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let circleChartInstance, opcoChartInstance, slaCompliancePieInstance;
+    let causeTypePieInstance, downtimeByCategoryInstance, preparednessChartInstance;
+    let monthHistoryChartInstance, quarterHistoryChartInstance;
+    let currentTab = 'circleView';
+
+    // Raw data stores for filtering
+    let _monthHistoryRaw  = null;  // {data, months, groupby}
+    let _quarterHistoryRaw = null; // {data, quarters, groupby}
+
+    /* ═══════════════════════════════════════════════
+       TAB SWITCHING
+    ═══════════════════════════════════════════════ */
+    document.querySelectorAll('.tab-trigger').forEach(btn => {
+        btn.addEventListener('click', function () {
+            switchToTab(this.dataset.tab);
+        });
+    });
+
+    function switchToTab(tabName) {
+        document.querySelectorAll('.tab-trigger').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        const trigger = document.querySelector(`.tab-trigger[data-tab="${tabName}"]`);
+        if (trigger) trigger.classList.add('active');
+        const content = document.getElementById(tabName);
+        if (content) content.classList.add('active');
+        currentTab = tabName;
+
+        // Lazy-load history tabs on first visit
+        if (tabName === 'preparednessView') loadSeasonalPreparedness();
+        if (tabName === 'monthHistoryView'  && !_monthHistoryRaw)  loadMonthlyHistory();
+        if (tabName === 'quarterHistoryView' && !_quarterHistoryRaw) loadQuarterlyHistory();
+
+        const url = new URL(window.location);
+        url.searchParams.set('tab', currentTab);
+        window.history.replaceState({}, '', url);
+    }
+
+    /* ═══════════════════════════════════════════════
+       INIT
+    ═══════════════════════════════════════════════ */
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const tabParam  = urlParams.get('tab');
+        switchToTab((tabParam && document.getElementById(tabParam)) ? tabParam : 'circleView');
+        loadAllData();
+    });
+
+    function loadAllData() {
+        loadSLACompliance();
+        loadCircleWiseData();
+        loadOpcoWiseData();
+        loadAttributeAnalysis();
+        loadRepeatOutages();
+        if (currentTab === 'preparednessView') loadSeasonalPreparedness();
+        // Reset history caches so they reload fresh on next visit
+        _monthHistoryRaw  = null;
+        _quarterHistoryRaw = null;
+        if (currentTab === 'monthHistoryView')  loadMonthlyHistory();
+        if (currentTab === 'quarterHistoryView') loadQuarterlyHistory();
+    }
+
+    /* ═══════════════════════════════════════════════
+       QUICK PERIOD BUTTONS
+    ═══════════════════════════════════════════════ */
+    function setQuickPeriod(period) {
+        // Deactivate all quick buttons
+        ['btnWeekly','btnMonthly','btnQuarterly'].forEach(id => {
+            document.getElementById(id).classList.remove('btn-quick-active');
+        });
+
+        const today = new Date();
+        let startDate, endDate;
+
+        if (period === 'weekly') {
+            // Last 7 days = yesterday back 6 more days (excludes today)
+            const yesterday = new Date(today);
+            yesterday.setDate(today.getDate() - 1);
+            const weekAgo = new Date(today);
+            weekAgo.setDate(today.getDate() - 7);
+            startDate = fmtDate(weekAgo);
+            endDate   = fmtDate(yesterday);
+            document.getElementById('btnWeekly').classList.add('btn-quick-active');
+
+        } else if (period === 'monthly') {
+            // Previous complete calendar month
+            const firstOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastOfPrevMonth  = new Date(firstOfThisMonth - 1);
+            const firstOfPrevMonth = new Date(lastOfPrevMonth.getFullYear(), lastOfPrevMonth.getMonth(), 1);
+            startDate = fmtDate(firstOfPrevMonth);
+            endDate   = fmtDate(lastOfPrevMonth);
+            document.getElementById('btnMonthly').classList.add('btn-quick-active');
+
+        } else if (period === 'quarterly') {
+            // Previous complete calendar quarter
+            const currentQtr = Math.floor(today.getMonth() / 3); // 0-based
+            let prevQtrYear  = today.getFullYear();
+            let prevQtr      = currentQtr - 1;
+            if (prevQtr < 0) { prevQtr = 3; prevQtrYear--; }
+            const qtrStartMonth = prevQtr * 3;       // 0-based month
+            const qtrEndMonth   = qtrStartMonth + 2; // 0-based month
+            const qStart = new Date(prevQtrYear, qtrStartMonth, 1);
+            const qEnd   = new Date(prevQtrYear, qtrEndMonth + 1, 0); // last day
+            startDate = fmtDate(qStart);
+            endDate   = fmtDate(qEnd);
+            document.getElementById('btnQuarterly').classList.add('btn-quick-active');
+        }
+
+        document.getElementById('startDate').value = startDate;
+        document.getElementById('endDate').value   = endDate;
+        loadAllData();
+    }
+
+    function fmtDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+
+    /* ═══════════════════════════════════════════════
+       FILTER PARAMS
+    ═══════════════════════════════════════════════ */
+    function getFilterParams() {
+        const startDate = document.getElementById('startDate').value;
+        const endDate   = document.getElementById('endDate').value;
+        const saved     = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+
+        let params = `start_date=${startDate}&end_date=${endDate}`;
+
+        const keys = [
+            'state_id','district_id','cluster_id','site_id','site_name',
+            'global_id','operator_id','site_status','site_category',
+            'site_sub_category','customer_site_id','technician_id',
+            'tenant_id','site_type','site_on','imei'
+        ];
+        keys.forEach(k => {
+            if (saved[k]) params += `&${k}=${k === 'site_name' ? encodeURIComponent(saved[k]) : saved[k]}`;
+        });
+
+        return params;
+    }
+
+    function getPersistentFilterParams() {
+        // Only persistent filters — no start/end date (history APIs don't use date range)
+        const saved = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+        let params = '';
+        const keys = [
+            'state_id','district_id','cluster_id','site_id','site_name',
+            'global_id','operator_id','site_status','site_category',
+            'site_sub_category','customer_site_id','technician_id',
+            'tenant_id','site_type','site_on','imei'
+        ];
+        keys.forEach(k => {
+            if (saved[k]) params += `&${k}=${k === 'site_name' ? encodeURIComponent(saved[k]) : saved[k]}`;
+        });
+        return params;
+    }
+
+    /* ═══════════════════════════════════════════════
+       applyFilters
+    ═══════════════════════════════════════════════ */
+    function applyFilters() {
+        const start = document.getElementById('startDate').value;
+        const end   = document.getElementById('endDate').value;
+        if (!start || !end) { alert('Please select both start and end dates.'); return; }
+        if (start > end)    { alert('Start date cannot be after end date.'); return; }
+        // Clear quick-period highlights when user manually applies
+        ['btnWeekly','btnMonthly','btnQuarterly'].forEach(id => {
+            document.getElementById(id).classList.remove('btn-quick-active');
+        });
+        loadAllData();
+    }
+
+    /* ═══════════════════════════════════════════════
+       VIEW SITE DETAILS
+    ═══════════════════════════════════════════════ */
+    function viewSiteDetails(circleId) {
+        const startDate = document.getElementById('startDate').value;
+        const endDate   = document.getElementById('endDate').value;
+        window.location.href = `/uptime-details/?start_date=${startDate}&end_date=${endDate}&circle_id=${circleId}`;
+    }
+
+    /* ═══════════════════════════════════════════════
+       STANDARD API CALLS (unchanged logic)
+    ═══════════════════════════════════════════════ */
+    async function loadSLACompliance() {
+        try {
+            const r = await fetch(`/api/uptime-sla/sla-compliance/?${getFilterParams()}`);
+            const result = await r.json();
+            if (result.status === 'success') {
+                document.getElementById('slaCompliance').textContent    = result.data.compliance_percent + '%';
+                document.getElementById('totalSites').textContent       = result.data.total_sites;
+                document.getElementById('totalSitesCount').textContent  = result.data.total_sites;
+                document.getElementById('sitesMeetingSLA').textContent  = result.data.sites_meeting_sla;
+                document.getElementById('sitesFailingSLA').textContent  = result.data.sites_failing_sla;
+            }
+        } catch (e) { console.error('SLA compliance error:', e); }
+    }
+
+    async function loadCircleWiseData() {
+        try {
+            const r = await fetch(`/api/uptime-sla/circle-wise/?${getFilterParams()}`);
+            const result = await r.json();
+            if (result.status === 'success') {
+                renderCircleTable(result.data);
+                renderCircleChart(result.data);
+                renderSLACompliancePie(result.data);
+            }
+        } catch (e) { console.error('Circle data error:', e); }
+    }
+
+    async function loadOpcoWiseData() {
+        try {
+            const r = await fetch(`/api/uptime-sla/opco-wise/?${getFilterParams()}`);
+            const result = await r.json();
+            if (result.status === 'success') { renderOpcoTable(result.data); renderOpcoChart(result.data); }
+        } catch (e) { console.error('OPCO data error:', e); }
+    }
+
+    async function loadAttributeAnalysis() {
+        try {
+            const r = await fetch(`/api/uptime-sla/attribute-wise/?${getFilterParams()}`);
+            const result = await r.json();
+            if (result.status === 'success') {
+                renderAttributeTable(result.data);
+                renderCauseTypePie(result.data);
+                renderDowntimeByCategory(result.data);
+            }
+        } catch (e) { console.error('Attribute error:', e); }
+    }
+
+    async function loadRepeatOutages() {
+        const threshold = document.getElementById('repeatThreshold').value;
+        try {
+            const r = await fetch(`/api/uptime-sla/repeat-outages/?${getFilterParams()}&threshold=${threshold}`);
+            const result = await r.json();
+            if (result.status === 'success') renderRepeatTable(result.data);
+        } catch (e) { console.error('Repeat outages error:', e); }
+    }
+
+    async function loadSeasonalPreparedness() {
+        const season = document.getElementById('seasonFilter').value || 'Summer';
+        try {
+            const r = await fetch(`/api/uptime-sla/seasonal-preparedness/?season=${season}&${getFilterParams()}`);
+            const result = await r.json();
+            if (result.status === 'success') {
+                renderPreparednessTable(result.data);
+                renderPreparednessChart(result.data);
+            }
+        } catch (e) { console.error('Preparedness error:', e); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       MONTHLY HISTORY API + RENDER
+    ═══════════════════════════════════════════════ */
+    async function loadMonthlyHistory() {
+        _monthHistoryRaw = null;
+        const groupby = document.getElementById('monthHistoryGroupBy').value;
+        document.getElementById('monthHistoryTbody').innerHTML =
+            '<tr><td colspan="4" class="loading"><i class="ri-loader-4-line"></i> Loading monthly history — this may take a moment...</td></tr>';
+        document.getElementById('monthHistoryInfo').textContent = '';
+
+        try {
+            const fp = getPersistentFilterParams();
+            const r  = await fetch(`/api/uptime-sla/monthly-history/?groupby=${groupby}${fp}`);
+            const result = await r.json();
+            if (result.status === 'success') {
+                _monthHistoryRaw = result;
+                renderMonthHistoryTable(result);
+                renderMonthHistoryChart(result);
+                document.getElementById('monthHistoryInfo').textContent =
+                    `${result.data.length} ${groupby === 'opco' ? 'OPCOs' : 'sites'} · ${result.months.length} months`;
+            } else {
+                document.getElementById('monthHistoryTbody').innerHTML =
+                    `<tr><td colspan="4" class="loading">Error: ${result.message}</td></tr>`;
+            }
+        } catch (e) {
+            console.error('Monthly history error:', e);
+            document.getElementById('monthHistoryTbody').innerHTML =
+                '<tr><td colspan="4" class="loading">Failed to load monthly history.</td></tr>';
+        }
+    }
+
+    function renderMonthHistoryTable(result) {
+        const { data, months, groupby } = result;
+        const thead = document.getElementById('monthHistoryThead');
+        const tbody = document.getElementById('monthHistoryTbody');
+
+        if (!data.length || !months.length) {
+            thead.innerHTML = '';
+            tbody.innerHTML = '<tr><td colspan="4" class="loading">No data available.</td></tr>';
+            return;
+        }
+
+        // Header: Name col + one col per month
+        const nameCol = groupby === 'opco' ? 'OPCO' : 'Site';
+        let headHtml = `<tr><th>${nameCol}</th>`;
+        if (groupby === 'site') headHtml += '<th>Circle</th>';
+        months.forEach(m => headHtml += `<th style="white-space:nowrap;">${m}</th>`);
+        headHtml += '</tr>';
+        thead.innerHTML = headHtml;
+
+        // Rows
+        let rowsHtml = '';
+        data.forEach(row => {
+            const name = groupby === 'opco'
+                ? (row.opco_name || '—')
+                : `${row.site_id || ''} — ${row.site_name || ''}`;
+            rowsHtml += `<tr data-search="${name.toLowerCase()}">`;
+            rowsHtml += `<td style="white-space:nowrap;font-weight:500;">${name}</td>`;
+            if (groupby === 'site') rowsHtml += `<td>${row.circle || '—'}</td>`;
+
+            const periods = groupby === 'opco' ? row.monthly : row.monthly;
+            periods.forEach(p => {
+                if (p.uptime_percent === null || p.uptime_percent === undefined) {
+                    rowsHtml += `<td class="uptime-cell-na">N/A</td>`;
+                } else {
+                    const cls = p.uptime_percent >= 99.5 ? 'uptime-cell-good'
+                              : p.uptime_percent >= 98   ? 'uptime-cell-warning'
+                              :                            'uptime-cell-bad';
+                    rowsHtml += `<td class="${cls}">${p.uptime_percent}%</td>`;
+                }
+            });
+            rowsHtml += '</tr>';
+        });
+        tbody.innerHTML = rowsHtml;
+    }
+
+    function filterMonthHistoryTable() {
+        if (!_monthHistoryRaw) return;
+        const term = document.getElementById('monthHistorySearch').value.toLowerCase().trim();
+        document.querySelectorAll('#monthHistoryTbody tr').forEach(tr => {
+            const search = tr.getAttribute('data-search') || '';
+            tr.style.display = (!term || search.includes(term)) ? '' : 'none';
+        });
+    }
+
+    function renderMonthHistoryChart(result) {
+        const { data, months, groupby } = result;
+        const ctx = document.getElementById('monthHistoryChart').getContext('2d');
+        if (monthHistoryChartInstance) monthHistoryChartInstance.destroy();
+
+        if (!data.length || !months.length) return;
+
+        // Show top 10 by average uptime (or all if ≤10)
+        const ranked = data.map(row => {
+            const vals = (groupby === 'opco' ? row.monthly : row.monthly)
+                .map(p => p.uptime_percent).filter(v => v !== null && v !== undefined);
+            const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+            return { row, avg };
+        }).sort((a,b) => b.avg - a.avg).slice(0, 10);
+
+        const colors = [
+            '#01497C','#2A6F97','#61A5C2','#89C2D9','#013A63',
+            '#012A4A','#4a90d9','#7eb9d4','#1a5276','#85c1e9'
+        ];
+
+        const datasets = ranked.map(({ row }, i) => {
+            const name = groupby === 'opco' ? row.opco_name : (row.site_id + ' — ' + row.site_name);
+            const vals = (groupby === 'opco' ? row.monthly : row.monthly)
+                .map(p => (p.uptime_percent !== null && p.uptime_percent !== undefined) ? p.uptime_percent : null);
+            return {
+                label: name || '—',
+                data: vals,
+                borderColor: colors[i % colors.length],
+                backgroundColor: colors[i % colors.length] + '22',
+                borderWidth: 2,
+                pointRadius: 3,
+                tension: 0.3,
+                spanGaps: true,
+            };
+        });
+
+        monthHistoryChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: months, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: false, min: 90, max: 100, ticks: { callback: v => v + '%' } },
+                    x: { ticks: { maxRotation: 45 } }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(2) + '%' : 'N/A'}` } }
+                }
+            }
+        });
+
+        const label = groupby === 'opco' ? 'OPCO-wise' : 'Site-wise';
+        document.getElementById('monthHistoryChartTitle').textContent =
+            `${label} Monthly Uptime Trend (Top ${ranked.length})`;
+    }
+
+    /* ═══════════════════════════════════════════════
+       QUARTERLY HISTORY API + RENDER
+    ═══════════════════════════════════════════════ */
+    async function loadQuarterlyHistory() {
+        _quarterHistoryRaw = null;
+        const groupby = document.getElementById('quarterHistoryGroupBy').value;
+        document.getElementById('quarterHistoryTbody').innerHTML =
+            '<tr><td colspan="4" class="loading"><i class="ri-loader-4-line"></i> Loading quarterly history — this may take a moment...</td></tr>';
+        document.getElementById('quarterHistoryInfo').textContent = '';
+
+        try {
+            const fp = getPersistentFilterParams();
+            const r  = await fetch(`/api/uptime-sla/quarterly-history/?groupby=${groupby}${fp}`);
+            const result = await r.json();
+            if (result.status === 'success') {
+                _quarterHistoryRaw = result;
+                renderQuarterHistoryTable(result);
+                renderQuarterHistoryChart(result);
+                document.getElementById('quarterHistoryInfo').textContent =
+                    `${result.data.length} ${groupby === 'opco' ? 'OPCOs' : 'sites'} · ${result.quarters.length} quarters`;
+            } else {
+                document.getElementById('quarterHistoryTbody').innerHTML =
+                    `<tr><td colspan="4" class="loading">Error: ${result.message}</td></tr>`;
+            }
+        } catch (e) {
+            console.error('Quarterly history error:', e);
+            document.getElementById('quarterHistoryTbody').innerHTML =
+                '<tr><td colspan="4" class="loading">Failed to load quarterly history.</td></tr>';
+        }
+    }
+
+    function renderQuarterHistoryTable(result) {
+        const { data, quarters, groupby } = result;
+        const thead = document.getElementById('quarterHistoryThead');
+        const tbody = document.getElementById('quarterHistoryTbody');
+
+        if (!data.length || !quarters.length) {
+            thead.innerHTML = '';
+            tbody.innerHTML = '<tr><td colspan="4" class="loading">No data available.</td></tr>';
+            return;
+        }
+
+        const nameCol = groupby === 'opco' ? 'OPCO' : 'Site';
+        let headHtml = `<tr><th>${nameCol}</th>`;
+        if (groupby === 'site') headHtml += '<th>Circle</th>';
+        quarters.forEach(q => headHtml += `<th style="white-space:nowrap;">${q}</th>`);
+        headHtml += '</tr>';
+        thead.innerHTML = headHtml;
+
+        let rowsHtml = '';
+        data.forEach(row => {
+            const name = groupby === 'opco'
+                ? (row.opco_name || '—')
+                : `${row.site_id || ''} — ${row.site_name || ''}`;
+            rowsHtml += `<tr data-search="${name.toLowerCase()}">`;
+            rowsHtml += `<td style="white-space:nowrap;font-weight:500;">${name}</td>`;
+            if (groupby === 'site') rowsHtml += `<td>${row.circle || '—'}</td>`;
+
+            const periods = groupby === 'opco' ? row.quarterly : row.quarterly;
+            periods.forEach(p => {
+                if (p.uptime_percent === null || p.uptime_percent === undefined) {
+                    rowsHtml += `<td class="uptime-cell-na">N/A</td>`;
+                } else {
+                    const cls = p.uptime_percent >= 99.5 ? 'uptime-cell-good'
+                              : p.uptime_percent >= 98   ? 'uptime-cell-warning'
+                              :                            'uptime-cell-bad';
+                    rowsHtml += `<td class="${cls}">${p.uptime_percent}%</td>`;
+                }
+            });
+            rowsHtml += '</tr>';
+        });
+        tbody.innerHTML = rowsHtml;
+    }
+
+    function filterQuarterHistoryTable() {
+        if (!_quarterHistoryRaw) return;
+        const term = document.getElementById('quarterHistorySearch').value.toLowerCase().trim();
+        document.querySelectorAll('#quarterHistoryTbody tr').forEach(tr => {
+            const search = tr.getAttribute('data-search') || '';
+            tr.style.display = (!term || search.includes(term)) ? '' : 'none';
+        });
+    }
+
+    function renderQuarterHistoryChart(result) {
+        const { data, quarters, groupby } = result;
+        const ctx = document.getElementById('quarterHistoryChart').getContext('2d');
+        if (quarterHistoryChartInstance) quarterHistoryChartInstance.destroy();
+
+        if (!data.length || !quarters.length) return;
+
+        const ranked = data.map(row => {
+            const vals = (groupby === 'opco' ? row.quarterly : row.quarterly)
+                .map(p => p.uptime_percent).filter(v => v !== null && v !== undefined);
+            const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+            return { row, avg };
+        }).sort((a,b) => b.avg - a.avg).slice(0, 10);
+
+        const colors = [
+            '#01497C','#2A6F97','#61A5C2','#89C2D9','#013A63',
+            '#012A4A','#4a90d9','#7eb9d4','#1a5276','#85c1e9'
+        ];
+
+        const datasets = ranked.map(({ row }, i) => {
+            const name = groupby === 'opco' ? row.opco_name : (row.site_id + ' — ' + row.site_name);
+            const vals = (groupby === 'opco' ? row.quarterly : row.quarterly)
+                .map(p => (p.uptime_percent !== null && p.uptime_percent !== undefined) ? p.uptime_percent : null);
+            return {
+                label: name || '—',
+                data: vals,
+                borderColor: colors[i % colors.length],
+                backgroundColor: colors[i % colors.length] + '22',
+                borderWidth: 2,
+                pointRadius: 4,
+                tension: 0.3,
+                spanGaps: true,
+            };
+        });
+
+        quarterHistoryChartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: quarters, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: false, min: 90, max: 100, ticks: { callback: v => v + '%' } },
+                    x: { ticks: { maxRotation: 30 } }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y !== null ? ctx.parsed.y.toFixed(2) + '%' : 'N/A'}` } }
+                }
+            }
+        });
+
+        const label = groupby === 'opco' ? 'OPCO-wise' : 'Site-wise';
+        document.getElementById('quarterHistoryChartTitle').textContent =
+            `${label} Quarterly Uptime Trend (Top ${ranked.length})`;
+    }
+
+    /* ═══════════════════════════════════════════════
+       EXISTING RENDER FUNCTIONS (unchanged)
+    ═══════════════════════════════════════════════ */
+    function renderCircleTable(data) {
+        const tbody = document.getElementById('circleTableBody');
+        tbody.innerHTML = '';
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" class="loading">No data found</td></tr>'; return; }
+        data.forEach(circle => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${circle.circle_name}</td>
+                    <td>${circle.total_sites}</td>
+                    <td>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill" style="width:${Math.min(circle.uptime_percent,100)}%"></div>
+                        </div>
+                        <small>${circle.uptime_percent}%</small>
+                    </td>
+                    <td>${circle.sla_target}%</td>
+                    <td>${circle.downtime_hours}</td>
+                    <td><span class="status-badge ${circle.sla_met ? 'badge-sla-met' : 'badge-sla-failed'}">${circle.sla_met ? 'Met' : 'Failed'}</span></td>
+                    <td><button class="btn btn-sm" onclick="viewSiteDetails(${circle.state_id})">View Sites</button></td>
+                </tr>`;
+        });
+    }
+
+    function renderCircleChart(data) {
+        const ctx = document.getElementById('circleUptimeChart').getContext('2d');
+        if (circleChartInstance) circleChartInstance.destroy();
+        circleChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.map(d => d.circle_name),
+                datasets: [{
+                    label: 'Uptime %',
+                    data: data.map(d => d.uptime_percent),
+                    backgroundColor: data.map(d => d.sla_met ? 'rgba(42,111,151,0.7)' : 'rgba(1,58,99,0.7)'),
+                    borderColor:     data.map(d => d.sla_met ? '#2A6F97' : '#013A63'),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => 'Uptime: ' + ctx.parsed.y.toFixed(2) + '%' } } }
+            }
+        });
+    }
+
+    function renderSLACompliancePie(data) {
+        const ctx = document.getElementById('slaCompliancePie').getContext('2d');
+        if (slaCompliancePieInstance) slaCompliancePieInstance.destroy();
+        const metCount    = data.filter(d => d.sla_met).length;
+        const failedCount = data.length - metCount;
+        slaCompliancePieInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: { labels: ['SLA Met', 'SLA Failed'], datasets: [{ data: [metCount, failedCount], backgroundColor: ['rgba(42,111,151,0.7)', 'rgba(1,58,99,0.7)'], borderColor: ['#2A6F97', '#013A63'], borderWidth: 2 }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    function renderOpcoTable(data) {
+        const tbody = document.getElementById('opcoTableBody');
+        tbody.innerHTML = '';
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="4" class="loading">No data found</td></tr>'; return; }
+        data.forEach(opco => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${opco.opco_name || '—'}</td>
+                    <td>${opco.total_sites}</td>
+                    <td>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill" style="width:${Math.min(opco.uptime_percent,100)}%"></div>
+                        </div>
+                        <small>${opco.uptime_percent}%</small>
+                    </td>
+                    <td>${opco.downtime_hours}</td>
+                </tr>`;
+        });
+    }
+
+    function renderOpcoChart(data) {
+        const ctx = document.getElementById('opcoUptimeChart').getContext('2d');
+        if (opcoChartInstance) opcoChartInstance.destroy();
+        opcoChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: data.map(d => d.opco_name || '—'), datasets: [{ label: 'Uptime %', data: data.map(d => d.uptime_percent), backgroundColor: 'rgba(97,165,194,0.7)', borderColor: '#61A5C2', borderWidth: 1 }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+    }
+
+    function renderAttributeTable(data) {
+        const tbody = document.getElementById('attributeTableBody');
+        tbody.innerHTML = '';
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="4" class="loading">No data found</td></tr>'; return; }
+        data.forEach(cause => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${cause.cause_type || 'Unknown'}</td>
+                    <td>${cause.description || '—'}</td>
+                    <td>${cause.outage_count}</td>
+                    <td>${cause.downtime_hours}</td>
+                </tr>`;
+        });
+    }
+
+    function renderCauseTypePie(data) {
+        const ctx = document.getElementById('causeTypePie').getContext('2d');
+        if (causeTypePieInstance) causeTypePieInstance.destroy();
+        causeTypePieInstance = new Chart(ctx, {
+            type: 'pie',
+            data: { labels: data.map(d => d.cause_type || 'Unknown'), datasets: [{ data: data.map(d => d.outage_count), backgroundColor: ['rgba(1,73,124,0.7)','rgba(42,111,151,0.7)','rgba(97,165,194,0.7)','rgba(137,194,217,0.7)','rgba(1,58,99,0.7)','rgba(1,42,74,0.7)'] }] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    function renderDowntimeByCategory(data) {
+        const ctx = document.getElementById('downtimeByCategory').getContext('2d');
+        if (downtimeByCategoryInstance) downtimeByCategoryInstance.destroy();
+        downtimeByCategoryInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: data.map(d => d.cause_type || 'Unknown'), datasets: [{ label: 'Downtime (hrs)', data: data.map(d => d.downtime_hours), backgroundColor: 'rgba(1,58,99,0.7)', borderColor: '#013A63', borderWidth: 1 }] },
+            options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y' }
+        });
+    }
+
+    function renderRepeatTable(data) {
+        const tbody = document.getElementById('repeatTableBody');
+        tbody.innerHTML = '';
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="5" class="loading">No repeat outages found</td></tr>'; return; }
+        data.forEach(site => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${site.site_id}</td>
+                    <td>${site.site_name}</td>
+                    <td>${site.circle || '—'}</td>
+                    <td><span class="status-badge status-critical">${site.outage_count}</span></td>
+                    <td>${site.downtime_hours}</td>
+                </tr>`;
+        });
+    }
+
+    function renderPreparednessTable(data) {
+        const tbody = document.getElementById('preparednessTableBody');
+        tbody.innerHTML = '';
+        if (!data.length) { tbody.innerHTML = '<tr><td colspan="7" class="loading">No preparedness data found</td></tr>'; return; }
+        data.forEach(site => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${site.site_id}</td>
+                    <td>${site.site_name}</td>
+                    <td>${site.state_name || '—'}</td>
+                    <td>${site.total_checks}</td>
+                    <td>${site.completed_checks}</td>
+                    <td>
+                        <div class="progress-bar-custom">
+                            <div class="progress-fill" style="width:${site.completion_percent}%"></div>
+                        </div>
+                        <small>${site.completion_percent}%</small>
+                    </td>
+                    <td><button class="btn btn-sm btn-info" onclick="viewPreparednessDetails('${site.site_id}')">View Checklist</button></td>
+                </tr>`;
+        });
+    }
+
+    function renderPreparednessChart(data) {
+        const ctx = document.getElementById('preparednessChart').getContext('2d');
+        if (preparednessChartInstance) preparednessChartInstance.destroy();
+        preparednessChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: data.map(d => d.site_id), datasets: [{ label: 'Completion %', data: data.map(d => d.completion_percent), backgroundColor: data.map(d => d.completion_percent === 100 ? 'rgba(42,111,151,0.7)' : 'rgba(97,165,194,0.7)'), borderColor: data.map(d => d.completion_percent === 100 ? '#2A6F97' : '#61A5C2'), borderWidth: 1 }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+    }
+
+    function viewPreparednessDetails(siteId) {
+        alert('Detailed checklist for site: ' + siteId);
+    }
+
+    /* ═══════════════════════════════════════════════
+       AUTO-REFRESH (5 min)
+    ═══════════════════════════════════════════════ */
+    setInterval(() => {
+        loadSLACompliance();
+        switch (currentTab) {
+            case 'circleView':         loadCircleWiseData();    break;
+            case 'opcoView':           loadOpcoWiseData();      break;
+            case 'attributeView':      loadAttributeAnalysis(); break;
+            case 'repeatView':         loadRepeatOutages();     break;
+            case 'preparednessView':   loadSeasonalPreparedness(); break;
+            // History tabs don't auto-refresh (they're heavy queries)
+        }
+    }, 300000);
+
+    /* ═══════════════════════════════════════════════
+       LISTEN FOR GLOBAL FILTER CHANGES
+    ═══════════════════════════════════════════════ */
+    document.addEventListener('filtersChanged', function (event) {
+        console.log('🔄 Global filters changed, reloading...', event.detail);
+        _monthHistoryRaw  = null;
+        _quarterHistoryRaw = null;
+        loadAllData();
+    });
+</script>
+{% endblock body %}

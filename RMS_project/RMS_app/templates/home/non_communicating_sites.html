@@ -1,0 +1,532 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+<script>
+  const isDarkMode = localStorage.getItem('darkMode') === 'true';
+  if (isDarkMode) {
+    document.documentElement.classList.add('dark-mode');
+    document.body.classList.add('dark-mode');
+  }
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.min.css"/>
+
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #f9fafc;
+    --card-dark: #1a2332;
+    --primary-color: #3f51b5;
+    --primary-dark: #303f9f;
+    --danger-color: #e53935;
+    --warning-color: #fb8c00;
+    --text-color: #2c3e50;
+    --text-muted: #7f8c8d;
+    --border-light: #dde6f0;
+    --border-dark: #364665;
+    --card-text-dark: #fff;
+    --card-text-light: #000;
+    --shadow-light: 0 4px 12px rgba(63, 81, 181, 0.3);
+  }
+  body {
+    background: var(--background-light);
+    margin: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--text-color);
+  }
+  body.dark-mode { background: var(--background-dark); }
+  .main-content {
+    margin-left: 72px;
+    margin-top: 1px;
+    width: 100%;
+    max-width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    background: var(--background-light);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+  .sidebar:hover ~ .main-content { margin-left: 260px; max-width: calc(100vw - 260px); }
+  .dark-mode .main-content { background: var(--background-dark); color: var(--card-text-dark); }
+
+  .loading-overlay {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(255,255,255,.95);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999; opacity: 1; transition: opacity 0.3s ease;
+  }
+  .dark-mode .loading-overlay { background: rgba(20,31,52,.95); }
+  .loading-overlay.hidden { opacity: 0; pointer-events: none; display: none; }
+  .loading-spinner {
+    width: 50px; height: 50px;
+    border: 4px solid #e4e8ef;
+    border-top-color: #89C2D9;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  .dark-mode .loading-spinner { border-color: #364665; border-top-color: #89C2D9; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { margin-top: 20px; font-size: 16px; font-weight: 500; color: var(--text-color); }
+  .dark-mode .loading-text { color: var(--card-text-dark); }
+  .main-content.loading { opacity: 0; }
+  .main-content { transition: opacity 0.3s ease; }
+
+  .ribbon {
+    background: var(--card-light); color: var(--card-text-light);
+    padding: 16px 24px; border-radius: 8px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid var(--border-light); box-shadow: var(--shadow-light);
+    flex-wrap: wrap; gap: 10px;
+  }
+  .dark-mode .ribbon {
+    background: var(--card-dark); color: var(--card-text-dark);
+    border: 1px solid var(--border-dark);
+  }
+  .ribbon h3 { margin: 0; font-weight: 700; font-size: 1.35rem; }
+  .ribbon .count { font-size: 2.25rem; font-weight: 700; white-space: nowrap; }
+
+  .site-card {
+    background: var(--card-light); border-radius: 12px; padding: 22px;
+    margin-bottom: 16px; box-shadow: 0 2px 8px rgba(31,43,68,.12);
+    border-left: 6px solid #A9D6E5; transition: all 0.3s ease;
+    border: 1px solid var(--border-light);
+  }
+  .dark-mode .site-card { background: var(--card-dark); color: var(--card-text-dark); border: 1px solid var(--border-dark); }
+  .site-card:hover { box-shadow: 0 6px 20px rgba(31,43,68,.25); transform: translateX(5px); }
+  .site-card.critical-offline { border-left-color: var(--danger-color); background: #fff1f0; color: var(--danger-color); }
+
+  .offline-badge {
+    display: inline-block; padding: 6px 14px; border-radius: 20px;
+    font-weight: 700; font-size: 1.1rem;
+    background: #61A5C2; color: #fff; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(63,81,181,.3);
+  }
+  .dark-mode .offline-badge { background: #fff; color: #000; }
+  .offline-critical { background: #61A5C2; box-shadow: 0 2px 8px rgba(229,57,53,.3); }
+  .dark-mode .offline-critical { background: #fff; }
+  .offline-warning  { background: #61A5C2; box-shadow: 0 2px 8px rgba(251,140,0,.3); }
+  .dark-mode .offline-warning  { background: #fff; }
+
+  .days-offline {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-radius: 10px; font-weight: 700;
+    margin-top: 12px; white-space: nowrap;
+    background-color: #f9f9f9; color: var(--text-color);
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .days-1 { background: #fff8e1; color: #a57c00; }
+  .days-3 { background: #ffe5e5; color: #c62828; }
+  .days-7 { background: #dcdcdc; color: #555; }
+
+  .site-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 12px; flex-wrap: wrap; gap: 10px;
+  }
+  .site-header > div { flex: 1 1 auto; min-width: 200px; }
+  .site-info {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px; margin-top: 12px;
+  }
+  .info-item { font-size: .95rem; color: #4a4a4a; word-break: break-word; }
+  .dark-mode .info-item { color: gray; }
+  .info-label { font-weight: 700; color: #000; margin-right: 8px; }
+  .dark-mode .info-label { color: #fff; }
+
+  .api-error-banner {
+    background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b;
+    border-radius: 8px; padding: 14px 20px; margin-bottom: 20px;
+    display: none; font-weight: 500;
+  }
+  .dark-mode .api-error-banner { background: #7f1d1d; border-color: #f87171; color: #fca5a5; }
+
+  @media (max-width:1100px) {
+    .main-content { margin-left:72px; max-width:calc(100vw - 72px); }
+    .ribbon .count { font-size:1.7rem; }
+    .site-card { padding:18px; }
+    .offline-badge { font-size:1rem; padding:5px 10px; }
+    .site-info { grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); }
+    .info-item { font-size:.9rem; }
+    .days-offline { font-size:.95rem; padding:8px 14px; }
+  }
+  @media (max-width:700px) {
+    .main-content,.sidebar:hover ~ .main-content { margin-left:0!important; max-width:100%!important; }
+    .ribbon { flex-direction:column; align-items:flex-start; gap:10px; padding:12px 16px; }
+    .ribbon .count { font-size:1.4rem; }
+    .site-card { padding:16px; }
+    .offline-badge { font-size:.9rem; padding:5px 10px; white-space:normal; }
+    .site-header { flex-direction:column; gap:6px; align-items:flex-start; }
+    .site-header > div { min-width:100%; }
+    .site-info { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
+    .days-offline { font-size:.9rem; padding:6px 12px; }
+  }
+  @media (max-width:500px) {
+    .main-content { margin-left:0!important; max-width:100%!important; padding:12px 12px 20px; }
+    .ribbon { padding:10px 12px; }
+    .ribbon .count { font-size:1.2rem; }
+    .site-card { padding:12px; margin-bottom:12px; }
+    .offline-badge { font-size:.85rem; padding:4px 8px; white-space:normal; display:inline-block; max-width:100%; word-break:break-word; }
+    .site-header { gap:4px; }
+    .site-header > div { min-width:100%; }
+    .site-info { grid-template-columns:1fr; gap:8px; }
+    .info-item { font-size:.85rem; }
+    .days-offline { font-size:.85rem; padding:4px 10px; white-space:normal; max-width:100%; word-break:break-word; }
+  }
+</style>
+
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Loading data...</div>
+</div>
+
+<main class="main-content loading" id="mainContent">
+  {% include "filters/filters.html" %}
+
+  <div class="api-error-banner" id="apiErrorBanner"></div>
+
+  <!-- Ribbon -->
+  <div class="ribbon">
+    <div>
+      <h3><i class="ri-signal-wifi-off-line"></i> Non-Communicating Sites</h3>
+      <small>Sites with no recent communication</small>
+    </div>
+    <div class="count" style="margin-left:auto;" id="ribbonCount">—</div>
+    <a id="exportBtn" href="#"
+       class="btn btn-success btn-sm d-flex align-items-center gap-2"
+       style="height:fit-content;white-space:nowrap;">
+      <i class="ri-file-excel-2-line"></i> Export Excel
+    </a>
+  </div>
+
+  <!-- Sites List -->
+  <div id="sitesList"></div>
+</main>
+
+<script>
+/* ============================================================
+   HELPERS
+============================================================ */
+function esc(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function getFilterParams() {
+  const p = new URLSearchParams();
+  const fields = {
+    state_id:    'filter-state',
+    district_id: 'filter-district',
+    cluster_id:  'filter-cluster',
+    site_id:     'filter-site-id',
+    imei:        'filter-imei',
+    site_name:   'filter-site-name',
+    global_id:   'filter-global-id',
+  };
+
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+  } catch {}
+
+  for (const [key, id] of Object.entries(fields)) {
+    const el = document.getElementById(id);
+    const val = (el && el.value) || (saved && saved[key]) || '';
+    if (val) p.set(key, val);
+  }
+
+  // Client filter lives in a hidden input with a different name/key
+  const clientEl = document.getElementById('client-ctmids-hidden');
+  const clientVal = (clientEl && clientEl.value) || (saved && saved.client_ctmids) || '';
+  if (clientVal) p.set('ctmids', clientVal);
+
+  return p;
+}
+function hideLoading() {
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').classList.add('hidden');
+    document.getElementById('mainContent').classList.remove('loading');
+  }, 300);
+}
+
+function showError(msg) {
+  const el = document.getElementById('apiErrorBanner');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+/* ============================================================
+   DAYS-OFFLINE BADGE
+============================================================ */
+function daysOfflineBadge(days) {
+  if (days == null) return '';
+  let cls;
+  if      (days === 0) cls = '';
+  else if (days <= 2)  cls = 'days-1';
+  else if (days <= 6)  cls = 'days-3';
+  else                 cls = 'days-7';
+
+  const label = days === 0 ? 'Communicated today'
+              : days === 1 ? '1 day since last communication'
+              :              `${days} days since last communication`;
+
+  return `<div><span class="days-offline ${cls}"><i class="ri-calendar-line"></i> ${label}</span></div>`;
+}
+
+/* ============================================================
+   RENDER SITES
+============================================================ */
+function renderSites(sites) {
+  const container = document.getElementById('sitesList');
+
+  if (!sites || !sites.length) {
+    container.innerHTML = `
+      <div class="alert alert-success">
+        <i class="ri-checkbox-circle-line"></i> Great! All sites are communicating properly.
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = sites.map(site => {
+    const days = Math.max(0, site.days_since_comm ?? 0);
+    const isCritical = days > 7;
+
+    const offlineBadgeCls = isCritical ? 'offline-critical'
+                          : days > 3   ? 'offline-warning' : '';
+
+    const offlineLabel = site.days_since_comm != null
+      ? (days === 0 ? 'Communicated today' : `${days} days offline`)
+      : 'Never communicated';
+
+    const lastCommDisplay = site.last_communication || 'Never';
+    const batteryDisplay  = site.battery_v != null ? `${site.battery_v} V` : 'N/A';
+
+    return `
+      <div class="site-card ${isCritical ? 'critical-offline' : ''}">
+        <div class="site-header">
+          <div>
+            <h5>${esc(site.site_name)}</h5>
+            <small class="text-muted">${esc(site.site_id)} | IMEI: ${esc(site.imei)}</small>
+          </div>
+          <span class="offline-badge ${offlineBadgeCls}">
+            <i class="ri-time-line"></i> ${offlineLabel}
+          </span>
+        </div>
+
+        <div class="site-info">
+          <div class="info-item">
+            <span class="info-label">Location:</span>
+            ${esc(site.state_name)} / ${esc(site.district_name)} / ${esc(site.cluster_name)}
+          </div>
+          <div class="info-item">
+            <span class="info-label">Global ID:</span>
+            ${esc(site.global_id)}
+          </div>
+          <div class="info-item">
+            <span class="info-label">Last Communication:</span>
+            ${esc(lastCommDisplay)}
+          </div>
+          <div class="info-item">
+            <span class="info-label">Battery Voltage:</span>
+            ${esc(batteryDisplay)}
+          </div>
+        </div>
+
+        ${daysOfflineBadge(days)}
+      </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   API FETCH
+============================================================ */
+async function fetchData() {
+  const params = getFilterParams();
+  const url    = `/api/site-communication-statuss/?${params.toString()}`;
+
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (res.status === 401) { window.location.href = '/'; return; }
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+    const data = await res.json();
+
+    document.getElementById('ribbonCount').textContent = data.total ?? '—';
+
+    renderSites(data.sites || []);
+    updateExportBtn(params);
+
+  } catch (err) {
+    showError(`Failed to load data: ${err.message}`);
+  } finally {
+    hideLoading();
+  }
+}
+
+/* ============================================================
+   EXPORT BUTTON
+============================================================ */
+function updateExportBtn(params) {
+  const btn  = document.getElementById('exportBtn');
+  const base = "{% url 'export_site_communication_excel' %}";
+  btn.setAttribute('href', params.toString() ? `${base}?${params.toString()}` : base);
+}
+
+/* ============================================================
+   FILTER FORM WIRING
+============================================================ */
+function setupFilterForm() {
+  const stateEl    = document.getElementById('filter-state');
+  const districtEl = document.getElementById('filter-district');
+  const clusterEl  = document.getElementById('filter-cluster');
+  const searchBtn  = document.querySelector('.btn-search');
+  const resetBtn   = document.querySelector('.btn-reset');
+
+  // ❌ REMOVED: stateEl 'change' listener (duplicate of filters.html's own)
+  // ❌ REMOVED: districtEl 'change' listener (duplicate of filters.html's own)
+
+  searchBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    fetchData();
+    // NOTE: saveFilters() intentionally NOT called — filters.html's own
+    // Search handler already saves the full filter object, including
+    // client_ctmids, to localStorage.
+  });
+
+  resetBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('filterForm')?.reset();
+    if (stateEl)    stateEl.value    = '';
+    if (districtEl) districtEl.innerHTML = '<option value="">Select a state first</option>';
+    if (clusterEl)  clusterEl.innerHTML  = '<option value="">Select a district first</option>';
+    localStorage.removeItem('persistentFilters');
+    fetchData();
+  });
+}
+/* ============================================================
+   PERSISTENT FILTERS
+============================================================ */
+// function saveFilters() {
+//   const g = id => document.getElementById(id);
+//   localStorage.setItem('persistentFilters', JSON.stringify({
+//     state_id:    g('filter-state')?.value    || '',
+//     district_id: g('filter-district')?.value || '',
+//     cluster_id:  g('filter-cluster')?.value  || '',
+//     site_id:     g('filter-site-id')?.value  || '',
+//     imei:        g('filter-imei')?.value      || '',
+//     site_name:   g('filter-site-name')?.value || '',
+//     global_id:   g('filter-global-id')?.value || '',
+//   }));
+// }
+
+// function restoreFilters() {
+//   const saved = JSON.parse(localStorage.getItem('persistentFilters') || '{}');
+//   const g = id => document.getElementById(id);
+
+//   if (saved.site_id)   { const el = g('filter-site-id');   if (el) el.value = saved.site_id;   }
+//   if (saved.imei)      { const el = g('filter-imei');       if (el) el.value = saved.imei;      }
+//   if (saved.site_name) { const el = g('filter-site-name'); if (el) el.value = saved.site_name; }
+//   if (saved.global_id) { const el = g('filter-global-id'); if (el) el.value = saved.global_id; }
+
+//   if (saved.state_id) {
+//     const stateEl = g('filter-state');
+//     if (stateEl) stateEl.value = saved.state_id;
+
+//     if (saved.district_id) {
+//       fetch(`/get_districts_for_filter/${saved.state_id}/`)
+//         .then(r => r.json())
+//         .then(data => {
+//           const distEl = g('filter-district');
+//           if (!distEl) return;
+//           distEl.innerHTML = '<option value="">All</option>';
+//           data.districts.sort((a,b)=>a.name.localeCompare(b.name)).forEach(d => {
+//             const o = document.createElement('option');
+//             o.value=d.id; o.textContent=d.name; distEl.appendChild(o);
+//           });
+//           distEl.value = saved.district_id;
+
+//           if (saved.cluster_id) {
+//             fetch(`/get_clusters_for_filter/${saved.district_id}/`)
+//               .then(r => r.json())
+//               .then(data2 => {
+//                 const clustEl = g('filter-cluster');
+//                 if (!clustEl) return;
+//                 clustEl.innerHTML = '<option value="">All</option>';
+//                 data2.clusters.sort((a,b)=>a.name.localeCompare(b.name)).forEach(c => {
+//                   const o = document.createElement('option');
+//                   o.value=c.id; o.textContent=c.name; clustEl.appendChild(o);
+//                 });
+//                 clustEl.value = saved.cluster_id;
+//               });
+//           }
+//         });
+//     }
+//   }
+// }
+
+/* ============================================================
+   LOADING INTERCEPT FOR INTERNAL LINKS
+============================================================ */
+function attachLoadingToLinks() {
+  document.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')
+        || href.startsWith('mailto:') || href.startsWith('tel:')
+        || href.startsWith('http://') || href.startsWith('https://')) return;
+
+    link.addEventListener('click', function () {
+      if (link.id === 'exportBtn' || link.hasAttribute('download')
+          || link.href.includes('export')) return;
+      document.getElementById('loadingOverlay').classList.remove('hidden');
+      document.getElementById('mainContent').classList.add('loading');
+    });
+  });
+}
+
+
+
+function waitForFiltersRestored(maxWaitMs = 2000) {
+  return new Promise(resolve => {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+    } catch {
+      saved = null;
+    }
+    if (!saved || (!saved.state_id && !saved.client_ctmids)) {
+      resolve();
+      return;
+    }
+    const start = Date.now();
+    (function check() {
+      const stateEl  = document.getElementById('filter-state');
+      const distEl   = document.getElementById('filter-district');
+      const clustEl  = document.getElementById('filter-cluster');
+      const clientEl = document.getElementById('client-ctmids-hidden');
+      const stateOk  = !saved.state_id      || (stateEl  && stateEl.value === saved.state_id);
+      const distOk   = !saved.district_id   || (distEl   && distEl.value === saved.district_id);
+      const clustOk  = !saved.cluster_id    || (clustEl  && clustEl.value === saved.cluster_id);
+      const clientOk = !saved.client_ctmids || (clientEl && clientEl.value === saved.client_ctmids);
+      if ((stateOk && distOk && clustOk && clientOk) || (Date.now() - start > maxWaitMs)) {
+        resolve();
+      } else {
+        setTimeout(check, 100);
+      }
+    })();
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupFilterForm();
+  attachLoadingToLinks();
+  waitForFiltersRestored().then(fetchData);
+});
+
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+  }
+  body {
+    background: inherit;
+    color: var(--card-text-light);
+    min-height: 100vh;
+    margin-right: 10px;
+    width: 100vw !important;
+  }
+  html.dark-mode {
+    background: var(--background-dark) !important;
+    color: var(--card-text-dark);
+  }
+  .main-content {
+    margin-left: 72px;
+    margin-top: 20px;
+    width: 100%;
+    max-width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    max-width: calc(100vw - 260px);
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    background: #89C2D9;
+    color: white !important;
+    padding: 10px 20px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 500;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-bottom: 25px;
+  }
+  .back-link:hover { background: #61A5C2; }
+  .header {
+    background: var(--card-light);
+    width: 100%;
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+  }
+  .dark-mode .header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+  .header h2 { color: var(--card-text-light); font-size: 24px; font-weight: 600; margin: 0; }
+  .dark-mode .header h2 { color: var(--card-text-dark); }
+  .category-badge {
+    display: inline-block;
+    background: #89C2D9;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 10px;
+  }
+  .date-range-badge {
+    display: inline-block;
+    background: #468faf;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 10px;
+    margin-left: 10px;
+  }
+  .stats-summary {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .dark-mode .stats-summary {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+  .stat-item { text-align: center; }
+  .stat-value { font-size: 32px; font-weight: 700; color: #89C2D9; margin-bottom: 5px; }
+  .stat-label { font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+  .dark-mode .stat-label { color: #999; }
+  .table-container {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--box-shadow-light);
+    overflow-x: auto;
+  }
+  .dark-mode .table-container {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+  }
+  .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  .data-table thead { background: #f1f5f9; border-bottom: 2px solid #e4e8ef; }
+  .dark-mode .data-table thead { background: #1e2a42; border-bottom: 2px solid #364665; }
+  .data-table th {
+    padding: 12px 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--card-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .dark-mode .data-table th { color: var(--card-text-dark); }
+  .data-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #e4e8ef;
+    color: var(--card-text-light);
+    font-size: 14px;
+  }
+  .dark-mode .data-table td { border-bottom: 1px solid #364665; color: var(--card-text-dark); }
+  .data-table tbody tr:hover { background: #f8fafc; }
+  .dark-mode .data-table tbody tr:hover { background: #1e2a42; }
+  .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+  .status-critical { background: #fee2e2; color: #dc2626; }
+  .export-btn {
+    background: #89C2D9;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+  .export-btn:hover { background: #61A5C2; }
+  .export-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+  /* ── Loading skeleton ── */
+  .skeleton-row td { padding: 14px 15px; }
+  .skeleton-cell {
+    height: 14px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #e4e8ef 25%, #f1f5f9 50%, #e4e8ef 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+  }
+  .dark-mode .skeleton-cell {
+    background: linear-gradient(90deg, #1e2a42 25%, #253350 50%, #1e2a42 75%);
+    background-size: 200% 100%;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* ── Error banner ── */
+  .error-banner {
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+    color: #dc2626;
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .dark-mode .error-banner { background: #3b1a1a; border-color: #7f1d1d; color: #fca5a5; }
+
+  @media (max-width: 768px) {
+    .main-content { margin-left: 0 !important; margin-top: 120px !important; padding: 16px !important; }
+    .stats-summary { flex-direction: column; }
+    .table-container { overflow-x: scroll; }
+  }
+</style>
+
+<main class="main-content">
+  <div class="flex-column">
+
+    <!-- ── Header ── -->
+    <div class="header" style="margin-top:50px;">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 id="page-title">{{ category }} - Site Details</h2>
+          <span class="category-badge" id="badge-count">
+            <i class="fas fa-spinner fa-spin"></i> Loading…
+          </span>
+          <span class="date-range-badge">
+            <i class="fas fa-calendar"></i>
+            <span id="date-display">{{ from_date }}{% if from_date != to_date %} to {{ to_date }}{% endif %}</span>
+          </span>
+        </div>
+        <a href="/energy-run-hours/?from_date={{ from_date }}&to_date={{ to_date }}&state_id={{ state_id }}&dist_id={{ dist_id }}&cluster_id={{ cluster_id }}&ctmids={{ ctmids }}"
+   class="back-link">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none"
+               stroke="currentColor" viewBox="0 0 18 18">
+            <path d="M12 15l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Back to Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- ── Error banner ── -->
+    <div class="error-banner" id="error-banner">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="error-text">Something went wrong. Please try again.</span>
+      <button onclick="loadData()"
+              style="margin-left:auto; background:#dc2626; color:#fff; border:none;
+                     padding:6px 14px; border-radius:6px; cursor:pointer; font-size:13px;">
+        Retry
+      </button>
+    </div>
+
+    <!-- ── Stats summary ── -->
+    <div class="stats-summary">
+      <div class="stat-item">
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Total Sites</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="stat-matching">—</div>
+        <div class="stat-label">Matching Criteria</div>
+      </div>
+    </div>
+
+    <!-- ── Table ── -->
+    <div class="table-container">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 style="margin:0; color:var(--card-text-light);">
+          Site-wise Details
+          <small id="avg-note" style="color:#666; display:none;">(Showing average daily hours)</small>
+        </h5>
+        <button class="export-btn" id="export-btn" onclick="exportToExcel()" disabled>
+          <i class="fas fa-download"></i> Export to Excel
+        </button>
+      </div>
+
+      <table class="data-table" id="siteDetailsTable">
+        <thead id="table-head">
+          <!-- filled by JS once we know if date range is single or multi-day -->
+        </thead>
+        <tbody id="table-body">
+          <!-- skeleton rows while loading -->
+          {% for i in "12345" %}
+          <tr class="skeleton-row">
+            {% for j in "123456789" %}
+            <td><div class="skeleton-cell" style="width:{% cycle '40px' '80px' '140px' '90px' '90px' '90px' '55px' '55px' '80px' %};"></div></td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ── Config (injected from Django context) ──────────────────────────────────
+const CONFIG = {
+  apiUrl:    "{{ api_url }}",
+  category:  "{{ category }}",
+  fromDate:  "{{ from_date }}",
+  toDate:    "{{ to_date }}",
+  isRange:   "{{ from_date }}" !== "{{ to_date }}",
+};
+
+// ── State ──────────────────────────────────────────────────────────────────
+let tableData = [];   // holds the full API response for export
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function fmt(val, suffix = 'h') {
+  return (val !== null && val !== undefined && val !== '') ? `${val}${suffix}` : '—';
+}
+
+function formatDate(dtStr) {
+  if (!dtStr) return null;
+  // Accepts ISO strings, "YYYY-MM-DD HH:MM:SS", etc.
+  const d = new Date(dtStr.replace(' ', 'T'));
+  if (isNaN(d)) return dtStr;
+  return d.toLocaleString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  });
+}
+
+function formatDateExport(dtStr) {
+  if (!dtStr) return 'No Data';
+  const d = new Date(dtStr.replace(' ', 'T'));
+  if (isNaN(d)) return dtStr;
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+// ── Build table header ────────────────────────────────────────────────────
+function buildHeader(isRange) {
+  const base = ['S.No', 'Site ID', 'Site Name', 'State', 'District', 'Cluster'];
+  const single = ['EB Hours', 'DG Hours', 'BB Hours', 'Mains Fail'];
+  const multi  = ['Avg EB/Day', 'Total EB', 'Avg DG/Day', 'Total DG',
+                  'Avg BB/Day', 'Total BB', 'Avg Mains Fail/Day'];
+  const cols = [...base, ...(isRange ? multi : single), 'Last Updated'];
+  return `<tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr>`;
+}
+
+// ── Build a single table row ──────────────────────────────────────────────
+function buildRow(site, idx, isRange) {
+  const base = `
+    <td>${idx}</td>
+    <td>${site.site_id  ?? '—'}</td>
+    <td>${site.site_name ?? '—'}</td>
+    <td>${site.state_name    ?? '—'}</td>
+    <td>${site.district_name ?? '—'}</td>
+    <td>${site.cluster_name  ?? '—'}</td>
+  `;
+
+  const metrics = isRange ? `
+    <td>${fmt(site.eb_hours)}</td>
+    <td>${fmt(site.eb_hours_total)}</td>
+    <td>${fmt(site.dg_hours)}</td>
+    <td>${fmt(site.dg_hours_total)}</td>
+    <td>${fmt(site.bb_hours)}</td>
+    <td>${fmt(site.bb_hours_total)}</td>
+    <td>${fmt(site.mains_fail_hours)}</td>
+  ` : `
+    <td>${fmt(site.eb_hours)}</td>
+    <td>${fmt(site.dg_hours)}</td>
+    <td>${fmt(site.bb_hours)}</td>
+    <td>${fmt(site.mains_fail_hours)}</td>
+  `;
+
+  const lastUpdated = formatDate(site.last_updated);
+  const lastUpdatedExport = formatDateExport(site.last_updated);
+  const lastUpdatedCell = lastUpdated
+    ? `<td data-datetime="${lastUpdatedExport}">${lastUpdated}</td>`
+    : `<td data-datetime=""><span class="status-badge status-critical">No Data</span></td>`;
+
+  return `<tr>${base}${metrics}${lastUpdatedCell}</tr>`;
+}
+
+// ── Empty state ───────────────────────────────────────────────────────────
+function emptyRow(colspan) {
+  return `
+    <tr>
+      <td colspan="${colspan}" style="text-align:center; padding:40px;">
+        <i class="fas fa-inbox" style="font-size:48px; color:#ccc; display:block; margin-bottom:15px;"></i>
+        <p style="color:#666; margin:0;">No sites found matching this category</p>
+      </td>
+    </tr>`;
+}
+
+// ── Main fetch ────────────────────────────────────────────────────────────
+async function loadData() {
+  // Reset UI
+  document.getElementById('error-banner').style.display = 'none';
+  document.getElementById('export-btn').disabled = true;
+  document.getElementById('stat-total').textContent = '—';
+  document.getElementById('stat-matching').textContent = '—';
+  document.getElementById('badge-count').innerHTML =
+    '<i class="fas fa-spinner fa-spin"></i> Loading…';
+
+  // Skeleton while waiting
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = Array.from({length: 6}, () =>
+    `<tr class="skeleton-row">${Array.from({length: 9}, () =>
+      '<td><div class="skeleton-cell" style="width:80px;"></div></td>').join('')}</tr>`
+  ).join('');
+
+  // Build API URL from current page query-string (pass all filters through)
+  const qs = new URLSearchParams(window.location.search);
+  const apiUrl = `${CONFIG.apiUrl}?${qs.toString()}`;
+
+  try {
+    const res  = await fetch(apiUrl, { credentials: 'same-origin' });
+
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+    const json = await res.json();
+
+    if (!json.success) throw new Error(json.error || 'API returned success=false');
+
+    const isRange = json.from_date !== json.to_date;
+    tableData     = json.data;
+
+    // Header
+    document.getElementById('table-head').innerHTML = buildHeader(isRange);
+
+    // Avg note
+    document.getElementById('avg-note').style.display = isRange ? 'inline' : 'none';
+
+    // Stats
+    document.getElementById('stat-total').textContent    = json.total_count;
+    document.getElementById('stat-matching').textContent = json.data.length;
+    document.getElementById('badge-count').textContent   = `${json.total_count} Sites Found`;
+
+    // Rows
+    const colCount = isRange ? 14 : 11;
+    tbody.innerHTML = json.data.length
+      ? json.data.map((s, i) => buildRow(s, i + 1, isRange)).join('')
+      : emptyRow(colCount);
+
+    // Enable export only if there's data
+    if (json.data.length) document.getElementById('export-btn').disabled = false;
+
+  } catch (err) {
+    // Show skeleton-free tbody
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:#dc2626;">
+      Failed to load data</td></tr>`;
+
+    document.getElementById('badge-count').textContent = 'Error';
+    document.getElementById('error-text').textContent  = err.message;
+    document.getElementById('error-banner').style.display = 'flex';
+
+    console.error('[energy_run_hours] loadData error:', err);
+  }
+}
+
+// ── Excel export ──────────────────────────────────────────────────────────
+function exportToExcel() {
+  const table = document.getElementById('siteDetailsTable');
+  const clone = table.cloneNode(true);
+
+  // Replace datetime cells with raw string so Excel doesn't mangle dates
+  clone.querySelectorAll('td[data-datetime]').forEach(cell => {
+    const dt = cell.getAttribute('data-datetime');
+    cell.textContent = dt && dt !== '' ? '\t' + dt : 'No Data';
+  });
+
+  // Strip any badge spans
+  clone.querySelectorAll('.status-badge').forEach(b => b.replaceWith(b.textContent));
+
+  const wb = XLSX.utils.table_to_book(clone, { sheet: 'Site Details', raw: true });
+  const dateRange = CONFIG.fromDate === CONFIG.toDate
+    ? CONFIG.fromDate
+    : `${CONFIG.fromDate}_to_${CONFIG.toDate}`;
+  XLSX.writeFile(wb, `${CONFIG.category}_Sites_${dateRange}.xlsx`);
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', loadData);
+</script>
+{% endblock body %}

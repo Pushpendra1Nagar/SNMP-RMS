@@ -1,0 +1,532 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+    <style>
+      /* (Keep all existing styles exactly as they are – unchanged) */
+      :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #f9fafc;
+        --card-dark: #1a2332;
+        --primary-color: #3f51b5;
+        --primary-dark: #303f9f;
+        --danger-color: #e53935;
+        --warning-color: #fb8c00;
+        --text-color: #2c3e50;
+        --text-muted: #7f8c8d;
+        --border-light: #dde6f0;
+        --border-dark: #364665;
+        --card-text-dark: #fff;
+        --card-text-light:#000;
+        --shadow-light: 0 4px 12px rgba(63, 81, 181, 0.3);
+      }
+      body {
+        background: var(--background-light);
+        margin: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--text-color);
+      }
+      body.dark-mode{
+          background: var(--background-dark);
+      }
+      .main-content {
+        margin-left: 72px;
+        margin-top: 1px;
+        width: 100%;
+        max-width: calc(100vw - 72px);
+        transition: margin-left 0.3s;
+        background: var(--background-light);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+      }
+      .sidebar:hover ~ .main-content {
+        margin-left: 260px;
+        max-width: calc(100vw - 260px);
+      }
+      .dark-mode .main-content {
+        background: var(--background-dark);
+        color: var(--card-text-dark);
+      }
+      
+      /* Loading Overlay Styles */
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 3);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        transition: opacity 0.3s ease;
+      }
+      .dark-mode .loading-overlay {
+        background: rgba(20, 31, 52, 0.95);
+      }
+      .loading-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loading-content {
+        text-align: center;
+      }
+      .spinner {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 20px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      .dark-mode .spinner {
+        border-color: #2d3748;
+        border-top-color: var(--primary-color);
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      .loading-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 8px;
+      }
+      .dark-mode .loading-text {
+        color: var(--card-text-dark);
+      }
+      .loading-subtext {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+      
+      .ribbon {
+        background: var(--card-light);
+        color: var(--card-text-light);
+        padding: 16px 24px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--border-light);
+        box-shadow: var(--shadow-light);
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .dark-mode .ribbon{
+          background: var(--card-dark);
+          box-shadow: var(--shadow-dark);
+          color: var(--card-text-dark);
+          border: 1px solid var(--border-dark);
+      }
+      .ribbon h3 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.35rem;
+      }
+      .ribbon .count {
+        font-size: 2.25rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+        
+      .site-card {
+          background: white;
+          border-radius: 12px;
+          padding: 20px;
+          margin-bottom: 16px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+          border-left: 4px solid #ff9800;
+          transition: all 0.3s;
+      }
+      .site-card:hover {
+          box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+          transform: translateX(4px);
+      }
+      .site-card.bsc-hub {
+          border-left-color: #dc3545;
+          background: linear-gradient(to right, #fff5f5 0%, white 100%);
+      }
+      
+      .voltage-badge {
+          display: inline-block;
+          padding: 6px 12px;
+          border-radius: 20px;
+          font-weight: 600;
+          font-size: 1.1rem;
+          background: #ff9800;
+          color: white;
+      }
+      
+      .soc-meter {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-top: 12px;
+      }
+      .soc-bar {
+          flex: 1;
+          height: 24px;
+          background: #e9ecef;
+          border-radius: 12px;
+          overflow: hidden;
+      }
+      .soc-fill {
+          height: 100%;
+          transition: width 0.3s;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          padding-right: 8px;
+          color: white;
+          font-weight: 600;
+          font-size: 0.85rem;
+      }
+      .soc-critical {
+          background: #dc3545;
+      }
+      .soc-warning {
+          background: #ff9800;
+      }
+      .soc-low {
+          background: #ffc107;
+      }
+      
+      .prediction-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 8px 14px;
+          border-radius: 8px;
+          font-weight: 600;
+          margin-top: 12px;
+          font-size: 0.9rem;
+      }
+      .prediction-urgent {
+          background: #ffe6e6;
+          color: #dc3545;
+      }
+      .prediction-soon {
+          background: #fff3cd;
+          color: #f57c00;
+      }
+      .prediction-stable {
+          background: #e8f5e9;
+          color: #388e3c;
+      }
+      
+      .alarm-list {
+          margin-top: 12px;
+          padding-left: 20px;
+      }
+      .alarm-item {
+          padding: 6px 0;
+          border-bottom: 1px solid #f0f0f0;
+          font-size: 0.9rem;
+          color: #666;
+      }
+      .alarm-item:last-child {
+          border-bottom: none;
+      }
+      
+      .dark-mode .site-card {
+          background: #1a2332;
+      }
+      .dark-mode .alarm-item {
+          border-bottom-color: #2d3748;
+          color: #aaa;
+      }
+      .dark-mode .soc-bar {
+          background: #2d3748;
+      }
+      
+      .site-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: start;
+          margin-bottom: 12px;
+      }
+      
+      .site-info {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 12px;
+          margin-top: 12px;
+      }
+      
+      .info-item {
+          font-size: 0.9rem;
+      }
+      .info-label {
+          font-weight: 600;
+          color: #666;
+          margin-right: 6px;
+      }
+      .dark-mode .info-label {
+          color: #aaa;
+      }
+      
+      .bsc-hub-badge {
+          display: inline-block;
+          padding: 6px 12px;
+          border-radius: 8px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          background: #dc3545;
+          color: white;
+          margin-left: 8px;
+      }
+    </style>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text">Loading Sites at Risk...</div>
+            <div class="loading-subtext">Please wait while we fetch the data</div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <!-- Ribbon -->
+        {% include "filters/filters.html" %}
+        <div class="ribbon">
+            <div>
+                <h3><i class="ri-alert-line"></i> {{ category }}</h3>
+            </div>
+            <div class="count" id="totalSites">-</div>
+            <a href="/sites-at-risk/export/?{{ request.GET.urlencode }}" 
+               class="btn btn-success d-flex align-items-center gap-2"
+               style="padding: 10px 20px; border-radius: 8px; font-weight: 600; white-space: nowrap;">
+                <i class="ri-file-excel-2-line" style="font-size: 1.2rem;"></i>
+                Export Excel
+            </a>
+        </div>
+
+        <!-- Sites List Container -->
+        <div id="sitesContainer"></div>
+    </main>
+    
+<script>
+    // ---------- Loading overlay functions ----------
+    function showLoadingOverlay() {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+        overlay.classList.remove('hidden');
+    }
+
+    function hideLoadingOverlay() {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.classList.add('hidden');
+        setTimeout(() => {
+            overlay.style.display = 'none';
+        }, 300);
+    }
+
+    // ---------- Fetch data from API ----------
+    async function loadSitesAtRisk() {
+        showLoadingOverlay();
+        const params = new URLSearchParams(window.location.search);
+        const apiUrl = `/api/sites-at-risk/?${params.toString()}`;
+        
+        try {
+            const response = await fetch(apiUrl);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            
+            // Update total count
+            document.getElementById('totalSites').textContent = data.total_sites;
+            
+            // Build cards
+            const container = document.getElementById('sitesContainer');
+            if (data.sites.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="ri-checkbox-circle-line"></i> Excellent! No sites currently at risk. All sites are operating within normal parameters.
+                    </div>
+                `;
+                hideLoadingOverlay();
+                return;
+            }
+            
+            let html = '';
+            data.sites.forEach(site => {
+                // Determine SOC class
+                let socClass = 'soc-low';
+                if (site.soc_percent <= 20) socClass = 'soc-critical';
+                else if (site.soc_percent <= 40) socClass = 'soc-warning';
+                
+                // Prediction badge class
+                let predClass = 'prediction-stable';
+                if (site.predicted_failure) {
+                    if (site.predicted_failure.includes('<2 hours') || site.predicted_failure.includes('Already critical')) {
+                        predClass = 'prediction-urgent';
+                    } else if (site.predicted_failure.includes('hours')) {
+                        predClass = 'prediction-soon';
+                    }
+                }
+                
+                // Build alarms list
+                let alarmsHtml = '';
+                if (site.recent_alarms && site.recent_alarms.length > 0) {
+                    alarmsHtml = '<div class="alarm-list"><strong><i class="ri-alarm-warning-line"></i> Recent Alarms (Last 4 hours):</strong>';
+                    site.recent_alarms.forEach(alarm => {
+                        const endBadge = alarm.end_time ? 
+                            '<span class="badge bg-secondary ms-2">Cleared</span>' : 
+                            '<span class="badge bg-warning ms-2">Active</span>';
+                        const createDt = alarm.create_dt ? new Date(alarm.create_dt).toLocaleString() : '';
+                        alarmsHtml += `
+                            <div class="alarm-item">
+                                <i class="ri-error-warning-line"></i>
+                                ${alarm.alarm_name} - 
+                                <small>${createDt}</small>
+                                ${endBadge}
+                            </div>
+                        `;
+                    });
+                    alarmsHtml += '</div>';
+                } else {
+                    alarmsHtml = '<div style="margin-top: 12px; color: #999; font-size: 0.9rem;"><i class="ri-checkbox-circle-line"></i> No recent alarms</div>';
+                }
+                
+                // Last update format
+                const lastUpdate = site.last_update ? new Date(site.last_update).toLocaleString() : 'N/A';
+                
+                html += `
+                    <div class="site-card ${site.is_bsc_hub ? 'bsc-hub' : ''}">
+                        <div class="site-header">
+                            <div>
+                                <h5>
+                                    ${site.site_name}
+                                    ${site.is_bsc_hub ? `<span class="bsc-hub-badge"><i class="ri-building-line"></i> ${site.site_type}</span>` : ''}
+                                </h5>
+                                <small class="text-muted">${site.site_id} | IMEI: ${site.imei}</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="voltage-badge">${site.battery_v}V</span>
+                            </div>
+                        </div>
+
+                        <div class="site-info">
+                            <div class="info-item">
+                                <span class="info-label">Location:</span>
+                                ${site.state_name || 'N/A'} / ${site.district_name || 'N/A'} / ${site.cluster_name || 'N/A'}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Global ID:</span>
+                                ${site.globel_id || ''}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Battery Current:</span>
+                                ${site.battery_current || 'N/A'}A
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Last Update:</span>
+                                ${lastUpdate}
+                            </div>
+                            ${site.signal_strength ? `
+                            <div class="info-item">
+                                <span class="info-label">Signal Strength:</span>
+                                ${site.signal_strength} dBm
+                            </div>` : ''}
+                        </div>
+
+                        <!-- State of Charge Meter -->
+                        <div class="soc-meter">
+                            <strong style="min-width: 100px;">Battery SOC:</strong>
+                            <div class="soc-bar">
+                                <div class="soc-fill ${socClass}" style="width: ${site.soc_percent}%;">
+                                    ${site.soc_percent}%
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Predicted Failure Time -->
+                        ${site.predicted_failure ? `
+                        <div>
+                            <span class="prediction-badge ${predClass}">
+                                <i class="ri-timer-line"></i>
+                                Predicted Failure: ${site.predicted_failure}
+                            </span>
+                        </div>` : ''}
+
+                        <!-- Recent Alarms -->
+                        ${alarmsHtml}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            
+            hideLoadingOverlay();
+        } catch (error) {
+            document.getElementById('sitesContainer').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="ri-error-warning-line"></i> Error loading data: ${error.message}
+                </div>
+            `;
+            hideLoadingOverlay();
+        }
+    }
+
+    // ---------- Filter handling (same as before) ----------
+const CTMID_KEY_MAP = {
+    state_id:      'state_id',
+    district_id:   'district_id',
+    cluster_id:    'cluster_id',
+    site_id:       'site_id',
+    imei:          'imei',
+    site_name:     'site_name',
+    global_id:     'global_id',
+    client_ctmids: 'ctmids',
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadSitesAtRisk();
+    // Listen for filter changes
+    document.addEventListener('filtersChanged', function() {
+        console.log('Filters changed, reloading...');
+        showLoadingOverlay();
+        applyFilters();
+    });
+    
+    // Check if filters need to be applied from saved filters
+    const currentParams = new URLSearchParams(window.location.search);
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    const expectedParams = new URLSearchParams();
+    Object.entries(CTMID_KEY_MAP).forEach(([savedKey, paramKey]) => {
+        if (savedFilters[savedKey]) {
+            expectedParams.append(paramKey, savedFilters[savedKey]);
+        }
+    });
+    
+    if (expectedParams.toString() !== currentParams.toString() && 
+        Object.keys(savedFilters).length > 0) {
+        console.log('Applying saved filters to URL...');
+        showLoadingOverlay();
+        applyFilters();
+    }
+});
+function applyFilters() {
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    const params = new URLSearchParams();
+    Object.entries(CTMID_KEY_MAP).forEach(([savedKey, paramKey]) => {
+        if (savedFilters[savedKey]) {
+            params.append(paramKey, savedFilters[savedKey]);
+        }
+    });
+    window.location.href = `/sites-at-risk/?${params.toString()}`;
+}    // Show loading on any link clicks (except export)
+    document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (link && link.href && !link.target && !link.href.includes('/export/')) {
+            showLoadingOverlay();
+        }
+    });
+</script>
+{% endblock %}

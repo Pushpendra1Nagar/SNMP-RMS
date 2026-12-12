@@ -1,0 +1,694 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+    :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #fff;
+        --card-dark: #141f34;
+        --card-text-light: #233344;
+        --card-text-dark: #d5d9e4;
+        --card-border-light: #e4e8ef;
+        --card-border-dark: #364665;
+        --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+        --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+        background: var(--background-light); 
+        margin: 20px; 
+        font-family: Arial, sans-serif; 
+        color: #333; 
+    }
+    body.dark-mode {
+        background: var(--background-dark) !important;
+    }
+    .main-content {
+        margin-left: 72px;
+        width: calc(100vw - 72px);
+        transition: margin-left 0.3s;
+        min-height: calc(100vh - 56px);
+        background: var(--background-light);
+        padding: 20px;
+    }
+    .dark-mode .main-content {
+        background: var(--background-dark);
+    }
+    .sidebar:hover ~ .main-content {
+        margin-left: 250px;
+        width: calc(100vw - 250px);
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #61A5C2;
+        color: white !important;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        box-shadow: 0 2px 4px rgba(97, 165, 194, 0.2);
+        height: fit-content;
+    }
+
+    .back-btn:hover {
+        background: #4A8BBE;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(97, 165, 194, 0.3);
+        color: white;
+    }
+
+    .back-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(97, 165, 194, 0.2);
+    }
+
+    .dark-mode .back-btn {
+        background: #61A5C2;
+        box-shadow: 0 2px 4px rgba(97, 165, 194, 0.3);
+    }
+
+    .dark-mode .back-btn:hover {
+        background: #4A8BBE;
+        box-shadow: 0 4px 8px rgba(97, 165, 194, 0.4);
+    }
+
+    .back-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .export-btn {
+        background: #5B9BD5;
+        color: white !important;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        box-shadow: 0 2px 4px rgba(91, 155, 213, 0.2);
+        height: fit-content;
+    }
+
+    .export-btn:hover {
+        background: #4A8BBE;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(91, 155, 213, 0.3);
+    }
+
+    .export-btn:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 4px rgba(91, 155, 213, 0.2);
+    }
+
+    .export-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .dark-mode .export-btn {
+        background: #5B9BD5;
+        box-shadow: 0 2px 4px rgba(91, 155, 213, 0.3);
+    }
+
+    .dark-mode .export-btn:hover {
+        background: #4A8BBE;
+        box-shadow: 0 4px 8px rgba(91, 155, 213, 0.4);
+    }
+
+    .page-header {
+        background: var(--card-light);
+        border-radius: 12px;
+        padding: 25px 30px;
+        margin-top: 35px;
+        margin-bottom: 25px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+        position: relative;
+    }
+
+    .dark-mode .page-header {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: var(--card-text-light);
+    }
+
+    .dark-mode .page-title {
+        color: var(--card-text-dark);
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .dark-mode .page-subtitle {
+        color: #aaa;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .title-section {
+        flex: 1;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .stats-container {
+        display: flex;
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .stat-box {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-radius: 8px;
+        flex: 1;
+        border: 1px solid var(--card-border-light);
+    }
+
+    .dark-mode .stat-box {
+        background: #1a2332;
+        border: 1px solid var(--card-border-dark);
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .dark-mode .stat-label {
+        color: #aaa;
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #01497C;
+    }
+
+    .dark-mode .stat-value {
+        color: #89C2D9;
+    }
+
+    .table-container {
+        background: var(--card-light);
+        border-radius: 12px;
+        box-shadow: var(--box-shadow-light);
+        border: 1px solid var(--card-border-light);
+        overflow: hidden;
+    }
+
+    .dark-mode .table-container {
+        background: var(--card-dark);
+        box-shadow: var(--box-shadow-dark);
+        border: 1px solid var(--card-border-dark);
+    }
+
+    .table-header {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--card-border-light);
+    }
+
+    .dark-mode .table-header {
+        border-bottom: 1px solid var(--card-border-dark);
+    }
+
+    .table-header h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--card-text-light);
+    }
+
+    .dark-mode .table-header h3 {
+        color: var(--card-text-dark);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background: #A9D6E5;
+    }
+
+    .dark-mode thead {
+        background: #364665;
+    }
+
+    th {
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--card-text-light);
+        border-bottom: 2px solid var(--card-border-light);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .dark-mode th {
+        color: var(--card-text-dark);
+        border-bottom-color: var(--card-border-dark);
+    }
+
+    td {
+        padding: 15px;
+        font-size: 14px;
+        color: #555;
+        border-bottom: 1px solid var(--card-border-light);
+    }
+
+    .dark-mode td {
+        color: #d5d9e4;
+        border-bottom-color: var(--card-border-dark);
+    }
+
+    tr:hover {
+        background: rgba(137, 194, 217, 0.1);
+    }
+
+    .voltage-critical { color: #f44336; font-weight: bold; }
+    .voltage-low { color: #ff9800; font-weight: bold; }
+    .voltage-normal { color: #2196f3; font-weight: bold; }
+    .voltage-high { color: #4caf50; font-weight: bold; }
+    .voltage-nc { color: #9e9e9e; font-style: italic; }
+
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+    }
+
+    .dark-mode .no-data {
+        color: #aaa;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .pagination button {
+        background: var(--card-light);
+        border: 1px solid var(--card-border-light);
+        color: var(--card-text-light);
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .pagination button:hover:not(:disabled) {
+        background: #A9D6E5;
+    }
+
+    .pagination button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .dark-mode .pagination button {
+        background: var(--card-dark);
+        border-color: var(--card-border-dark);
+        color: var(--card-text-dark);
+    }
+
+    .dark-mode .pagination button:hover:not(:disabled) {
+        background: #364665;
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            margin-left: 0;
+            width: 100%;
+            padding: 15px;
+        }
+        
+        .header-content {
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .action-buttons {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        
+        .stats-container {
+            flex-direction: column;
+        }
+        
+        .back-btn, .export-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* Sticky header */
+    .table-scroll {
+        max-height: 65vh;
+        overflow-y: auto;
+        overflow-x: auto;
+        position: relative;
+    }
+
+    #sitesTable thead th {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: #A9D6E5;
+    }
+
+    .dark-mode #sitesTable thead th {
+        background: #364665;
+        color: #d5d9e4;
+    }
+
+    #sitesTable thead th {
+        box-shadow: inset 0 -1px 0 var(--card-border-light);
+    }
+
+    .dark-mode #sitesTable thead th {
+        box-shadow: inset 0 -1px 0 var(--card-border-dark);
+    }
+
+    #sitesTable {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+</style>
+
+<main class="main-content">
+    <div class="page-header">
+        <div class="header-content">
+            <div class="title-section">
+                <div class="page-title">Site Vitals Details</div>
+                <div class="page-subtitle" id="rangeLabel">Loading...</div>
+            </div>
+            <div class="action-buttons">
+                <a href="{% url 'dashboard' %}" class="back-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    Back to Dashboard
+                </a>
+                
+                <button id="exportBtn" class="export-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export to Excel
+                </button>
+            </div>
+        </div>
+        
+        <div class="stats-container" id="statsContainer">
+            <div class="stat-box">
+                <div class="stat-label">Total Sites</div>
+                <div class="stat-value" id="totalSites">-</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <h3>Site Vitals</h3>
+        </div>
+        <div class="table-scroll">
+            <table id="sitesTable">
+                <thead>
+                    <tr>
+                        <th>Site ID</th>
+                        <th>Site Name</th>
+                        <th>Battery Voltage</th>
+                        <th>State</th>
+                        <th>District</th>
+                        <th>Cluster</th>
+                    </tr>
+                </thead>
+                <tbody id="sitesTableBody">
+                    <tr><td colspan="6" class="no-data">Loading data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="paginationControls"></div>
+    </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ========== DARK MODE (unchanged) ==========
+function toggleDarkMode() {
+    document.documentElement.classList.toggle('dark-mode');
+    const isDark = document.documentElement.classList.contains('dark-mode');
+    localStorage.setItem('darkMode', isDark);
+}
+
+// ========== PERSISTENT FILTERS (unchanged) ==========
+document.addEventListener('DOMContentLoaded', function() {
+    applyPersistentFilters();
+});
+
+function applyPersistentFilters() {
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters'));
+    if (!savedFilters) return;
+
+    const queryParams = new URLSearchParams();
+    Object.keys(savedFilters).forEach(key => {
+        if (savedFilters[key]) {
+            const paramKey = key === 'client_ctmids' ? 'ctmids' : key;
+            queryParams.append(paramKey, savedFilters[key]);
+        }
+    });
+    const filterQueryString = queryParams.toString();
+    if (!filterQueryString) return;
+
+    // Back button
+    const backBtn = document.querySelector('.back-btn');
+    if (backBtn) {
+        const href = backBtn.getAttribute('href');
+        if (href) {
+            const separator = href.includes('?') ? '&' : '?';
+            backBtn.setAttribute('href', `${href}${separator}${filterQueryString}`);
+        }
+    }
+
+    // All other links
+    document.querySelectorAll('a[href]').forEach(link => {
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || 
+            href.startsWith('mailto:') || href.startsWith('tel:') ||
+            href.startsWith('http://') || href.startsWith('https://') ||
+            link.classList.contains('back-btn')) return;
+        const separator = href.includes('?') ? '&' : '?';
+        link.setAttribute('href', `${href}${separator}${filterQueryString}`);
+    });
+}
+
+// Auto‑apply saved filters on fresh navigation
+const savedFilters = JSON.parse(localStorage.getItem("persistentFilters"));
+const alreadyReloaded = sessionStorage.getItem("filtersReloadedSiteVitals");
+const navType = performance.getEntriesByType("navigation")[0]?.type;
+
+if (savedFilters && !alreadyReloaded && navType === "navigate") {
+    const params = new URLSearchParams(window.location.search);
+    const currentRange = params.get('range');
+    let hasNewFilters = false;
+    Object.keys(savedFilters).forEach(key => {
+        const paramKey = key === 'client_ctmids' ? 'ctmids' : key;
+        if (savedFilters[key] && !params.has(paramKey)) {
+            params.set(paramKey, savedFilters[key]);
+            hasNewFilters = true;
+        }
+    });
+    if (hasNewFilters) {
+        if (currentRange) params.set('range', currentRange);
+        sessionStorage.setItem("filtersReloadedSiteVitals", "true");
+        window.location.replace(`${window.location.pathname}?${params.toString()}`);
+    }
+}
+
+window.addEventListener("beforeunload", () => {
+    sessionStorage.removeItem("filtersReloadedSiteVitals");
+});
+
+// ========== EXPORT FUNCTION (unchanged, reads the table) ==========
+function exportToExcel() {
+    const table = document.getElementById('sitesTable');
+    if (!table) return;
+
+    const wb = XLSX.utils.book_new();
+    const data = [];
+    const rows = table.querySelectorAll('tr');
+    
+    // Header
+    const headerRow = [];
+    rows[0].querySelectorAll('th').forEach(th => headerRow.push(th.textContent.trim()));
+    data.push(headerRow);
+    
+    // Data rows
+    for (let i = 1; i < rows.length; i++) {
+        const row = [];
+        rows[i].querySelectorAll('td').forEach((td, idx) => {
+            if (idx === 2) {
+                const span = td.querySelector('span');
+                if (span) {
+                    const voltageText = span.textContent;
+                    const match = voltageText.match(/(\d+\.?\d*)/);
+                    row.push(match ? parseFloat(match[1]) : voltageText);
+                } else {
+                    row.push(td.textContent.trim());
+                }
+            } else {
+                row.push(td.textContent.trim());
+            }
+        });
+        data.push(row);
+    }
+    
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws['!cols'] = [{wch:12},{wch:25},{wch:18},{wch:20},{wch:20},{wch:20}];
+    XLSX.utils.book_append_sheet(wb, ws, "Site Vitals");
+    const dateStr = new Date().toISOString().split('T')[0];
+    XLSX.writeFile(wb, `Site_Vitals_${dateStr}.xlsx`);
+}
+
+document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+
+// ========== NEW: FETCH DATA FROM API ==========
+let currentPage = 1;
+
+function renameClientCtmids(params) {
+    if (params.has('client_ctmids')) {
+        const value = params.get('client_ctmids');
+        params.delete('client_ctmids');
+        params.set('ctmids', value);
+    }
+    return params;
+}
+
+async function fetchSiteVitals(page = 1) {
+    const params = new URLSearchParams(window.location.search);
+    params.set('page', page);
+    const cleanedParams = renameClientCtmids(params);
+    const apiUrl = `/api/site-vitals-details/?${cleanedParams.toString()}`;
+
+    try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+
+        // Update header
+        document.getElementById('rangeLabel').textContent = data.range_label;
+        document.getElementById('totalSites').textContent = data.total_sites;
+
+        // Update table
+        updateTable(data.sites);
+
+        // Update pagination
+        updatePagination(data);
+
+        currentPage = data.current_page;
+    } catch (error) {
+        document.getElementById('sitesTableBody').innerHTML = 
+            `<tr><td colspan="6" class="error-message">Error loading data: ${error.message}</td></tr>`;
+    }
+}
+
+function updateTable(sites) {
+    const tbody = document.getElementById('sitesTableBody');
+    if (!sites || sites.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="no-data">No sites found for the selected filters.</td></tr>';
+        return;
+    }
+
+    let html = '';
+    sites.forEach(site => {
+        const batt = site.battery_v_display;
+        let voltageClass = 'voltage-nc';
+        if (site.battery_v && !isNaN(parseFloat(site.battery_v))) {
+            const v = parseFloat(site.battery_v);
+            if (v <= 47) voltageClass = 'voltage-critical';
+            else if (v <= 49) voltageClass = 'voltage-low';
+            else if (v <= 54.5) voltageClass = 'voltage-normal';
+            else voltageClass = 'voltage-high';
+        }
+
+        html += `
+            <tr>
+                <td><strong>${site.site_id || 'N/A'}</strong></td>
+                <td>${site.site_name || 'N/A'}</td>
+                <td><span class="${voltageClass}">${batt}</span></td>
+                <td>${site.state_name || 'N/A'}</td>
+                <td>${site.dist_name || 'N/A'}</td>
+                <td>${site.cluster_name || 'N/A'}</td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+}
+
+function updatePagination(data) {
+    const container = document.getElementById('paginationControls');
+    if (data.total_pages <= 1) {
+        container.innerHTML = '';
+        return;
+    }
+
+    let html = '';
+    if (data.has_prev) {
+        html += `<button onclick="fetchSiteVitals(${data.current_page - 1})">Previous</button>`;
+    }
+    html += `<span>Page ${data.current_page} of ${data.total_pages}</span>`;
+    if (data.has_next) {
+        html += `<button onclick="fetchSiteVitals(${data.current_page + 1})">Next</button>`;
+    }
+    container.innerHTML = html;
+}
+
+// Initial load
+document.addEventListener('DOMContentLoaded', () => {
+    fetchSiteVitals(1);
+});
+</script>
+{% endblock body %}

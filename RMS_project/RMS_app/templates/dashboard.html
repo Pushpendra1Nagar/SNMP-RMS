@@ -1,0 +1,1793 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+<style>
+    :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --chart-box-light: #fff;
+    --chart-box-dark: #18243a;
+    --chart-border-light: #e4e8ef;
+    --chart-border-dark: #364665;
+    --non-comm-red: #ef4444;
+  }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+    background: inherit; /* Inherit from html element set by base.html */
+    margin:20px; 
+    font-family: Arial, sans-serif; 
+    color: #333; 
+}
+
+/* Apply to html.dark-mode instead of body.dark-mode */
+html.dark-mode body {
+    background: var(--background-dark) !important;
+    color: #d5d9e4;
+}
+.main-content {
+    margin-left: 72px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    background: transparent; /* Let body background show through */
+}
+
+html.dark-mode .main-content {
+    background: transparent; /* Let body background show through */
+}
+  .sidebar:hover ~  .main-content{
+    margin-left: 250px;
+    width: calc(100vw - 250px);
+  }
+  
+  .dashboard-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-section {
+    width: 100%;
+    margin-bottom: 25px;
+    margin-left: 20px;
+}
+
+/*#siteHealthDown{*/
+/*    color: #fff;*/
+/*}*/
+
+.sts{
+    color: #000;
+}
+
+.dark-mode .sts{
+    color: #fff;
+}
+
+        .widget {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            color: var(--card-text-light);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;              /* NEW */
+            flex-direction: column;     /* NEW */
+            height: 100%;
+        }
+        
+        
+        .widgets-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            align-items: stretch;
+        }
+        .dark-mode .widget{
+            box-shadow: 0 4px 12px var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+            background: var(--card-dark);
+            color: var(--card-text-dark);
+        }
+        .widget:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .widget-title { font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #333; }
+        .dark-mode .widget-title { color: #fff;}
+        .circular-chart { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+        .circular-value { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .circular-number { font-size: 32px; font-weight: bold; color: #333; cursor: pointer; }
+        .dark-mode .circular-number { color: #fff;}
+        .circular-label { font-size: 12px; color: #666; }
+        .dark-mode .circular-label { color: #e5e5e5;}
+        .status-list { list-style: none; padding: 0; }
+        .status-list {
+            margin-top: auto;   /* NEW - pins legend to bottom of the flex column */
+        }
+        .status-item { font-size:0.8rem; display: flex; align-items: center; gap: 5px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+        .status-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .status-red { background-color: #01497C; }
+        .status-yellow { background-color: #ff9800; }
+        .status-blue { background-color: #61A5C2; }
+        .status-green { background-color: #4caf50; }
+        .status { background-color: #89C2D9; }
+        .status-gray { background-color: #9e9e9e; }
+        .chart-container { height: 200px; margin-top: 15px; }
+        .widget-large { grid-column: span 3; }
+        .metric-value { font-size: 1rem; font-weight: bold; color: #4caf50; }
+        .metric-label { font-size: 0.6rem; color: #666; margin-top: 5px; }
+        .legend { display: flex; gap: 15px; margin-top: 15px; justify-content:center; }
+        .legend2 {margin-top:50px;}
+        .legend1{ flex-direction:column; } 
+        .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; }
+        .legend-color { width: 12px; height: 12px; border-radius: 2px; }
+        .loading { text-align: center; color: #666; padding: 20px; }
+        .flex { display:flex; justify-content: space-between; }
+        
+        .chart-container, .circular-chart {
+            position: relative;
+            visibility: visible !important;
+            display: block !important;
+        }
+        
+        .chart-container + .legend {
+    margin-top: auto;
+}
+
+        canvas {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        /* Communication Status Styles */
+        .comm-status {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #f0f0f0;
+            font-size: 0.85rem;
+        }
+        .dark-mode .comm-status {
+            border-top: 1px solid #364665;
+        }
+        .comm-status-item {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            text-align: center;
+        }
+        .comm-status-value {
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .comm-status-label {
+            font-size: 0.7rem;
+            color: #666;
+        }
+        .dark-mode .comm-status-label {
+            color: #ddd;
+        }
+        .comm-active {
+            color: #10b981;
+        }
+        .comm-non-active {
+            color: var(--non-comm-red);
+        }
+</style>
+
+<main class="main-content">
+    <div class="">
+        {% include "filters/filters.html" %}
+    </div>
+    
+    <div class="dashboard-container">
+        <div class="widgets-grid">
+
+            <div class="widget">
+                <div class="widget-title">Site Health</div>
+                <div class="circular-chart" style="width: 390px; height: 200px; margin: auto; position: relative;">
+                    <canvas id="siteHealthChartCanvas"></canvas>
+                    <div class="circular-value">
+                        <div class="circular-number" id="siteHealthCount">0</div>
+                        <div class="circular-label">Site Count</div>
+                    </div>
+                </div>
+                <div class="legend legend2">
+                    <div class="legend-item">
+                        <div class="legend-color status"></div>
+                        <a href="{% url 'site_health_details' %}?status=up" style="text-decoration:none;">
+                            <span id="siteHealthUp" class="sts">Up (0): 0.0%</span>
+                        </a>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color status-red"></div>
+                        <a href="{% url 'site_health_details' %}?status=down" style="text-decoration:none;">
+                            <span id="siteHealthDown" class="sts">Down (0): 0.0%</span>
+                        </a>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--non-comm-red);"></div>
+                        <a href="{% url 'site_health_details' %}?status=non_comm" style="text-decoration:none;">
+                            <span id="siteHealthNonCommLegend" class="sts">Non-Comm (0): 0.0%</span>
+                        </a>
+                    </div>
+                </div>
+                <!-- Communication Status -->
+                <div class="comm-status" style="display:none;">
+                    <div class="comm-status-item">
+                        <div class="comm-status-value comm-active" id="siteHealthComm">0</div>
+                        <div class="comm-status-label">Communication</div>
+                    </div>
+                    <div class="comm-status-item">
+                        <div class="comm-status-value comm-non-active" id="siteHealthNonComm">0</div>
+                        <div class="comm-status-label">Non-Communication</div>
+                    </div>
+                </div>
+            </div>
+
+<!-- SITE VITALS WIDGET - CORRECTED LABELS -->
+<div class="widget">
+    <div class="widget-title">Site Vitals</div>
+    <div class="circular-chart">
+        <canvas id="networkChart" width="150" height="150"></canvas>
+        <div class="circular-value">
+            <div class="circular-number" id="networkCount">0</div>
+            <div class="circular-label">Site Count</div>
+        </div>
+    </div>
+    <ul class="status-list">
+        <div class="flex">
+            <div>
+                <li class="status-item" onclick="openSiteVitals('critical')">
+                    <div class="status-dot" style="background-color: #ed4040;"></div>
+                    <span id="voltage-critical">Critical (≤47V): 0% (0)</span>
+                </li>
+                <li class="status-item" onclick="openSiteVitals('low')">
+                    <div class="status-dot" style="background-color: #01497C;"></div>
+                    <span id="voltage-low">At Risk (47-49V): 0% (0)</span>
+                </li>
+                <li class="status-item" onclick="openSiteVitals('normal')">
+                    <div class="status-dot" style="background-color: #2A6F97;"></div>
+                    <span id="voltage-normal">Operational (49-54.5V): 0% (0)</span>
+                </li>
+            </div>
+            <div>
+                <li class="status-item" onclick="openSiteVitals('high')">
+                    <div class="status-dot" style="background-color: #61A5C2;"></div>
+                    <span id="voltage-high">Normal (>54.5V): 0% (0)</span>
+                </li>
+                <li class="status-item" onclick="openSiteVitals('na')">
+                    <div class="status-dot" style="background-color: #9e9e9e;"></div>
+                    <span id="voltage-na">NA: 0% (0)</span>
+                </li>
+                <li class="status-item" onclick="openSiteVitals('noncomm')">
+                    <div class="status-dot" style="background-color: var(--non-comm-red);"></div>
+                    <span id="voltage-noncomm">Non-Comm: 0% (0)</span>
+                </li>
+            </div>
+        </div>
+    </ul>
+    <div class="comm-status" style="display:none;">
+        <div class="comm-status-item">
+            <div class="comm-status-value comm-active" id="siteVitalsComm">0</div>
+            <div class="comm-status-label">Communication</div>
+        </div>
+        <div class="comm-status-item">
+            <div class="comm-status-value comm-non-active" id="siteVitalsNonComm">0</div>
+            <div class="comm-status-label">Non-Communication</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// UPDATED: Network Chart with CORRECTED labels and logic
+async function updateNetworkChart(batteryData) {
+    console.log('Updating network chart with data:', batteryData);
+    
+    // Get non-comm count
+    const queryParams = buildFilterParams();
+    
+    const healthResponse = await fetch(`/api/site-health/?${queryParams.toString()}`);
+    const healthData = await healthResponse.json();
+    const nonCommCount = healthData.non_active_sites || 0;
+    
+    const total = batteryData.total_sites || 0;
+    const totalWithNonComm = total;
+    
+    document.getElementById('networkCount').textContent = totalWithNonComm;
+    
+    // UPDATED: Display labels with CORRECTED terminology
+    document.getElementById('voltage-critical').textContent = `Critical (≤47V): ${batteryData.critical.percentage}% (${batteryData.critical.count})`;
+    document.getElementById('voltage-low').textContent = `At Risk (47-49V): ${batteryData.low.percentage}% (${batteryData.low.count})`;
+    document.getElementById('voltage-normal').textContent = `Operational (49-54.5V): ${batteryData.normal.percentage}% (${batteryData.normal.count})`;
+    document.getElementById('voltage-high').textContent = `Normal (>54.5V): ${batteryData.high.percentage}% (${batteryData.high.count})`;
+    document.getElementById('voltage-na').textContent = `NA: ${batteryData.nc.percentage}% (${batteryData.nc.count})`;
+    
+    const nonCommPercentage = totalWithNonComm ? ((nonCommCount / totalWithNonComm) * 100).toFixed(1) : 0;
+    document.getElementById('voltage-noncomm').textContent = `Non-Comm: ${nonCommPercentage}% (${nonCommCount})`;
+    
+    const chartData = [];
+    const chartColors = [];
+    const chartLabels = [];
+    
+    if (batteryData.critical.count > 0) { 
+        chartData.push(batteryData.critical.count); 
+        chartColors.push('#ed4040');
+        chartLabels.push('Critical');
+    }
+    
+    if (batteryData.low.count > 0) { 
+        chartData.push(batteryData.low.count); 
+        chartColors.push('#014F86');
+        chartLabels.push('At Risk');
+    }
+    
+    if (batteryData.normal.count > 0) { 
+        chartData.push(batteryData.normal.count); 
+        chartColors.push('#2A6F97');
+        chartLabels.push('Operational');
+    }
+    
+    if (batteryData.high.count > 0) { 
+        chartData.push(batteryData.high.count); 
+        chartColors.push('#61A5C2');
+        chartLabels.push('Normal');
+    }
+    
+    if (batteryData.nc.count > 0) { 
+        chartData.push(batteryData.nc.count); 
+        chartColors.push('#9e9e9e');
+        chartLabels.push('NA');
+    }
+    
+    if (nonCommCount > 0) { 
+        chartData.push(nonCommCount); 
+        chartColors.push('#ef4444');
+        chartLabels.push('Non-Comm');
+    }
+    
+    if (chartData.length === 0) {
+        chartData.push(1);
+        chartColors.push('#e0e0e0');
+        chartLabels.push('No data');
+    }
+    
+    if (networkChart) networkChart.destroy();
+    networkChart = createDoughnut('networkChart', chartData, chartColors, chartLabels);
+    await updateCommunicationStatus('siteVitalsComm', 'siteVitalsNonComm');
+    
+    console.log('Network chart updated with CORRECTED ranges');
+}
+</script>
+<div class="widget">
+    <a href="{% url 'live_alarms' %}" style="text-decoration: none">
+        <div class="widget-title">Site Open Alarm Analytics</div>
+        <div class="chart-container">
+            <canvas id="alarmChart"></canvas>
+        </div>
+    </a>
+    <div id="alarmCounts" class="legend" style="margin-top: 30px; justify-content: center;"></div>
+    <!-- Communication Status -->
+    <div class="comm-status" style="display:none;">
+        <div class="comm-status-item">
+            <div class="comm-status-value comm-active" id="alarmComm">0</div>
+            <div class="comm-status-label">Communication</div>
+        </div>
+        <div class="comm-status-item">
+            <div class="comm-status-value comm-non-active" id="alarmNonComm">0</div>
+            <div class="comm-status-label">Non-Communication</div>
+        </div>
+    </div>
+</div>
+            
+    <script>
+// ============================================================================
+// ALARM CHART LOGIC WITH NON-COMM IN RED
+// ============================================================================
+
+let alarmChart = null;
+
+const smpsAlarmSeverityMap = {
+    'HIGH_TEMPERATURE': 'Major',
+    'FIRE_and_SMOKE': 'Fire',
+    'LOW_BATTERY_VOLTAGE': 'Major',
+    'MAINS_FAIL': 'Major',
+    'DG_ON': 'Major',
+    'DG_Failed_to_start': 'Major',
+    'SITE_ON_BATTERY': 'Major',
+    'EMERGENCY_FAULT': 'Minor',
+    'ALTERNATOR_FAULT': 'Minor',
+    'DG_OVERLOAD': 'Minor',
+    'DG_FUEL_LEVEL_LOW1': 'Minor',
+    'DG_FUEL_LEVEL_LOW2': 'Minor',
+    'LLOP_FAULT': 'Minor',
+    'DG_Failed_to_stop': 'Minor',
+    'DOOR_ALARM': 'Minor',
+    'reserve': 'Minor'
+};
+
+const tpmsSeverityMap = {
+    "BB Loop Break": "Major",
+    "BB1 DisConnect": "Major",
+    "BB2 Disconnect": "Major",
+    "BB3 Disconnect": "Major",
+    "BB4 Disconnect": "Major",
+    "Extra Alarm": "Minor",
+    "SOBT": "Minor",
+    "Rectifier Fail": "Major",
+    "RRU Disconnect": "Major",
+    "BTS Open": "Major",
+    "RTN Open": "Major",
+    "Door-Open": "Minor",
+    "Shelter Loop Break": "Major",
+    "Fiber cut": "Major",
+    "camera alarm": "Major",
+    "BTS CABLE CUT": "Major",
+    "cable loop break": "Major",
+    "Motion 1": "Minor",
+    "Motion 2": "Minor",
+    "Fiber Cabinet open": "Major",
+    "DG Battery Disconnected": "Major",
+    "RTN cabinet open": "Major",
+    "airtel odc rack": "Major",
+    "idea odc rack": "Major",
+    "Idea BTS Cabinet": "Major",
+    "Airtel BTS Cabinet": "Major",
+    "Door-Open 2": "Minor",
+    "Solar Voltage Sensing": "Major",
+    "Solar Loop Break": "Major",
+    "AC 1 Fail": "Major",
+    "AC 2 Fail": "Major",
+    "AC 3 Fail": "Major",
+    "AC 4 Fail": "Major",
+    "Fire and smoke 1": "Fire",
+    "fire and smoke 2": "Fire",
+    "High Temperature": "Major",
+    "DC Battery low": "Major",
+    "Mains Failed": "Major",
+    "Moter 1 Loop Break": "Major",
+    "Moter 2 Loop Break": "Major",
+    "DG on Load": "Minor",
+    "Starter Cabinet Open": "Major",
+    "Site Battery Low": "Major",
+    "DG Common Fault": "Major",
+    "Site On Battery": "Major",
+    "BB Cabinet Door Open": "Major",
+    "OAD Shelter Loop Break": "Major",
+    "OAD RRU Disconnect": "Major",
+    "OAD BB Cabinet Door Open": "Minor",
+    "OAD BTS Open": "Major",
+    "OAD BTS 1 Open": "Major",
+    "OAD BTS 2 Open": "Major",
+    "PUMP 1": "Minor",
+    "Pump 2": "Minor",
+    "Pump 3": "Minor",
+    "B LVD Cut": "Major",
+    "L LVD Cut": "Major",
+    "Dg door open": "Minor",
+    "DG BATTERY LOOPING": "Major",
+    "RF CABLE DISCONNECT": "Major",
+    "Motion 3": "Minor",
+    "Motion 4": "Minor",
+    "Vibration sensor 1": "Minor",
+    "Vibration sensor2": "Minor",
+    "Servo cabinet open": "Major",
+    "Vibration Sensor 3": "Minor",
+    "Vibration sensor 4": "Minor",
+    "Vibration sensor 5": "Minor",
+    "mains voltage trip": "Major",
+    "DG Faild to start": "Major",
+    "DG Faild to OFF": "Major",
+    "Door Open": "Minor",
+    "TPMS Battery Low": "Major",
+    "Hooter": "Major",
+    "FSMK": "Major",
+    "DOPN": "Minor",
+    "TPMS Supply Failed": "Minor",
+    "MOTN": "Major",
+    "AM MNSF": "Major",
+    "BTLV": "Major",
+    "Cover Open": "Minor"
+};
+
+function getAlarmUniqueKey(alarm) {
+    const siteId = alarm.site_id || '';
+    const imei = alarm.imei || '';
+    const alarmType = alarm.alarm_type;
+    const timestamp = alarm.created_dt || alarm.create_dt || alarm.start_time;
+    
+    if (alarmType === 'tpms') {
+        const alarmName = alarm.alarm_name || '';
+        if (alarm.alarm_id) {
+            return `${alarmType}-${alarm.alarm_id}`;
+        }
+        return `${alarmType}-${siteId}-${imei}-${alarmName}-${timestamp}`;
+    } else {
+        let alarmField = alarm.alarm_field || '';
+        let alarmName = alarm.alarm_name || '';
+        
+        if (!alarmField && !alarmName) {
+            const activeAlarms = alarm.active_alarms || [];
+            const closedAlarms = alarm.closed_alarms || [];
+            const allAlarms = [...activeAlarms, ...closedAlarms];
+            
+            if (allAlarms.length > 0) {
+                alarmField = allAlarms[0].field || '';
+                alarmName = allAlarms[0].name || '';
+            }
+        }
+        
+        if (alarm.event_id && (alarmField || alarmName)) {
+            return `${alarmType}-${alarm.event_id}-${alarmField || alarmName}`;
+        }
+        
+        const activeAlarmFields = (alarm.active_alarms || [])
+            .map(a => a.field)
+            .sort()
+            .join(',');
+        
+        if (alarm.alarm_status === 'Closed') {
+            return `${alarmType}-${siteId}-${imei}-${activeAlarmFields}-${timestamp}`;
+        }
+        
+        return `${alarmType}-${siteId}-${imei}-${activeAlarmFields}`;
+    }
+}
+
+function isMainsAvailableAlarm(alarm) {
+    // Check top level name/field
+    if (alarm.alarm_name === 'MAINS_AVAILABLE' || alarm.alarm_field === 'MAINS_AVAILABLE') {
+        return true;
+    }
+    
+    // Check inside active_alarms array (for SMPS structure)
+    if (alarm.active_alarms && Array.isArray(alarm.active_alarms)) {
+        if (alarm.active_alarms.some(a => a.field === 'MAINS_AVAILABLE' || a.name === 'MAINS_AVAILABLE')) {
+            return true;
+        }
+    }
+
+    // Check inside closed_alarms array
+    if (alarm.closed_alarms && Array.isArray(alarm.closed_alarms)) {
+        if (alarm.closed_alarms.some(a => a.field === 'MAINS_AVAILABLE' || a.name === 'MAINS_AVAILABLE')) {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
+function isLLOPFaultAlarm(alarm) {
+    const alarmType = alarm.alarm_type;
+    
+    if (alarmType === 'smps') {
+        const activeAlarms = alarm.active_alarms || [];
+        for (const alarmItem of activeAlarms) {
+            if (alarmItem.field === 'LLOP_FAULT' || alarmItem.name === 'LLOP Fault') {
+                return true;
+            }
+        }
+        
+        const closedAlarms = alarm.closed_alarms || [];
+        for (const alarmItem of closedAlarms) {
+            if (alarmItem.field === 'LLOP_FAULT' || alarmItem.name === 'LLOP Fault') {
+                return true;
+            }
+        }
+    }
+    
+    return false;
+}
+
+function isNightTime(timestamp) {
+    if (!timestamp) return false;
+    const date = new Date(timestamp);
+    const hours = date.getHours();
+    return hours >= 22 || hours < 6;
+}
+
+function isDoorAlarm(alarmField, alarmName) {
+    if (alarmField === 'DOOR_ALARM') return true;
+    
+    const doorAlarmPatterns = ['door-open', 'door open', 'dopn', 'door_open'];
+    const lowerName = (alarmName || '').toLowerCase();
+    return doorAlarmPatterns.some(pattern => lowerName.includes(pattern));
+}
+
+function getSeverityFromAlarms(alarm) {
+    const alarmType = alarm.alarm_type;
+    const timestamp = alarm.created_dt || alarm.create_dt || alarm.start_time;
+    
+    if (alarmType === 'tpms') {
+        const alarmName = alarm.alarm_name || '';
+        
+        if (alarmName.toLowerCase().includes('fire') || alarmName.toLowerCase().includes('smoke') || alarmName.toLowerCase().includes('fsmk')) {
+            return 'Fire';
+        }
+        
+        if (isDoorAlarm(null, alarmName) && timestamp && isNightTime(timestamp)) {
+            return 'NightDoor';
+        }
+        
+        return tpmsSeverityMap[alarmName] || 'Minor';
+    } else {
+        const activeAlarms = alarm.active_alarms || [];
+        const closedAlarms = alarm.closed_alarms || [];
+        const allAlarms = [...activeAlarms, ...closedAlarms];
+        
+        if (allAlarms.length === 0) return 'Minor';
+        
+        for (const alarmItem of allAlarms) {
+            if (alarmItem.field === 'FIRE_and_SMOKE') {
+                return 'Fire';
+            }
+            
+            if (alarmItem.field === 'DOOR_ALARM' && timestamp && isNightTime(timestamp)) {
+                return 'NightDoor';
+            }
+        }
+        
+        let highestSeverity = 'Minor';
+        for (const alarmItem of allAlarms) {
+            const severity = smpsAlarmSeverityMap[alarmItem.field] || 'Minor';
+            
+            if (severity === 'Major') {
+                highestSeverity = 'Major';
+            }
+        }
+        
+        return highestSeverity;
+    }
+}
+
+async function updateAlarmChart() {
+    try {
+        console.log('=== Fetching alarm data from SNMP API ===');
+
+        const queryParams = buildFilterParams();
+
+        const filterQueryString = queryParams.toString();
+        const url = filterQueryString
+            ? `/api/live-alarms-snmp/?${filterQueryString}`
+            : '/api/live-alarms-snmp/';
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const json = await response.json();
+
+        const alarmData = Array.isArray(json.data) ? json.data : [];
+        console.log(`Total alarms from API: ${alarmData.length}`);
+
+        // Count by status field directly from response
+        let activeCount = 0, closedCount = 0;
+        alarmData.forEach(alarm => {
+            if (alarm.status === 'ACTIVE') activeCount++;
+            else closedCount++;
+        });
+
+        console.log(`Active: ${activeCount}, Closed: ${closedCount}`);
+
+        // Destroy old chart
+        if (alarmChart && typeof alarmChart.destroy === 'function') {
+            alarmChart.destroy();
+        }
+
+        const canvas = document.getElementById('alarmChart');
+        if (!canvas) { console.error('alarmChart canvas not found'); return; }
+
+        alarmChart = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Active', 'Closed'],
+                datasets: [{
+                    label: 'Alarms',
+                    data: [activeCount, closedCount],
+                    backgroundColor: ['#ed4040', '#28a745'],
+                    borderRadius: 6,
+                    barPercentage: 0.45
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => `${ctx.label}: ${ctx.parsed.y}`
+                        }
+                    },
+                    datalabels: {
+                        color: '#ffffff',
+                        anchor: 'center',
+                        align: 'center',
+                        font: { weight: 'bold', size: 13 },
+                        formatter: val => val > 0 ? val : ''
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, font: { size: 11 } },
+                        grid: { color: 'rgba(128,128,128,0.08)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 13 } }
+                    }
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+
+        // Legend/count summary div
+        const alarmCountsDiv = document.getElementById('alarmCounts');
+        if (alarmCountsDiv) {
+            const categories = [
+                { label: 'Active', count: activeCount, color: '#ed4040' },
+                { label: 'Closed', count: closedCount, color: '#28a745' }
+            ];
+
+            alarmCountsDiv.innerHTML = categories
+                .filter(c => c.count > 0)
+                .map(c => `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color:${c.color}"></div>
+                        ${c.label}: ${c.count}
+                    </div>`)
+                .join('')
+                || '<div style="color:#666;padding:10px;text-align:center;">No alarms at this time</div>';
+        }
+
+        await updateCommunicationStatus('alarmComm', 'alarmNonComm');
+        console.log('=== Alarm chart updated successfully ===');
+
+    } catch (err) {
+        console.error('Error loading alarms:', err);
+        const alarmCountsDiv = document.getElementById('alarmCounts');
+        if (alarmCountsDiv) {
+            alarmCountsDiv.innerHTML = '<div style="color:#dc3545;padding:10px;text-align:center;">Error loading alarm data</div>';
+        }
+    }
+}
+function initializeAlarmChart() {
+    if (typeof Chart === 'undefined' || typeof ChartDataLabels === 'undefined') {
+        console.error('Required libraries not loaded!');
+        return;
+    }
+    
+    Chart.register(ChartDataLabels);
+    updateAlarmChart();
+    setInterval(updateAlarmChart, 30000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(initializeAlarmChart, 100);
+});
+</script>
+
+            <div class="widget widget-large">
+                <div class="widget-title">Uptime Summary (RMS Data-MTD)</div>
+                <div class="chart-container">
+                    <canvas id="uptimeChart"></canvas>
+                </div>
+                <div class="legend">
+                    <div class="legend-item"><div class="legend-color status-red"></div><span>Uptime Not Met Site</span></div>
+                    <div class="legend-item"><div class="legend-color status-blue"></div><span>Uptime Met Site</span></div>
+                    <!--<div class="legend-item"><div class="legend-color" style="background-color: var(--non-comm-red);"></div><span>Non-Comm Sites</span></div>-->
+                </div>
+                <!-- Communication Status -->
+                <div class="comm-status" >
+                    <div class="comm-status-item">
+                        <div class="comm-status-value comm-active" id="uptimeComm">0</div>
+                        <div class="comm-status-label">Communication</div>
+                    </div>
+                    <div class="comm-status-item">
+                        <div class="comm-status-value comm-non-active" id="uptimeNonComm">0</div>
+                        <div class="comm-status-label">Non-Communication</div>
+                    </div>
+                </div>
+            </div>
+
+<div class="widget">
+    <a href="{% url 'battery_health_comprehensive_report' %}" style="text-decoration:none;color:inherit;">
+        <div class="widget-title">Battery Health Analytics</div>
+        <div class="circular-chart">
+            <canvas id="batteryChart" width="150" height="150"></canvas>
+            <div class="circular-value">
+                <div class="circular-number" id="batteryCount">0</div>
+                <div class="circular-label">Site Count</div>
+            </div>
+        </div>
+        <ul class="status-list">
+            <div class="flex">
+                <div>
+                    <li class="status-item" onclick="window.location.href='/battery-health-comprehensive-report/?health_category=healthy'">
+                        <div class="status-dot" style="background-color:#89C2D9;"></div>
+                        <span id="battery-healthy">Healthy & Sufficient: 0% (0)</span>
+                    </li>
+                    <li class="status-item" onclick="window.location.href='/battery-health-comprehensive-report/?health_category=critically'">
+                        <div class="status-dot" style="background-color:#01497C;"></div>
+                        <span id="battery-critical">Critically: To be Replaced: 0% (0)</span>
+                    </li>
+                    <li class="status-item" onclick="window.location.href='/battery-health-comprehensive-report/?health_category=poor'">
+                        <div class="status-dot" style="background-color:#2A6F97;"></div>
+                        <span id="battery-poor">Poor: To be Replaced: 0% (0)</span>
+                    </li>
+                </div>
+                <div>
+                    <li class="status-item" onclick="window.location.href='/battery-health-comprehensive-report/?health_category=insufficient'">
+                        <div class="status-dot" style="background-color:#468FAF;"></div>
+                        <span id="battery-insufficient">Insufficient Capacity: 0% (0)</span>
+                    </li>
+                    <li class="status-item" onclick="window.location.href='/battery-health-comprehensive-report/?health_category=inefficient'">
+                        <div class="status-dot" style="background-color:#61A5C2;"></div>
+                        <span id="battery-inefficient">Inefficient Operation: 0% (0)</span>
+                    </li>
+                    <li class="status-item" onclick="window.location.href='/battery-health-comprehensive-report/?health_category=no_data'">
+                        <div class="status-dot" style="background-color:#9e9e9e;"></div>
+                        <span id="battery-no-data">Insufficient Data: 0% (0)</span>
+                    </li>
+                </div>
+            </div>
+        </ul>
+       
+        <!-- Communication Status -->
+        <div class="comm-status" style="display:none;">
+            <div class="comm-status-item">
+                <div class="comm-status-value comm-active" id="batteryComm">0</div>
+                <div class="comm-status-label">Communication</div>
+            </div>
+            <div class="comm-status-item">
+                <div class="comm-status-value comm-non-active" id="batteryNonComm">0</div>
+                <div class="comm-status-label">Non-Communication</div>
+            </div>
+        </div>
+    </a>
+</div>
+
+            <a href="{% url 'permit_to_work' %}" style="text-decoration:none;color:inherit;">
+      <div class="widget">
+        <div class="widget-title">PTW Type Distribution</div>
+        <div class="chart-container"><canvas id="ptwTypeChart"></canvas></div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-color" style="background:#01497C"></div> Work at Height</div>
+          <div class="legend-item"><div class="legend-color" style="background:#468FAF"></div> Electrical Work</div>
+          <div class="legend-item"><div class="legend-color" style="background:#A9D6E5"></div> Hot Work Permit</div>
+        </div>
+      </div>
+    </a>
+    
+    
+        <a href="{% url 'site_automation_dashboard' %}" style="text-decoration:none;color:inherit;">
+          <div class="widget">
+            <div class="widget-title">Site Automation Status</div>
+            <div class="chart-container"><canvas id="automationChart"></canvas></div>
+                <div class="legend" style="flex-direction:column;" >
+                      <div style="display:flex;justify-content:space-between;">
+                        <div class="legend-item">
+                            <span style="display:flex;justify-content:space-between; align-items:center;">
+                                <div class="legend-color" style="background:#61A5C2; margin-right:10px;"></div>
+                                Under Automation
+                            </span>
+                            <span id="automatedCount" style="font-weight:bold;color:#61A5C2;  margin-left:10px;">0</span>
+                        </div>
+                        <div class="legend-item">
+                            <span style="display:flex;justify-content:space-between; align-items:center;">
+                                <div class="legend-color" style="background:#01497C; margin-right:10px;"></div>
+                                Not Under Automation
+                                </span>
+                            <span id="notAutomatedCount" style="font-weight:bold;color:#01497C; margin-left:10px;">0</span>
+                      </div>
+                      </div>
+                      <div style="display:flex; justify-content:space-between;width:100%;">
+
+                      <div class="legend-item" >
+                        <span>Automation Rate:</span>
+                        <span id="automationRate" style="font-weight:bold;color:#2196f3;">0%</span>
+                      </div>
+                      </div>
+                </div>
+                <!-- Communication Status -->
+                <div class="comm-status" style="display:none;">
+                    <div class="comm-status-item">
+                        <div class="comm-status-value comm-active" id="automationComm">0</div>
+                        <div class="comm-status-label">Communication</div>
+                    </div>
+                    <div class="comm-status-item">
+                        <div class="comm-status-value comm-non-active" id="automationNonComm">0</div>
+                        <div class="comm-status-label">Non-Communication</div>
+                    </div>
+                </div>
+          </div>
+        </a>
+    <script>
+let automationChartInstance = null;
+
+async function updateAutomationChart() {
+    try {
+        const queryParams = buildFilterParams();
+        
+        const filterQueryString = queryParams.toString();
+        const apiUrl = filterQueryString 
+            ? `/api/automation-status/?${filterQueryString}`
+            : '/api/automation-status/';
+        
+        console.log('Applied filters to automation chart:', filterQueryString);
+        
+        const response = await fetch(apiUrl);
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            const data = result.data;
+            
+            document.getElementById('automatedCount').textContent = data.under_automation;
+            document.getElementById('notAutomatedCount').textContent = data.not_under_automation;
+            document.getElementById('automationRate').textContent = data.automation_percentage + '%';
+            
+            const chartData = [];
+            const chartColors = [];
+            const chartLabels = [];
+            
+            if (data.under_automation > 0) {
+                chartData.push(data.under_automation);
+                chartColors.push('#61A5C2');
+                chartLabels.push('Under Automation');
+            }
+            
+            if (data.not_under_automation > 0) {
+                chartData.push(data.not_under_automation);
+                chartColors.push('#01497C');
+                chartLabels.push('Not Under Automation');
+            }
+            
+            if (chartData.length === 0) {
+                chartData.push(1);
+                chartColors.push('#e0e0e0');
+                chartLabels.push('No Data');
+            }
+            
+            if (automationChartInstance) {
+                automationChartInstance.destroy();
+            }
+            
+            const canvas = document.getElementById('automationChart');
+            if (!canvas) {
+                console.error("Canvas element not found!");
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            automationChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        data: chartData,
+                        backgroundColor: chartColors,
+                        borderColor: document.body.classList.contains('dark-mode') ? '#18243a' : '#fff',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            color: '#fff',
+                            font: { weight: 'bold', size: 14 },
+                            formatter: function(value) { return value; }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a,b)=>a+b,0);
+                                    const percentage = ((context.parsed/total)*100).toFixed(1);
+                                    return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+            
+            console.log('Automation chart updated successfully without Non-Comm');
+        }
+    } catch (error) {
+        console.error('Error updating automation chart:', error);
+        
+        document.getElementById('automatedCount').textContent = '0';
+        document.getElementById('notAutomatedCount').textContent = '0';
+        document.getElementById('automationRate').textContent = '0%';
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
+        updateAutomationChart();
+        setInterval(updateAutomationChart, 300000);
+    } else {
+        console.error('Chart.js or ChartDataLabels not loaded');
+    }
+});
+</script>
+        </div>
+    </div>
+</main>
+<script>
+const DJANGO_CONFIG = {
+    totalSites: {{ total_sites|default:0 }},
+    leakageCount: {{ leakage_count|default:0 }},
+    noLeakageCount: {{ no_leakage_count|default:0 }},
+    nullCount: {{ null_count|default:0 }},
+    SOEB: {{ SOEB|default:0 }},
+    SODG: {{ SODG|default:0 }},
+    SOBT: {{ SOBT|default:0 }},
+    urls: {
+        siteHealthDetails: "{% url 'site_health_details' %}",
+        homeUptimeDetails: "{% url 'home_uptime_details' %}"
+    }
+};
+
+async function updateCommunicationStatus(commElementId, nonCommElementId) {
+    try {
+        const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+        
+        const queryParams = new URLSearchParams();
+        Object.keys(savedFilters).forEach(key => {
+            if (savedFilters[key]) {
+                queryParams.append(key, savedFilters[key]);
+            }
+        });
+        
+        const apiUrl = `/api/site-health/?${queryParams.toString()}`;
+        
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error('Network error');
+        const data = await response.json();
+        const total = data.total_sites;
+        const active = data.active_sites;
+        const nonActive = data.non_active_sites;
+
+        document.getElementById(commElementId).textContent = active;
+        document.getElementById(nonCommElementId).textContent = nonActive;
+
+    } catch (err) {
+        console.error('Error loading communication status:', err);
+        document.getElementById(commElementId).textContent = '0';
+        document.getElementById(nonCommElementId).textContent = '0';
+    }
+}
+</script>
+<script>
+if (typeof Chart === 'undefined') {
+    console.error('Chart.js is not loaded!');
+} else {
+    console.log('Chart.js loaded successfully');
+    
+    if (typeof ChartDataLabels !== 'undefined') {
+        Chart.register(ChartDataLabels);
+        console.log('ChartDataLabels registered successfully');
+    } else {
+        console.error('ChartDataLabels is not loaded!');
+    }
+}
+let networkChart = null;
+let siteHealthChart = null;
+let batteryHealthChart = null;
+let uptimeChartInstance = null;
+let siteStatusChart = null;
+
+
+
+function buildFilterParams() {
+  const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+  const params = new URLSearchParams();
+
+  Object.keys(savedFilters).forEach(key => {
+    const value = savedFilters[key];
+    if (!value) return;
+
+    if (key === 'client_ctmids') {
+      params.append('ctmids', value);
+    } else {
+      params.append(key, value);
+    }
+  });
+
+  return params;
+}
+
+
+function waitForFiltersRestored(maxWaitMs = 2000) {
+  return new Promise(resolve => {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+    } catch {
+      saved = null;
+    }
+    if (!saved || (!saved.state_id && !saved.client_ctmids)) {
+      resolve();
+      return;
+    }
+    const start = Date.now();
+    (function check() {
+      const stateEl  = document.getElementById('filter-state');
+      const distEl   = document.getElementById('filter-district');
+      const clustEl  = document.getElementById('filter-cluster');
+      const clientEl = document.getElementById('client-ctmids-hidden');
+      const stateOk  = !saved.state_id      || (stateEl  && stateEl.value === saved.state_id);
+      const distOk   = !saved.district_id   || (distEl   && distEl.value === saved.district_id);
+      const clustOk  = !saved.cluster_id    || (clustEl  && clustEl.value === saved.cluster_id);
+      const clientOk = !saved.client_ctmids || (clientEl && clientEl.value === saved.client_ctmids);
+      if ((stateOk && distOk && clustOk && clientOk) || (Date.now() - start > maxWaitMs)) {
+        resolve();
+      } else {
+        setTimeout(check, 100);
+      }
+    })();
+  });
+}
+
+
+
+// ============================================================================
+// BATTERY HEALTH CHART - COMPLETE WITH ALL 7 CATEGORIES
+// ============================================================================
+async function updateBatteryHealthChart() {
+    try {
+        const queryParams = buildFilterParams();
+        
+        const filterQueryString = queryParams.toString();
+        const apiUrl = filterQueryString 
+            ? `/api/battery-health-analytics/?${filterQueryString}`
+            : '/api/battery-health-analytics/';
+        
+        console.log('Fetching battery health data with filters:', filterQueryString);
+        
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        console.log('Battery health data received:', data);
+        
+        if (data.status === 'success') {
+            const categories = data.categories;
+            const totalSites = data.total_sites;
+            
+            // Update site count
+            document.getElementById('batteryCount').textContent = totalSites;
+            
+            // Update category displays
+            document.getElementById('battery-healthy').textContent = 
+                `Healthy & Sufficient: ${categories.healthy.percentage}% (${categories.healthy.count})`;
+            document.getElementById('battery-critical').textContent = 
+                `Critically: To be Replaced: ${categories.critically_replace.percentage}% (${categories.critically_replace.count})`;
+            document.getElementById('battery-poor').textContent = 
+                `Poor: To be Replaced: ${categories.poor_replace.percentage}% (${categories.poor_replace.count})`;
+            document.getElementById('battery-insufficient').textContent = 
+                `Insufficient Capacity: ${categories.insufficient.percentage}% (${categories.insufficient.count})`;
+            document.getElementById('battery-inefficient').textContent = 
+                `Inefficient Operation: ${categories.inefficient.percentage}% (${categories.inefficient.count})`;
+            document.getElementById('battery-no-data').textContent = 
+                `Insufficient Data: ${categories.no_data.percentage}% (${categories.no_data.count})`;
+            
+            // Prepare chart data with BLUE COLOR SCHEME
+            const chartData = [];
+            const chartColors = [];
+            const chartLabels = [];
+            
+            // 1. Healthy & Sufficient
+            if (categories.healthy.count > 0) {
+                chartData.push(categories.healthy.count);
+                chartColors.push('#89C2D9');
+                chartLabels.push('Healthy & Sufficient');
+            }
+            
+            // 2. Critically: To be Replaced
+            if (categories.critically_replace.count > 0) {
+                chartData.push(categories.critically_replace.count);
+                chartColors.push('#01497C');
+                chartLabels.push('Critically: To be Replaced');
+            }
+            
+            // 3. Poor: To be Replaced
+            if (categories.poor_replace.count > 0) {
+                chartData.push(categories.poor_replace.count);
+                chartColors.push('#2A6F97');
+                chartLabels.push('Poor: To be Replaced');
+            }
+            
+            // 4. Insufficient Capacity
+            if (categories.insufficient.count > 0) {
+                chartData.push(categories.insufficient.count);
+                chartColors.push('#468FAF');
+                chartLabels.push('Insufficient Capacity');
+            }
+            
+            // 5. Inefficient Operation
+            if (categories.inefficient.count > 0) {
+                chartData.push(categories.inefficient.count);
+                chartColors.push('#61A5C2');
+                chartLabels.push('Inefficient Operation');
+            }
+            
+            // 6. Insufficient Data
+            if (categories.no_data.count > 0) {
+                chartData.push(categories.no_data.count);
+                chartColors.push('#9e9e9e');
+                chartLabels.push('Insufficient Data');
+            }
+            
+            // If no data at all, show placeholder
+            if (chartData.length === 0) {
+                chartData.push(1);
+                chartColors.push('#e0e0e0');
+                chartLabels.push('No Data Available');
+            }
+            
+            // Destroy existing chart
+            if (batteryHealthChart) {
+                batteryHealthChart.destroy();
+            }
+            
+            // Create new doughnut chart
+            const canvas = document.getElementById('batteryChart');
+            if (!canvas) {
+                console.error('Battery chart canvas not found');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            batteryHealthChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        data: chartData,
+                        backgroundColor: chartColors,
+                        borderColor: document.body.classList.contains('dark-mode') ? '#18243a' : '#fff',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            color: '#fff',
+                            font: { weight: 'bold', size: 14 },
+                            formatter: function(value) { return value > 0 ? value : ''; }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a,b)=>a+b,0);
+                                    const percentage = ((context.parsed/total)*100).toFixed(1);
+                                    return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+            
+            // Update communication status
+            await updateCommunicationStatus('batteryComm', 'batteryNonComm');
+            
+            console.log('Battery health chart updated successfully with BLUE color scheme');
+        }
+    } catch (error) {
+        console.error('Error updating battery health chart:', error);
+        
+        // Show error state
+        document.getElementById('batteryCount').textContent = '0';
+        document.getElementById('battery-healthy').textContent = 'Healthy & Sufficient: 0% (0)';
+        document.getElementById('battery-critical').textContent = 'Critically: To be Replaced: 0% (0)';
+        document.getElementById('battery-poor').textContent = 'Poor: To be Replaced: 0% (0)';
+        document.getElementById('battery-insufficient').textContent = 'Insufficient Capacity: 0% (0)';
+        document.getElementById('battery-inefficient').textContent = 'Inefficient Operation: 0% (0)';
+        document.getElementById('battery-no-data').textContent = 'Insufficient Data: 0% (0)';
+    }
+}
+
+
+function openSiteVitals(range) {
+    window.location.href = `/site_vitals_details/?range=${range}`;
+}
+function createDoughnut(id, data, colors, labels) {
+    const canvas = document.getElementById(id);
+    if (!canvas) {
+        console.error('Canvas not found:', id);
+        return null;
+    }
+    const ctx = canvas.getContext('2d');
+    
+    return new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: colors,
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    enabled: true,
+                    callbacks: {
+                        label: function (context) {
+                            const value = context.parsed;
+                            const label = context.label;
+                            
+                            // Format as "label: count"
+                            return `${label}: ${value}`;
+                        }
+                    }
+                },
+                datalabels: {
+                    color: '#fff',
+                    font: { weight: 'bold', size: 14 },
+                    formatter: function(value) { return value; }
+                }
+            }
+        },
+        plugins: [ChartDataLabels],
+    });
+}
+
+const createSemiDoughnut = (id, data, colors) => {
+    const canvas = document.getElementById(id);
+    if (!canvas) {
+        console.error('Canvas not found:', id);
+        return null;
+    }
+    const ctx = canvas.getContext('2d');
+    return new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            datasets: [{
+                data: data,
+                backgroundColor: colors,
+                borderWidth: 0
+            }]
+        },
+        options: { 
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            rotation: -90,
+            circumference: 180,
+            plugins: { 
+                legend: { display: false },
+                tooltip: { enabled: true }
+            },
+            animation: { 
+                animateRotate: true,
+                animateScale: false,
+                duration: 1000
+            }
+        }
+    });
+};
+async function updateUptimeChart() {
+    console.log('Updating uptime chart...');
+    try {
+        const queryParams = buildFilterParams();
+        
+        const filterQueryString = queryParams.toString();
+        const apiUrl = filterQueryString 
+            ? `/daily-uptime-report/?${filterQueryString}`
+            : '/daily-uptime-report/';
+        console.log('Applied filters to uptime chart:', filterQueryString);
+        
+        // Get non-comm count
+        const healthApiUrl = `/api/site-health/?${filterQueryString}`;
+        const healthResponse = await fetch(healthApiUrl);
+        const healthData = await healthResponse.json();
+        const totalNonComm = healthData.non_active_sites || 0;
+        
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+        console.log('Uptime data received:', data);
+        
+        if (data.status === 'success' && data.state_report && data.state_report.length > 0) {
+            const stateData = data.state_report;
+            const labels = stateData.map(state => state.state_name);
+            const sitesMet = stateData.map(state => state.sites_met_sla);
+            const sitesNotMet = stateData.map(state => state.sites_not_met_sla);
+            
+            // Calculate non-comm per state (proportional distribution)
+            const totalCommSites = stateData.reduce((sum, state) => sum + state.total_sites, 0);
+            // const nonCommPerState = stateData.map(state => {
+            //     return Math.round((state.total_sites / totalCommSites) * totalNonComm);
+            // });
+            
+            if (uptimeChartInstance) uptimeChartInstance.destroy();
+            
+            const canvas = document.getElementById('uptimeChart');
+            if (!canvas) {
+                console.error('Uptime chart canvas not found');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            uptimeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Sites Not Met SLA',
+                            data: sitesNotMet,
+                            backgroundColor: '#01497C'
+                        },
+                        {
+                            label: 'Sites Met SLA',
+                            data: sitesMet,
+                            backgroundColor: '#61A5C2'
+                        }
+                        // ,
+                        // {
+                        //     label: 'Non-Comm Sites',
+                        //     data: nonCommPerState,
+                        //     backgroundColor: '#ef4444'
+                        // }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                afterBody: function(context) {
+                                    const stateIndex = context[0].dataIndex;
+                                    const state = stateData[stateIndex];
+                                    return [
+                                        `Total Sites: ${state.total_sites}`,
+                                        `Overall Uptime: ${state.overall_uptime_percent}%`,
+                                        // `Non-Comm: ${nonCommPerState[stateIndex]}`,
+                                        `Date: ${data.summary.report_date}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, grid: { display: false } },
+                        y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Number of Sites' } }
+                    },
+                    onClick: function(evt, elements) {
+                        if (!elements.length) return;
+                        const elementIndex = elements[0].index;
+                        const state = stateData[elementIndex];
+                        
+                        const detailParams = new URLSearchParams();
+                        detailParams.set('state_id', state.state_id);
+                        detailParams.set('state_name', state.state_name);
+                        
+                        queryParams.forEach((value, key) => {
+                        detailParams.set(key, value);
+                    });
+                    
+                    window.location.href = `/home-uptime-detail/?${detailParams.toString()}`;
+                    }
+                }
+            });
+
+            await updateCommunicationStatus('uptimeComm', 'uptimeNonComm');
+            
+            console.log('Uptime chart created successfully with filters');
+        } else {
+            console.error('Invalid data format or empty state_report');
+        }
+    } catch (err) {
+        console.error('Error loading state-wise uptime data:', err);
+    }
+}
+
+
+// async function updateNetworkChart(batteryData) {
+//     console.log('Updating network chart with data:', batteryData);
+    
+//     // Get non-comm count
+//     const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+//     const queryParams = new URLSearchParams();
+//     Object.keys(savedFilters).forEach(key => {
+//         if (savedFilters[key]) {
+//             queryParams.append(key, savedFilters[key]);
+//         }
+//     });
+    
+//     const healthResponse = await fetch(`/api/site-health/?${queryParams.toString()}`);
+//     const healthData = await healthResponse.json();
+//     const nonCommCount = healthData.non_active_sites || 0;
+    
+//     const total = batteryData.total_sites || 0;
+//     const totalWithNonComm = total;
+    
+//     document.getElementById('networkCount').textContent = totalWithNonComm;
+//     document.getElementById('voltage-critical').textContent = `Critical: ${batteryData.critical.percentage}% (${batteryData.critical.count})`;
+//     document.getElementById('voltage-low').textContent = `Site at risk: ${batteryData.low.percentage}% (${batteryData.low.count})`;
+//     document.getElementById('voltage-normal').textContent = `Operational: ${batteryData.normal.percentage}% (${batteryData.normal.count})`;
+//     document.getElementById('voltage-high').textContent = `Normal: ${batteryData.high.percentage}% (${batteryData.high.count})`;
+//     document.getElementById('voltage-na').textContent = `NA: ${batteryData.nc.percentage}% (${batteryData.nc.count})`;
+    
+//     const nonCommPercentage = totalWithNonComm ? ((nonCommCount / totalWithNonComm) * 100).toFixed(1) : 0;
+//     document.getElementById('voltage-noncomm').textContent = `Non-Comm: ${nonCommPercentage}% (${nonCommCount})`;
+    
+//     const chartData = [];
+//     const chartColors = [];
+//     const chartLabels = [];
+    
+//     if (batteryData.critical.count > 0) { 
+//         chartData.push(batteryData.critical.count); 
+//         chartColors.push('#ed4040');
+//         chartLabels.push('Critical');
+//     }
+    
+//     if (batteryData.low.count > 0) { 
+//         chartData.push(batteryData.low.count); 
+//         chartColors.push('#014F86');
+//         chartLabels.push('Site at risk');
+//     }
+    
+//     if (batteryData.normal.count > 0) { 
+//         chartData.push(batteryData.normal.count); 
+//         chartColors.push('#2A6F97');
+//         chartLabels.push('Operational');
+//     }
+    
+//     if (batteryData.high.count > 0) { 
+//         chartData.push(batteryData.high.count); 
+//         chartColors.push('#61A5C2');
+//         chartLabels.push('Normal');
+//     }
+    
+//     if (batteryData.nc.count > 0) { 
+//         chartData.push(batteryData.nc.count); 
+//         chartColors.push('#9e9e9e');
+//         chartLabels.push('NA');
+//     }
+    
+//     if (nonCommCount > 0) { 
+//         chartData.push(nonCommCount); 
+//         chartColors.push('#ef4444');
+//         chartLabels.push('Non-Comm');
+//     }
+    
+//     if (chartData.length === 0) {
+//         chartData.push(1);
+//         chartColors.push('#e0e0e0');
+//         chartLabels.push('No data');
+//     }
+    
+//     if (networkChart) networkChart.destroy();
+//     networkChart = createDoughnut('networkChart', chartData, chartColors, chartLabels);
+//     await updateCommunicationStatus('siteVitalsComm', 'siteVitalsNonComm');
+    
+//     console.log('Network chart updated with matching colors and non-comm in red');
+// }
+
+
+async function updateSiteHealthStatus() {
+    console.log('Updating site health status...');
+    try {
+        const queryParams = buildFilterParams();
+        
+        const filterQueryString = queryParams.toString();
+        const statusApiUrl = filterQueryString 
+            ? `/api/site-health-details/?${filterQueryString}`
+            : '/api/site-health-details/';
+        
+        const statusResponse = await fetch(statusApiUrl);
+        if (!statusResponse.ok) throw new Error('Network error (site-health-details)');
+        const statusData = await statusResponse.json();
+
+        // ✅ FIX: Read from kpi_data (not top-level)
+        const kpi = statusData.kpi_data || {};
+        const totalSites    = kpi.total_sites    || 0;
+        const upSites       = kpi.up_sites       || 0;
+        const downSites     = kpi.down_sites     || 0;
+        const nonActiveSites = kpi.non_comm_sites || 0;
+        const activeSites   = upSites + downSites;  // communicating sites
+        const totalAllSites = totalSites;
+
+        // Calculate percentages
+        const upPercentage      = totalAllSites ? ((upSites / totalAllSites) * 100).toFixed(1) : 0;
+        const downPercentage    = totalAllSites ? ((downSites / totalAllSites) * 100).toFixed(1) : 0;
+        const nonCommPercentage = totalAllSites ? ((nonActiveSites / totalAllSites) * 100).toFixed(1) : 0;
+
+        // Update DOM
+        document.getElementById('siteHealthCount').textContent = totalSites;
+        document.getElementById('siteHealthUp').textContent = `Up (${upSites}): ${upPercentage}%`;
+        document.getElementById('siteHealthDown').textContent = `Down (${downSites}): ${downPercentage}%`;
+        document.getElementById('siteHealthNonCommLegend').textContent = `Non-Comm (${nonActiveSites}): ${nonCommPercentage}%`;
+        document.getElementById('siteHealthComm').textContent = activeSites;
+        document.getElementById('siteHealthNonComm').textContent = nonActiveSites;
+
+        // Chart data
+        const chartData = [];
+        const chartColors = [];
+        if (upSites > 0)       { chartData.push(upSites);        chartColors.push('#89C2D9'); }
+        if (downSites > 0)     { chartData.push(downSites);      chartColors.push('#01497C'); }
+        if (nonActiveSites > 0){ chartData.push(nonActiveSites); chartColors.push('#ef4444'); }
+        if (chartData.length === 0) { chartData.push(1); chartColors.push('#e0e0e0'); }
+
+        if (siteHealthChart) siteHealthChart.destroy();
+        siteHealthChart = createSemiDoughnut('siteHealthChartCanvas', chartData, chartColors);
+
+    } catch (err) {
+        console.error('Error loading site health status:', err);
+        document.getElementById('siteHealthCount').textContent = '0';
+        document.getElementById('siteHealthUp').textContent = 'Up (0): 0.0%';
+        document.getElementById('siteHealthDown').textContent = 'Down (0): 0.0%';
+        document.getElementById('siteHealthNonCommLegend').textContent = 'Non-Comm (0): 0.0%';
+        document.getElementById('siteHealthComm').textContent = '0';
+        document.getElementById('siteHealthNonComm').textContent = '0';
+        if (siteHealthChart) siteHealthChart.destroy();
+        siteHealthChart = createSemiDoughnut('siteHealthChartCanvas', [1], ['#e0e0e0']);
+    }
+}
+const siteHealthCanvas = document.getElementById('siteHealthChartCanvas');
+if (siteHealthCanvas) {
+    siteHealthCanvas.onclick = function() {
+        window.location.href = DJANGO_CONFIG.urls.siteHealthDetails + "?status=all";
+    };
+}
+async function loadDashboardData() {
+    console.log('Loading dashboard data...');
+    try {
+        const queryParams = buildFilterParams();
+        
+        const filterQueryString = queryParams.toString();
+        const apiUrl = filterQueryString 
+            ? `/api/site-status/?${filterQueryString}`
+            : '/api/site-status/';
+        
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        console.log('Dashboard data loaded:', data);
+        console.log('Applied filters:', filterQueryString);
+        
+        if (data.battery_analytics) {
+            updateNetworkChart(data.battery_analytics);
+        } else {
+            console.warn('Battery analytics data not available');
+        }
+        
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        
+        if (!networkChart) {
+            networkChart = createDoughnut('networkChart', [1], ['#e0e0e0']);
+        }
+    }
+}
+
+
+function initPTWChart() {
+    const canvas = document.getElementById('ptwTypeChart');
+    if (!canvas) {
+        console.error('PTW chart canvas not found');
+        return;
+    }
+    
+    const ptwTypeData = [
+        { type: 'Work at Height', count: 3  },
+        { type: 'Electrical Work', count: 95 },
+        { type: 'Hot Work Permit', count: 2 }
+    ];
+    const ptwTypeCanvas = canvas.getContext('2d');
+    new Chart(ptwTypeCanvas, {
+        type: 'doughnut',
+        data: {
+            labels: ptwTypeData.map(d => d.type),
+            datasets: [{
+                data: ptwTypeData.map(d => d.count),
+                backgroundColor: ['#01497C', '#468FAF', '#A9D6E5']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: {
+                legend: { display: false },
+                datalabels: {
+                    color: '#fff',
+                    font: { weight: 'bold', size: 14 },
+                    formatter: function(value) { return value; }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a,b)=>a+b,0);
+                            return `${context.label}: ${context.parsed} (${((context.parsed/total)*100).toFixed(1)}%)`;
+                        }
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+
+    updateCommunicationStatus('ptwComm', 'ptwNonComm');
+    
+    console.log('PTW chart initialized');
+}
+
+function initializeDashboard() {
+    console.log('=== Dashboard Initialization Started ===');
+    
+    if (typeof Chart === 'undefined') {
+        console.error('Chart.js is not loaded! Cannot initialize dashboard.');
+        return;
+    }
+    
+    if (typeof ChartDataLabels === 'undefined') {
+        console.error('ChartDataLabels plugin is not loaded!');
+        return;
+    }
+    
+    console.log('All required libraries loaded successfully');
+    
+    Chart.register(ChartDataLabels);
+    
+    initPTWChart();
+    
+    updateCommunicationStatus('batteryComm', 'batteryNonComm');
+    
+    setTimeout(() => {
+        loadDashboardData();
+        updateSiteHealthStatus();
+        updateUptimeChart();
+        updateAutomationChart();
+        updateBatteryHealthChart();
+
+    }, 500);
+    
+    console.log('=== Dashboard Initialization Complete ===');
+}
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded - Starting initialization...');
+    
+    setTimeout(function() {
+        initializeDashboard();
+    }, 100);
+});
+</script>
+{% endblock body %}

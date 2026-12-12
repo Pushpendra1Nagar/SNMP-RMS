@@ -1,0 +1,904 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+    :root {
+        --background-light: #f8fafc;
+        --background-dark: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        --card-light: #ffffff;
+        --card-dark: #1e293b;
+        --card-text-light: #334155;
+        --card-text-dark: #e2e8f0;
+        --card-border-light: #e2e8f0;
+        --card-border-dark: #334155;
+        --box-shadow-light: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        --box-shadow-dark:  0 4px 6px -1px rgba(0,0,0,0.2), 0 2px 4px -1px rgba(0,0,0,0.1);
+        --accent-blue: #3b82f6;
+        --accent-light-blue: #60a5fa;
+        --accent-medium-blue: #2563eb;
+        --accent-dark-blue: #1d4ed8;
+        --accent-very-light-blue: #93c5fd;
+        --accent-very-dark-blue: #1e40af;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        background: var(--background-light);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--card-text-light);
+        line-height: 1.6;
+    }
+    body.dark-mode { background: var(--background-dark); color: var(--card-text-dark); }
+
+    .main-content {
+        margin-left: 72px;
+        margin-top: 1px;
+        width: calc(100vw - 72px);
+        transition: margin-left 0.3s ease;
+        min-height: calc(100vh - 56px);
+        background: var(--background-light);
+        padding: 1.5rem;
+    }
+    .dark-mode .main-content { background: var(--background-dark); }
+    .sidebar:hover ~ .main-content { margin-left:250px; width:calc(100vw - 250px); }
+
+    .dashboard-header { margin-bottom: 2rem; }
+    .dashboard-title { font-size:1.875rem; font-weight:700; color:var(--accent-blue); }
+    .dark-mode .dashboard-title { color:var(--accent-light-blue); }
+    .dashboard-subtitle { color:var(--card-text-light); font-size:1rem; margin-bottom:1.5rem; }
+    .dark-mode .dashboard-subtitle { color:var(--card-text-dark); }
+
+    .incident-filter-container { display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; }
+    .incident-filter-group { display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; }
+    .incident-filter-label { font-size:0.875rem; font-weight:500; color:var(--card-text-light); white-space:nowrap; }
+    .dark-mode .incident-filter-label { color:var(--card-text-dark); }
+
+    .incident-filter-btn {
+        background: var(--card-light); color: var(--card-text-light);
+        border: 1px solid var(--card-border-light);
+        padding: 0.5rem 1rem; border-radius: 0.75rem;
+        font-size: 0.875rem; font-weight: 500; cursor: pointer;
+        transition: all 0.2s ease; white-space: nowrap;
+    }
+    .dark-mode .incident-filter-btn {
+        background:var(--card-dark); color:var(--card-text-dark); border:1px solid var(--card-border-dark);
+    }
+    .incident-filter-btn:hover { transform:translateY(-1px); box-shadow:var(--box-shadow-light); }
+    .incident-filter-btn.active { background:var(--accent-blue); color:white; border-color:var(--accent-blue); }
+
+    .live-badge {
+        display:inline-flex; align-items:center; gap:6px;
+        background:rgba(16,185,129,0.1); color:#10b981;
+        border-radius:12px; padding:4px 10px; font-size:0.75rem; font-weight:600;
+    }
+    .live-dot { width:8px; height:8px; background:#10b981; border-radius:50%; animation:pulse 2s infinite; }
+    @keyframes pulse {
+        0%  { opacity:1; transform:scale(1); }
+        50% { opacity:0.5; transform:scale(1.1); }
+        100%{ opacity:1; transform:scale(1); }
+    }
+
+    /* Stats */
+    .stats-grid {
+        display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+        gap:1.5rem; margin-bottom:2rem;
+    }
+    .stat-card {
+        background:var(--card-light); border-radius:1rem; padding:1rem;
+        box-shadow:var(--box-shadow-light); border:1px solid var(--card-border-light);
+        transition:all 0.3s ease; cursor:pointer; position:relative; overflow:hidden;
+    }
+    .stat-card::before {
+        content:''; position:absolute; top:0; left:0;
+        width:4px; height:100%; background:var(--accent-very-light-blue);
+    }
+    .dark-mode .stat-card {
+        background:var(--card-dark); box-shadow:var(--box-shadow-dark); border:1px solid var(--card-border-dark);
+    }
+    .stat-card:hover { transform:translateY(-4px); box-shadow:0 20px 25px -5px rgba(0,0,0,0.1); }
+    .stat-value { font-size:2rem; font-weight:700; margin-bottom:0.25rem; line-height:1; transition:all 0.3s; }
+    .stat-major  { color:var(--warning); }
+    .stat-minor  { color:var(--accent-blue); }
+    .stat-open   { color:#ef4444; }
+    .stat-cleared{ color:var(--success); }
+    .stat-label  { font-size:0.875rem; color:var(--card-text-light); font-weight:500; }
+    .dark-mode .stat-label { color:var(--card-text-dark); }
+
+    /* Charts */
+    .chart-section {
+        display:grid; grid-template-columns:repeat(auto-fit, minmax(400px, 1fr));
+        gap:1.5rem; margin-bottom:2rem;
+    }
+    .chart-box {
+        background:var(--card-light); border-radius:1rem; padding:1.5rem;
+        box-shadow:var(--box-shadow-light); border:1px solid var(--card-border-light);
+        height:320px; display:flex; flex-direction:column;
+    }
+    .dark-mode .chart-box {
+        background:var(--card-dark); box-shadow:var(--box-shadow-dark); border:1px solid var(--card-border-dark);
+    }
+    .chart-header { display:flex; justify-content:space-between; align-items:center; flex-shrink:0; margin-bottom:0.75rem; }
+    .chart-title  { font-size:1.125rem; font-weight:600; color:var(--card-text-light); }
+    .dark-mode .chart-title { color:var(--card-text-dark); }
+    .chart-container { flex:1; position:relative; width:100%; min-height:0; }
+
+    /* Donut */
+    .donut-container {
+        width:100%; height:100%; display:flex; flex-direction:column;
+        align-items:center; justify-content:space-between;
+    }
+    .donut-chart-wrapper {
+        display:flex; align-items:center; justify-content:center;
+        width:100%; flex:1; min-height:0;
+    }
+    .horizontal-legend {
+        display:flex; justify-content:center; flex-wrap:wrap;
+        gap:0.75rem; width:100%; padding:0 1rem; flex-shrink:0;
+    }
+    .legend-item { display:flex; align-items:center; gap:0.5rem; font-size:0.75rem; color:var(--card-text-light); }
+    .dark-mode .legend-item { color:var(--card-text-dark); }
+    .legend-color { width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+
+    /* Table */
+    .table-section {
+        background:var(--card-light); border-radius:1rem;
+        box-shadow:var(--box-shadow-light); border:1px solid var(--card-border-light);
+        overflow:hidden; margin-bottom:2rem;
+    }
+    .dark-mode .table-section {
+        background:var(--card-dark); box-shadow:var(--box-shadow-dark); border:1px solid var(--card-border-dark);
+    }
+    .table-header { padding:1.25rem 1.5rem; background:var(--accent-blue); color:white; display:flex; justify-content:space-between; align-items:center; }
+    .table-title  { font-size:1.25rem; font-weight:600; color:white; }
+    .table-count  { font-size:0.875rem; color:rgba(255,255,255,0.85); }
+
+    .table-scroll { max-height:65vh; overflow-y:auto; overflow-x:auto; position:relative; }
+    .data-table   { width:100%; border-collapse:separate; border-spacing:0; min-width:900px; }
+    .data-table thead th {
+        position:sticky; top:0; z-index:40;
+        background:var(--accent-very-light-blue);
+        font-weight:600; color:var(--card-text-light);
+        font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px;
+        padding:1rem; text-align:left;
+        box-shadow:inset 0 -1px 0 var(--card-border-light);
+    }
+    .dark-mode .data-table thead th {
+        background:var(--accent-medium-blue); color:var(--card-text-dark);
+        box-shadow:inset 0 -1px 0 var(--card-border-dark);
+    }
+    .data-table td { padding:0.85rem 1rem; border-bottom:1px solid var(--card-border-light); font-size:0.875rem; }
+    .dark-mode .data-table td { border-bottom:1px solid var(--card-border-dark); }
+    .data-table tbody tr { transition:background-color 0.2s ease; }
+    .data-table tbody tr:hover { background:rgba(59,130,246,0.05); }
+    .dark-mode .data-table tbody tr:hover { background:rgba(59,130,246,0.1); }
+
+    /* Badges */
+    .severity-badge, .status-badge {
+        padding:0.375rem 0.75rem; border-radius:1rem;
+        font-size:0.72rem; font-weight:600; text-align:center;
+        display:inline-block; min-width:60px;
+    }
+    .severity-major     { background:rgba(245,158,11,0.1); color:var(--warning);      border:1px solid rgba(245,158,11,0.2); }
+    .severity-minor     { background:rgba(59,130,246,0.1); color:var(--accent-blue);  border:1px solid rgba(59,130,246,0.2); }
+    .severity-fire      { background:rgba(239,68,68,0.1);  color:#ef4444;             border:1px solid rgba(239,68,68,0.2); }
+    .severity-nightdoor { background:rgba(138,43,226,0.1); color:#8a2be2;             border:1px solid rgba(138,43,226,0.2); }
+    .status-open        { background:rgba(239,68,68,0.1);  color:#ef4444;             border:1px solid rgba(239,68,68,0.2); }
+    .status-resolved    { background:rgba(16,185,129,0.1); color:var(--success);      border:1px solid rgba(16,185,129,0.2); }
+
+    .loading {
+        display:inline-block; width:20px; height:20px;
+        border:2px solid rgba(59,130,246,0.3); border-radius:50%;
+        border-top-color:var(--accent-blue); animation:spin 1s ease-in-out infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .empty-state { text-align:center; padding:3rem 2rem; color:var(--card-text-light); }
+    .dark-mode .empty-state { color:var(--card-text-dark); }
+    .empty-state-icon { font-size:3rem; margin-bottom:1rem; opacity:0.5; }
+
+    @media (max-width:1200px) { .chart-section { grid-template-columns:1fr; } .chart-box { height:300px; } }
+    @media (max-width:768px) {
+        .main-content { margin-left:0; width:100vw; padding:1rem; }
+        .stats-grid { grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:1rem; }
+        .chart-section { grid-template-columns:1fr; gap:1rem; }
+        .chart-box { height:300px; padding:1.25rem; }
+        .incident-filter-container { flex-direction:column; align-items:flex-start; }
+    }
+    .text-sm { font-size:0.875rem; }
+    .text-xs { font-size:0.75rem; }
+    .font-semibold { font-weight:600; }
+</style>
+
+<main class="main-content">
+    {% include "filters/filters.html" %}
+
+    <!-- Header -->
+    <div class="dashboard-header">
+        <div class="incident-filter-container" style="justify-content:space-between; align-items:flex-start;">
+            <div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
+                    <h1 class="dashboard-title">NOC Analytics Dashboard</h1>
+                    <span class="live-badge"><div class="live-dot"></div>LIVE</span>
+                </div>
+                <p class="dashboard-subtitle">Monitor and analyze network operations center incidents in real-time</p>
+            </div>
+            <div class="incident-filter-group">
+                <span class="incident-filter-label">Filter by:</span>
+                <button class="incident-filter-btn active" data-filter="all">All Incidents</button>
+                <button class="incident-filter-btn" data-filter="major">Major</button>
+                <button class="incident-filter-btn" data-filter="minor">Minor</button>
+                <button class="incident-filter-btn" data-filter="open">Open</button>
+                <button class="incident-filter-btn" data-filter="closed">Closed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card" data-filter="all">
+            <div class="stat-value" style="color:var(--accent-blue);" id="totalCount">0</div>
+            <div class="stat-label">Total Alarms</div>
+        </div>
+        <div class="stat-card" data-filter="major">
+            <div class="stat-value stat-major" id="majorCount">0</div>
+            <div class="stat-label">Major Alarms</div>
+        </div>
+        <div class="stat-card" data-filter="minor">
+            <div class="stat-value stat-minor" id="minorCount">0</div>
+            <div class="stat-label">Minor Alarms</div>
+        </div>
+        <div class="stat-card" data-filter="open">
+            <div class="stat-value stat-open" id="openCount">0</div>
+            <div class="stat-label">Active / Open</div>
+        </div>
+        <div class="stat-card" data-filter="closed">
+            <div class="stat-value stat-cleared" id="closedCount">0</div>
+            <div class="stat-label">Closed Today</div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-section">
+        <!--<div class="chart-box">-->
+        <!--    <div class="chart-header"><h3 class="chart-title">Incident Trend (Last 7 Days)</h3></div>-->
+        <!--    <div class="chart-container"><canvas id="incidentTrendChart"></canvas></div>-->
+        <!--</div>-->
+
+        <div class="chart-box">
+            <div class="chart-header"><h3 class="chart-title">Severity Distribution</h3></div>
+            <div class="chart-container">
+                <div class="donut-container">
+                    <div class="donut-chart-wrapper"><canvas id="severityChart"></canvas></div>
+                    <div class="horizontal-legend" id="severityLegend"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-header"><h3 class="chart-title">Top 5 Alarm Types</h3></div>
+            <div class="chart-container"><canvas id="topAlarmsChart"></canvas></div>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-header"><h3 class="chart-title">Open vs Closed Today</h3></div>
+            <div class="chart-container"><canvas id="openClosedChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-section">
+        <div class="table-header">
+            <h3 class="table-title">Alarm Incidents</h3>
+            <span class="table-count" id="tableCount"></span>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table" id="incidentsTable">
+                <thead>
+                    <tr>
+                        <th>Event ID</th>
+                        <th>Site ID</th>
+                        <th>Site Name</th>
+                        <th>Alarm Type</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody id="incidentsTableBody">
+                    <tr>
+                        <td colspan="9" style="text-align:center; padding:2rem;">
+                            <div class="loading"></div>
+                            <div class="text-sm" style="margin-top:0.5rem;">Loading incidents…</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// SEVERITY MAPS  — identical to live_alarms page
+// ─────────────────────────────────────────────────────────────
+const smpsAlarmSeverityMap = {
+    HIGH_TEMPERATURE:    'Major',
+    FIRE_and_SMOKE:      'Fire',
+    LOW_BATTERY_VOLTAGE: 'Major',
+    MAINS_FAIL:          'Major',
+    DG_ON:               'Major',
+    DG_Failed_to_start:  'Major',
+    SITE_ON_BATTERY:     'Major',
+    EMERGENCY_FAULT:     'Minor',
+    ALTERNATOR_FAULT:    'Minor',
+    DG_OVERLOAD:         'Minor',
+    DG_FUEL_LEVEL_LOW1:  'Minor',
+    DG_FUEL_LEVEL_LOW2:  'Minor',
+    LLOP_FAULT:          'Minor',
+    DG_Failed_to_stop:   'Minor',
+    DOOR_ALARM:          'Minor',
+    reserve:             'Minor'
+};
+
+const tpmsAlarmSeverityMap = {
+    "BB Loop Break":"Major","BB1 DisConnect":"Major","BB2 Disconnect":"Major",
+    "BB3 Disconnect":"Major","BB4 Disconnect":"Major","Extra Alarm":"Minor",
+    "SOBT":"Minor","Rectifier Fail":"Major","RRU Disconnect":"Major","BTS Open":"Major",
+    "RTN Open":"Major","Door-Open":"Minor","Shelter Loop Break":"Major","Fiber cut":"Major",
+    "camera alarm":"Major","BTS CABLE CUT":"Major","cable loop break":"Major",
+    "Motion 1":"Minor","Motion 2":"Minor","Fiber Cabinet open":"Major",
+    "DG Battery Disconnected":"Major","RTN cabinet open":"Major","airtel odc rack":"Major",
+    "idea odc rack":"Major","Idea BTS Cabinet":"Major","Airtel BTS Cabinet":"Major",
+    "Door-Open 2":"Minor","Solar Voltage Sensing":"Major","Solar Loop Break":"Major",
+    "AC 1 Fail":"Major","AC 2 Fail":"Major","AC 3 Fail":"Major","AC 4 Fail":"Major",
+    "Fire and smoke 1":"Fire","fire and smoke 2":"Fire","High Temperature":"Major",
+    "DC Battery low":"Major","Mains Failed":"Major","Moter 1 Loop Break":"Major",
+    "Moter 2 Loop Break":"Major","DG on Load":"Minor","Starter Cabinet Open":"Major",
+    "Site Battery Low":"Major","DG Common Fault":"Major","Site On Battery":"Major",
+    "BB Cabinet Door Open":"Major","OAD Shelter Loop Break":"Major","OAD RRU Disconnect":"Major",
+    "OAD BB Cabinet Door Open":"Minor","OAD BTS Open":"Major","OAD BTS 1 Open":"Major",
+    "OAD BTS 2 Open":"Major","PUMP 1":"Minor","Pump 2":"Minor","Pump 3":"Minor",
+    "B LVD Cut":"Major","L LVD Cut":"Major","Dg door open":"Minor","DG BATTERY LOOPING":"Major",
+    "RF CABLE DISCONNECT":"Major","Motion 3":"Minor","Motion 4":"Minor",
+    "Vibration sensor 1":"Minor","Vibration sensor2":"Minor","Servo cabinet open":"Major",
+    "Vibration Sensor 3":"Minor","Vibration sensor 4":"Minor","Vibration sensor 5":"Minor",
+    "mains voltage trip":"Major","DG Faild to start":"Major","DG Faild to OFF":"Major",
+    "Door Open":"Minor","TPMS Battery Low":"Major","Hooter":"Major","FSMK":"Major",
+    "DOPN":"Minor","TPMS Supply Failed":"Minor","MOTN":"Major","AM MNSF":"Major","BTLV":"Major"
+};
+
+// ─────────────────────────────────────────────────────────────
+// HELPERS — identical logic to live_alarms page
+// ─────────────────────────────────────────────────────────────
+function isNightTime(ts) {
+    const h = new Date(ts).getHours();
+    return h >= 22 || h < 6;
+}
+
+function isDoorAlarm(field, name) {
+    if (field === 'DOOR_ALARM') return true;
+    return ['door-open','door open','dopn','door_open'].some(p => (name||'').toLowerCase().includes(p));
+}
+
+/**
+ * getSeverity — mirrors live_alarms.html getSeverityFromAlarms()
+ * Returns: 'Major' | 'Minor' | 'Fire' | 'NightDoor'
+ */
+function getSeverity(alarm) {
+    const type = alarm.alarm_type;
+    const ts   = alarm.created_dt || alarm.create_dt || alarm.start_time;
+
+    if (type === 'tpms') {
+        const name = alarm.alarm_name || '';
+        const nl   = name.toLowerCase();
+        if (nl.includes('fire') || nl.includes('smoke') || nl.includes('fsmk')) return 'Fire';
+        if (isDoorAlarm(null, name) && ts && isNightTime(ts)) return 'NightDoor';
+        return tpmsAlarmSeverityMap[name] || 'Minor';
+    }
+
+    // SMPS: inspect active_alarms + closed_alarms arrays first
+    const all = [...(alarm.active_alarms || []), ...(alarm.closed_alarms || [])];
+
+    if (all.length === 0) {
+        // fallback to top-level field / alarm_name (live_fast_alarms structure)
+        const f = alarm.alarm_name || alarm.alarm_field || '';
+        if (f === 'FIRE_and_SMOKE') return 'Fire';
+        if (isDoorAlarm(f, f) && ts && isNightTime(ts)) return 'NightDoor';
+        return smpsAlarmSeverityMap[f] || 'Minor';
+    }
+
+    // Fire or NightDoor takes priority
+    for (const a of all) {
+        if (a.field === 'FIRE_and_SMOKE') return 'Fire';
+        if (isDoorAlarm(a.field, a.name) && ts && isNightTime(ts)) return 'NightDoor';
+    }
+
+    // Major beats Minor
+    for (const a of all) {
+        if ((smpsAlarmSeverityMap[a.field] || 'Minor') === 'Major') return 'Major';
+    }
+    return 'Minor';
+}
+
+/**
+ * isAlarmOpen — mirrors live_alarms page logic
+ * An alarm is open when end_time is absent OR status_label is ACTIVE.
+ */
+function isAlarmOpen(alarm) {
+    // SMPS (rms_alarm_log) path
+    if (alarm.alarm_type === 'smps') {
+        if (alarm.alarm_status === 'Open')  return true;
+        if (alarm.alarm_status === 'Closed') return false;
+        return !alarm.end_time;
+    }
+    // TPMS (live_fast_alarms) path
+    if (alarm.alarm_status === 'Open')  return true;
+    if (alarm.alarm_status === 'Closed') return false;
+    return alarm.is_currently_active === true || !alarm.end_time;
+}
+
+function getAlarmDisplayName(alarm) {
+    if (alarm.alarm_type === 'tpms') return alarm.alarm_name || 'Unknown';
+    const all = [...(alarm.active_alarms||[]), ...(alarm.closed_alarms||[])];
+    if (all.length) return all.map(a => a.name || a.field).join(', ');
+    return alarm.alarm_name || alarm.alarm_field || 'Unknown';
+}
+
+function formatTs(ts) {
+    if (!ts) return '—';
+    const d = new Date(ts);
+    if (isNaN(d)) return String(ts);
+    return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function formatDuration(secs) {
+    if (!secs || secs <= 0) return '0s';
+    secs = Math.abs(parseInt(secs));
+    if (secs < 60)    return secs + 's';
+    if (secs < 3600)  return `${Math.floor(secs/60)}m ${secs%60}s`;
+    if (secs < 86400) return `${Math.floor(secs/3600)}h ${Math.floor((secs%3600)/60)}m`;
+    return `${Math.floor(secs/86400)}d ${Math.floor((secs%86400)/3600)}h`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+let allAlarms      = [];
+let trendData      = null;          // will hold {labels, major, minor}
+let currentFilter  = 'all';
+let currentCharts  = {};
+let refreshTimer   = null;
+
+// ─────────────────────────────────────────────────────────────
+// FETCH  — EXACTLY mirrors live_alarms page (no deduplication)
+// ─────────────────────────────────────────────────────────────
+function buildQs(extraParams) {
+    const saved = JSON.parse(localStorage.getItem('persistentFilters') || '{}');
+    const qs    = new URLSearchParams();
+    Object.keys(saved).forEach(k => { if (saved[k] && k !== 'alarm_t') qs.append(k, saved[k]); });
+    if (extraParams) Object.keys(extraParams).forEach(k => qs.set(k, extraParams[k]));
+    return { qs: qs.toString(), alarmT: saved['alarm_t'] || 'all' };
+}
+
+async function fetchFromApis(qstr, alarmT) {
+    const smpsUrl = (!alarmT || alarmT === 'all' || alarmT === 'smps')
+        ? `/api/alarms/${qstr ? '?' + qstr : ''}` : null;
+    const tpmsUrl = (!alarmT || alarmT === 'all' || alarmT === 'tpms')
+        ? `/api/live-fast-alarms/${qstr ? '?' + qstr : ''}` : null;
+
+    const fetches = [];
+    if (smpsUrl) fetches.push(fetch(smpsUrl).then(r => r.json()).catch(() => []));
+    if (tpmsUrl) fetches.push(fetch(tpmsUrl).then(r => r.json()).catch(() => ({ data:[] })));
+
+    if (!fetches.length) return [];
+
+    const results = await Promise.all(fetches);
+    let smps = [], tpms = [], ri = 0;
+
+    if (smpsUrl) {
+        const d = results[ri++];
+        smps = Array.isArray(d) ? d : (d?.data ?? d?.alarms ?? []);
+    }
+    if (tpmsUrl) {
+        const d = results[ri++];
+        tpms = Array.isArray(d) ? d : (d?.data ?? d?.alarms ?? []);
+    }
+
+    // Tag alarm_type — NO deduplication, exactly like live alarms page
+    return [
+        ...smps.map(a => ({ ...a, alarm_type: 'smps' })),
+        ...tpms.map(a => ({ ...a, alarm_type: 'tpms' }))
+    ];
+}
+
+// ─────────────────────────────────────────────────────────────
+// FETCH TREND FROM NEW API
+// ─────────────────────────────────────────────────────────────
+// async function fetchTrendFromAPI() {
+//     try {
+//         const response = await fetch('/api/analytics/trend/?days=7');
+//         const data = await response.json();
+//         if (data.status === 'success') {
+//             trendData = data;
+//         } else {
+//             console.warn('Trend API returned error, using today’s data as fallback');
+//             trendData = null;
+//         }
+//     } catch (err) {
+//         console.error('Failed to fetch trend data:', err);
+//         trendData = null;
+//     }
+//     // Always update the chart (will use fallback if trendData is null)
+//     updateTrendChart();
+// }
+
+async function fetchAlarms() {
+    const { qs, alarmT } = buildQs();
+
+    // Fetch today's alarms (same as live alarms page — no extra params)
+    const todayData = await fetchFromApis(qs, alarmT);
+
+    // Sort newest-first, exactly like live alarms page
+    todayData.sort((a, b) => {
+        const ta = +new Date(a.created_dt || a.create_dt || a.start_time || 0);
+        const tb = +new Date(b.created_dt || b.create_dt || b.start_time || 0);
+        return tb - ta;
+    });
+
+    allAlarms = todayData;
+
+    // Fetch 7-day trend data from the new API
+    // await fetchTrendFromAPI();
+
+    renderAll();
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────
+function renderAll() {
+    updateKPIs(allAlarms);
+    updateCharts(allAlarms);
+    updateTable(applyFilter(allAlarms, currentFilter));
+}
+
+// ── Filter ────────────────────────────────────────────────────
+function applyFilter(alarms, filter) {
+    if (filter === 'all') return alarms;
+    return alarms.filter(a => {
+        const sev  = getSeverity(a).toLowerCase();
+        const open = isAlarmOpen(a);
+        if (filter === 'major')  return sev === 'major' || sev === 'nightdoor' || sev === 'fire';
+        if (filter === 'minor')  return sev === 'minor';
+        if (filter === 'open')   return open;
+        if (filter === 'closed') return !open;
+        return true;
+    });
+}
+
+// ── KPIs — match live_alarms page counts exactly ──────────────
+function updateKPIs(alarms) {
+    let total=0, major=0, minor=0, fire=0, nightDoor=0, open=0, closed=0;
+
+    alarms.forEach(a => {
+        total++;
+        const sev  = getSeverity(a).toLowerCase();
+        const isOpen = isAlarmOpen(a);
+
+        // EXACTLY mirrors live_alarms page:
+        // fire → fire bucket
+        // nightDoor → nightDoor bucket  (shown separately if needed)
+        // major → major
+        // else → minor
+        if      (sev === 'fire')      fire++;
+        else if (sev === 'nightdoor') nightDoor++;
+        else if (sev === 'major')     major++;
+        else                          minor++;
+
+        if (isOpen) open++; else closed++;
+    });
+
+    document.getElementById('totalCount').textContent  = total;
+    // major card shows Major + Fire + NightDoor (same as live_alarms "Major Alarms" KPI)
+    document.getElementById('majorCount').textContent  = major + fire + nightDoor;
+    document.getElementById('minorCount').textContent  = minor;
+    document.getElementById('openCount').textContent   = open;
+    document.getElementById('closedCount').textContent = closed;
+}
+
+// ─────────────────────────────────────────────────────────────
+// TREND CHART – uses trendData if available, otherwise fallback
+// ─────────────────────────────────────────────────────────────
+// function updateTrendChart() {
+//     const isDark    = document.body.classList.contains('dark-mode');
+//     const gridColor = isDark ? '#334155' : '#e2e8f0';
+//     const textColor = isDark ? '#e2e8f0' : '#334155';
+//     const bgColor   = isDark ? '#1e293b' : '#ffffff';
+
+//     if (currentCharts.trend) {
+//         currentCharts.trend.destroy();
+//         currentCharts.trend = null;
+//     }
+
+//     let labels, majorData, minorData;
+
+//     if (trendData) {
+//         // Use data from the new API
+//         labels = trendData.labels;
+//         majorData = trendData.major;
+//         minorData = trendData.minor;
+//     } else {
+//         // Fallback: compute from today's alarms (for the last 7 days, only today has data)
+//         const fallbackLabels = [], fallbackMajor = [], fallbackMinor = [];
+//         for (let i = 6; i >= 0; i--) {
+//             const d = new Date();
+//             d.setDate(d.getDate() - i);
+//             fallbackLabels.push(d.toLocaleDateString(undefined, {month:'2-digit', day:'2-digit'}));
+//             if (i === 0) {
+//                 // Today: count from allAlarms
+//                 let maj = 0, min = 0;
+//                 allAlarms.forEach(a => {
+//                     const sev = getSeverity(a).toLowerCase();
+//                     if (sev === 'major' || sev === 'fire' || sev === 'nightdoor') maj++;
+//                     else min++;
+//                 });
+//                 fallbackMajor.push(maj);
+//                 fallbackMinor.push(min);
+//             } else {
+//                 fallbackMajor.push(0);
+//                 fallbackMinor.push(0);
+//             }
+//         }
+//         labels = fallbackLabels;
+//         majorData = fallbackMajor;
+//         minorData = fallbackMinor;
+//     }
+
+//     const trendCtx = document.getElementById('incidentTrendChart').getContext('2d');
+//     currentCharts.trend = new Chart(trendCtx, {
+//         type: 'line',
+//         data: {
+//             labels: labels,
+//             datasets: [
+//                 {
+//                     label: 'Major',
+//                     data: majorData,
+//                     borderColor: '#f59e0b',
+//                     backgroundColor: 'rgba(245,158,11,0.1)',
+//                     tension: 0.4,
+//                     fill: true,
+//                     borderWidth: 2,
+//                     pointBackgroundColor: '#f59e0b',
+//                     pointBorderColor: '#fff',
+//                     pointBorderWidth: 2,
+//                     pointRadius: 4
+//                 },
+//                 {
+//                     label: 'Minor',
+//                     data: minorData,
+//                     borderColor: '#3b82f6',
+//                     backgroundColor: 'rgba(59,130,246,0.08)',
+//                     tension: 0.4,
+//                     fill: true,
+//                     borderWidth: 2,
+//                     pointBackgroundColor: '#3b82f6',
+//                     pointBorderColor: '#fff',
+//                     pointBorderWidth: 2,
+//                     pointRadius: 4
+//                 }
+//             ]
+//         },
+//         options: {
+//             responsive: true,
+//             maintainAspectRatio: false,
+//             plugins: {
+//                 legend: { display: true, position: 'top', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } },
+//                 tooltip: { backgroundColor: bgColor, titleColor: textColor, bodyColor: textColor, borderColor: gridColor, borderWidth: 1 }
+//             },
+//             scales: {
+//                 x: { grid: { color: gridColor, borderDash: [5, 5] }, ticks: { color: textColor } },
+//                 y: { beginAtZero: true, grid: { color: gridColor, borderDash: [5, 5] }, ticks: { color: textColor, precision: 0 } }
+//             }
+//         }
+//     });
+// }
+
+// ─────────────────────────────────────────────────────────────
+// CHARTS (severity, top5, open/closed — uses today's dataset)
+// ─────────────────────────────────────────────────────────────
+function updateCharts(alarms) {
+    // Destroy non-trend charts only
+    ['severity','top','openClosed'].forEach(k => { if (currentCharts[k]) { currentCharts[k].destroy(); currentCharts[k] = null; } });
+
+    const isDark    = document.body.classList.contains('dark-mode');
+    const gridColor = isDark ? '#334155' : '#e2e8f0';
+    const textColor = isDark ? '#e2e8f0' : '#334155';
+    const bgColor   = isDark ? '#1e293b' : '#ffffff';
+
+    // ── 1. Severity Donut (Major / Minor only — Fire folds into Major) ──
+    let majCnt = 0, minCnt = 0;
+    alarms.forEach(a => {
+        const s = getSeverity(a).toLowerCase();
+        if (s === 'major' || s === 'fire' || s === 'nightdoor') majCnt++;
+        else minCnt++;
+    });
+
+    const sevColors = ['#f59e0b','#3b82f6'];
+    const sevLabels = ['Major','Minor'];
+    const sevData   = [majCnt, minCnt];
+
+    const sevCtx = document.getElementById('severityChart').getContext('2d');
+    currentCharts.severity = new Chart(sevCtx, {
+        type:'doughnut',
+        data:{ labels:sevLabels, datasets:[{ data:sevData, backgroundColor:sevColors, borderWidth:2, borderColor:isDark?'#1e293b':'#ffffff' }] },
+        options:{
+            responsive:true, maintainAspectRatio:true, cutout:'65%',
+            plugins:{
+                legend:{ display:false },
+                tooltip:{ backgroundColor:bgColor, titleColor:textColor, bodyColor:textColor, borderColor:gridColor, borderWidth:1 }
+            }
+        }
+    });
+
+    const legendEl = document.getElementById('severityLegend');
+    legendEl.innerHTML = '';
+    const tot = sevData.reduce((s,v)=>s+v,0);
+    sevLabels.forEach((lbl,i) => {
+        const pct = tot ? ((sevData[i]/tot)*100).toFixed(1) : '0.0';
+        legendEl.innerHTML += `<div class="legend-item">
+            <div class="legend-color" style="background:${sevColors[i]};"></div>
+            <span>${lbl}: ${sevData[i]} (${pct}%)</span>
+        </div>`;
+    });
+
+    // ── 2. Top 5 Alarm Types ──────────────────────────────────────
+    const typeCounts = {};
+    alarms.forEach(a => {
+        const name = getAlarmDisplayName(a).split(',')[0].trim() || 'Unknown';
+        typeCounts[name] = (typeCounts[name] || 0) + 1;
+    });
+    const sorted = Object.entries(typeCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+    const topCtx = document.getElementById('topAlarmsChart').getContext('2d');
+    currentCharts.top = new Chart(topCtx, {
+        type:'bar',
+        data:{ labels:sorted.map(e=>e[0]), datasets:[{ label:'Count', data:sorted.map(e=>e[1]), backgroundColor:'#3b82f6', borderRadius:6 }] },
+        options:{
+            responsive:true, maintainAspectRatio:false, indexAxis:'y',
+            plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:bgColor, titleColor:textColor, bodyColor:textColor, borderColor:gridColor, borderWidth:1 } },
+            scales:{
+                x:{ beginAtZero:true, grid:{ color:gridColor, borderDash:[5,5] }, ticks:{ color:textColor, precision:0 } },
+                y:{ grid:{ display:false }, ticks:{ color:textColor } }
+            }
+        }
+    });
+
+    // ── 3. Open vs Closed ─────────────────────────────────────────
+    let openCnt=0, closedCnt=0;
+    alarms.forEach(a => { if (isAlarmOpen(a)) openCnt++; else closedCnt++; });
+
+    const ocCtx = document.getElementById('openClosedChart').getContext('2d');
+    currentCharts.openClosed = new Chart(ocCtx, {
+        type:'bar',
+        data:{
+            labels:['Open / Active','Closed Today'],
+            datasets:[{ data:[openCnt, closedCnt], backgroundColor:['#ef4444','#10b981'], borderRadius:8 }]
+        },
+        options:{
+            responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{ display:false }, tooltip:{ backgroundColor:bgColor, titleColor:textColor, bodyColor:textColor, borderColor:gridColor, borderWidth:1 } },
+            scales:{
+                y:{ beginAtZero:true, grid:{ color:gridColor, borderDash:[5,5] }, ticks:{ color:textColor, precision:0 } },
+                x:{ grid:{ display:false }, ticks:{ color:textColor } }
+            }
+        }
+    });
+}
+
+// Local timezone YYYY-MM-DD (avoids UTC vs local mismatch causing today's alarms to show on yesterday)
+function localDateStr(d) {
+    const y  = d.getFullYear();
+    const mo = String(d.getMonth()+1).padStart(2,'0');
+    const dd = String(d.getDate()).padStart(2,'0');
+    return `${y}-${mo}-${dd}`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// TABLE
+// ─────────────────────────────────────────────────────────────
+function updateTable(alarms) {
+    const tbody = document.getElementById('incidentsTableBody');
+    document.getElementById('tableCount').textContent = `${alarms.length} record${alarms.length!==1?'s':''}`;
+
+    if (!alarms.length) {
+        tbody.innerHTML = `<tr><td colspan="9">
+            <div class="empty-state">
+                <div class="empty-state-icon">📊</div>
+                <div class="font-semibold">No incidents found</div>
+                <div class="text-sm" style="margin-top:0.5rem;">No alarms match the selected filter</div>
+            </div></td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = alarms.map(alarm => {
+        const sev      = getSeverity(alarm);
+        const sevL     = sev.toLowerCase();
+        const open     = isAlarmOpen(alarm);
+
+        const sevClass = sevL==='fire'?'severity-fire': sevL==='nightdoor'?'severity-nightdoor': sevL==='major'?'severity-major':'severity-minor';
+        const sevLabel = sevL==='fire'?'FIRE & SMOKE': sevL==='nightdoor'?'NIGHT DOOR': sev.toUpperCase();
+        const stClass  = open ? 'status-open' : 'status-resolved';
+        const stLabel  = open ? 'ACTIVE'       : 'CLOSED';
+
+        // Duration: prefer pre-computed field, otherwise calculate
+        let dur = alarm.active_time_seconds || alarm.active_seconds || 0;
+        if (!dur) {
+            const st  = alarm.start_time || alarm.created_dt || alarm.create_dt;
+            const et  = alarm.end_time;
+            if (st) dur = Math.max(0, Math.floor(((et ? new Date(et) : new Date()) - new Date(st)) / 1000));
+        }
+
+        const eventId = alarm.event_id || alarm.alarm_id || '—';
+        const siteId  = alarm.site_id  || '—';
+        const startTs = alarm.start_time_display || alarm.start_time || alarm.created_dt || alarm.create_dt;
+        const endTs   = alarm.end_time_display   || alarm.end_time;
+
+        return `<tr>
+            <td class="font-semibold text-xs">${eventId}</td>
+            <td class="text-xs">${siteId}</td>
+            <td>${alarm.site_name || '—'}</td>
+            <td class="text-xs">${getAlarmDisplayName(alarm)}</td>
+            <td><span class="severity-badge ${sevClass}">${sevLabel}</span></td>
+            <td><span class="status-badge ${stClass}">${stLabel}</span></td>
+            <td class="text-xs">${formatTs(startTs)}</td>
+            <td class="text-xs">${endTs ? formatTs(endTs) : '<span style="color:#999;">—</span>'}</td>
+            <td class="text-xs">${formatDuration(dur)}</td>
+        </tr>`;
+    }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+// EVENT WIRING
+// ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+
+    // Filter buttons
+    document.querySelectorAll('.incident-filter-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.incident-filter-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentFilter = this.dataset.filter;
+            updateTable(applyFilter(allAlarms, currentFilter));
+        });
+    });
+
+    // Stat card clicks
+    document.querySelectorAll('.stat-card[data-filter]').forEach(card => {
+        card.addEventListener('click', function () {
+            const f = this.dataset.filter;
+            document.querySelectorAll('.incident-filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+            currentFilter = f;
+            updateTable(applyFilter(allAlarms, currentFilter));
+        });
+    });
+
+    // Persistent filter panel changes
+    document.addEventListener('filtersChanged', () => fetchAlarms());
+
+    // Initial fetch
+    fetchAlarms();
+
+    // Auto-refresh every 30 s — same as live_alarms page
+    refreshTimer = setInterval(fetchAlarms, 30000);
+
+    window.addEventListener('beforeunload', () => { if (refreshTimer) clearInterval(refreshTimer); });
+    window.addEventListener('resize', () => { Object.values(currentCharts).forEach(c => c && c.resize()); });
+});
+</script>
+
+{% endblock body %}

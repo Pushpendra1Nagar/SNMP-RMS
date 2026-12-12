@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+    :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #fff;
+        --card-dark: #141f34;
+        --card-text-light: #233344;
+        --card-text-dark: #d5d9e4;
+        --card-border-light: #e4e8ef;
+        --card-border-dark: #364665;
+        --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+        --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+        --chart-box-light: #fff;
+        --chart-box-dark: #18243a;
+        --chart-border-light: #e4e8ef;
+        --chart-border-dark: #364665;
+        --radius: 16px;
+        --radius-sm: 12px;
+        --radius-lg: 20px;
+        --brand: #2bb673;
+        --brand-2: #2a72de;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--background-light); font-family: Arial, sans-serif; color: #333; }
+    body.dark-mode { background: var(--background-dark); }
+
+    .main-content {
+        margin-left: 72px;
+        margin-top: 56px;
+        width: 100%;
+        max-width: calc(100vw - 72px);
+        transition: margin-left 0.3s;
+        min-height: calc(100vh - 56px);
+        background: var(--background-light);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+    }
+    .sidebar:hover ~ .main-content { margin-left: 260px; max-width: calc(100vw - 260px); }
+    .dark-mode .main-content { background: var(--background-dark); }
+
+    .title { text-align: center; font-weight: 700; font-size: clamp(26px, 3.2vw, 36px); margin: 6px 0 6px; color: #000; }
+    .dark-mode .title { color: #fff; }
+    .subtitle { text-align: center; color: #000; margin-bottom: 28px; }
+    .dark-mode .subtitle { color: #fff; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 auto 24px; max-width: 840px; }
+    .stat { background: var(--card-light); border: 1px solid var(--card-border-light); border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--box-shadow-light); display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .25s ease, box-shadow .25s ease; }
+    .dark-mode .stat { background: var(--card-dark); border: 1px solid var(--card-border-dark); box-shadow: var(--box-shadow-dark); }
+    .stat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(10, 24, 48, .12); }
+    .dark-mode .stat .value { color: #61A5C2; }
+    .stat .value { font-weight: 800; font-size: 22px; }
+    .stat .label { font-size: 13px; color: #5b6c80; }
+    .dark-mode .stat .label { font-size: 13px; color: #fff; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card { background: var(--card-light); border: 1px solid var(--card-border-light); border-radius: var(--radius-lg); box-shadow: var(--box-shadow-light); padding: 14px 16px 16px; }
+    .dark-mode .card { background: var(--card-dark); border: 1px solid var(--card-border-dark); border-radius: var(--radius-lg); box-shadow: var(--box-shadow-dark); padding: 14px 16px 16px; }
+    .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px; color: #000; flex: none; }
+    .dark-mode .icon { color: #fff; }
+    .card-title { font-weight: 700; color: #000; }
+    .dark-mode .card-title { color: #fff; }
+    .card-desc { color: #6a7d92; font-size: 13px; }
+
+    .tabs { display: flex; background: #f4f7fb; border: 1px solid var(--chart-border-light); border-radius: var(--radius); overflow: hidden; margin: 12px 0 14px; gap: 0; }
+    .dark-mode .tabs { background: #012A4A; border: 1px solid var(--chart-border-dark); }
+    .tab-btn { appearance: none; border: 0; background: transparent; flex: 1; padding: 10px 12px; font-weight: 600; color: #4a5b70; cursor: pointer; transition: background .25s ease, color .25s ease; }
+    .dark-mode .tab-btn { color: #A9D6E5; }
+    .tab-btn.active { background: #fff; color: #1b2a3b; }
+    .dark-mode .tab-btn.active { background: #89C2D9; color: #FFF; }
+
+    .panel { border: 1px solid var(--chart-border-light); background: var(--chart-box-light); border-radius: var(--radius); padding: 14px; height: 400px; position: relative; overflow: hidden; }
+    .dark-mode .panel { border: 1px solid var(--chart-border-dark); background: var(--chart-box-dark); }
+    .panel-inner { width: 100%; height: 100%; display: grid; align-content: start; opacity: 0; transform: translateY(8px) scale(.98); animation: fadeInUp .35s ease forwards; }
+    .panel-inner[hidden] { display: none !important; }
+    @keyframes fadeInUp { to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slide-out { animation: fadeOutDown .25s ease forwards; }
+    @keyframes fadeOutDown { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+    form { display: grid; gap: 12px; }
+    .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+    label { font-size: 13px; color: #000; font-weight: 600; }
+    .dark-mode label { color: #bde0fe; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border-light); outline: none; box-shadow: inset 0 1px 0 rgba(0,0,0,.02); font: inherit; color: var(--card-text-light); background: var(--card-light); transition: border-color .2s ease, box-shadow .2s ease; }
+    .dark-mode input, .dark-mode select, .dark-mode textarea { border: 1px solid var(--card-border-dark); background-color: var(--card-dark); color: var(--card-text-dark); }
+    input:focus, select:focus, textarea:focus { border-color: #2a72de; box-shadow: 0 0 0 3px rgba(42,114,222,.12); }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    .btn { appearance: none; border: 0; cursor: pointer; font-weight: 700; padding: 10px 14px; border-radius: 12px; transition: transform .1s ease, box-shadow .25s ease, background .25s ease; box-shadow: var(--box-shadow-light); }
+    .btn.primary { background: linear-gradient(180deg, #2f85ff, #2a72de); color: #fff; }
+    .btn.primary:hover { box-shadow: 0 10px 22px rgba(42,114,222,.25); transform: translateY(-1px); }
+    .btn.primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn.ghost { background: #eef3fb; color: #2a72de; }
+
+    /* Toast notification */
+    .toast {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        z-index: 9999;
+        padding: 14px 20px;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 14px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity .3s ease, transform .3s ease;
+        pointer-events: none;
+        max-width: 340px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .toast.success { background: #e9faf2; color: #1a7a4a; border: 1px solid #b2f0d0; }
+    .toast.error { background: #fff0f0; color: #b91c1c; border: 1px solid #fecaca; }
+    .dark-mode .toast.success { background: #0d3324; color: #6ee7b7; border: 1px solid #065f46; }
+    .dark-mode .toast.error { background: #3b0a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .stats { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }
+</style>
+
+<div class="main-content">
+    <h1 class="title">Support Required</h1>
+    <p class="subtitle">Report issues instantly and get them resolved faster with our streamlined support system</p>
+
+    <!-- Stats -->
+    <section class="stats" aria-label="Quick Stats">
+        <div class="stat">
+            <div class="value">24</div>
+            <div class="label">Issues Resolved Today</div>
+        </div>
+        <div class="stat">
+            <div class="value">12</div>
+            <div class="label">Pending Requests</div>
+        </div>
+        <div class="stat">
+            <div class="value">2.4h</div>
+            <div class="label">Avg. Response Time</div>
+        </div>
+    </section>
+
+    <!-- Cards -->
+    <section class="grid" aria-label="Support Options">
+
+        <!-- Portal Issues Card -->
+        <article class="card" id="card-portal">
+            <header class="card-head">
+                <div class="icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2 12c0-5.523 4.477-10 10-10 1.87 0 3.616.514 5.106 1.405l-1.148 1.896A7.96 7.96 0 0 0 12 4C7.582 4 4 7.582 4 12s3.582 8 8 8c3.024 0 5.63-1.694 6.93-4.174l2.148 1.127C19.49 20.64 16.013 22.5 12 22.5 6.477 22.5 2 18.023 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="card-title">Report Portal Issues</div>
+                    <div class="card-desc">Technical problems and system errors</div>
+                </div>
+            </header>
+
+            <div class="tabs" role="tablist">
+                <button class="tab-btn active" data-target="portal-analytics" aria-selected="true" role="tab">Analytics</button>
+                <button class="tab-btn" data-target="portal-form" role="tab">Report Issue</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-inner" id="portal-analytics" role="tabpanel">
+                    <canvas id="portalChart" height="220"></canvas>
+                </div>
+                <div class="panel-inner" id="portal-form" role="tabpanel" hidden>
+                    <form enctype="multipart/form-data" data-form-type="portal">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="portal">
+
+                        <div class="row">
+                            <div>
+                                <label for="pname">Name</label>
+                                <input id="pname" name="name" type="text" placeholder="Your name" required />
+                            </div>
+                            <div>
+                                <label for="pemail">Email</label>
+                                <input id="pemail" name="email" type="email" placeholder="you@company.com" required />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <label for="pcat">Issue Category</label>
+                                <select id="pcat" name="issue_category" required>
+                                    <option value="">Select a category</option>
+                                    <option>Login/Access</option>
+                                    <option>Performance</option>
+                                    <option>Broken Feature</option>
+                                    <option>UI/UX</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pfile">Attach Screenshot (optional)</label>
+                                <input id="pfile" name="screenshot" type="file" accept="image/*" />
+                            </div>
+                        </div>
+                        <div>
+                            <label for="pdesc">Description</label>
+                            <textarea id="pdesc" name="description" rows="4" placeholder="Describe the problem in detail..." required></textarea>
+                        </div>
+                        <div class="actions">
+                            <button class="btn primary" type="submit">Submit Issue</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </article>
+
+        <!-- Instant Reporting Card -->
+        <article class="card" id="card-fix">
+            <header class="card-head">
+                <div class="icon green" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 16.17 5.53 12.7 4.47 13.76 9 18.29l11-11-1.06-1.06z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="card-title">Instant Reporting & Correction</div>
+                    <div class="card-desc">Quick fixes and content corrections</div>
+                </div>
+            </header>
+
+            <div class="tabs" role="tablist">
+                <button class="tab-btn active" data-target="fix-analytics" aria-selected="true" role="tab">Analytics</button>
+                <button class="tab-btn" data-target="fix-form" role="tab">Report Issue</button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-inner" id="fix-analytics" role="tabpanel">
+                    <canvas id="fixChart" height="220"></canvas>
+                </div>
+                <div class="panel-inner" id="fix-form" role="tabpanel" hidden>
+                    <form enctype="multipart/form-data" data-form-type="fix">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="fix">
+
+                        <div class="row">
+                            <div>
+                                <label for="fname">Name</label>
+                                <input id="fname" name="name" type="text" placeholder="Your name" required />
+                            </div>
+                            <div>
+                                <label for="femail">Email</label>
+                                <input id="femail" name="email" type="email" placeholder="you@company.com" required />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <label for="farea">Area to Correct</label>
+                                <select id="farea" name="area_to_correct" required>
+                                    <option value="">Choose an area</option>
+                                    <option>Content/Text</option>
+                                    <option>Data</option>
+                                    <option>Link</option>
+                                    <option>Image</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ffile">Attach Reference (optional)</label>
+                                <input id="ffile" name="attach_reference" type="file" />
+                            </div>
+                        </div>
+                        <div>
+                            <label for="fdesc">Details</label>
+                            <textarea id="fdesc" name="details" rows="4" placeholder="What needs to be corrected?" required></textarea>
+                        </div>
+                        <div class="actions">
+                            <button class="btn primary" type="submit">Submit Request</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </section>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<script>
+    // ── Toast helper ─────────────────────────────────────────────────────────
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = `toast ${type} show`;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 4000);
+    }
+
+    // ── Charts ───────────────────────────────────────────────────────────────
+    const portalChart = new Chart(document.getElementById('portalChart'), {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Issues Reported',
+                data: [12, 18, 9, 15, 11, 7, 10],
+                tension: .35,
+                fill: true,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    const fixChart = new Chart(document.getElementById('fixChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Content', 'Comment', 'Data', 'Links', 'Images'],
+            datasets: [{ label: 'Requests', data: [18, 7, 12, 16, 5] }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // ── Tab logic ─────────────────────────────────────────────────────────────
+    function activateTab(cardEl, targetId) {
+        cardEl.querySelectorAll('.tab-btn').forEach(b =>
+            b.classList.toggle('active', b.dataset.target === targetId)
+        );
+        cardEl.querySelectorAll('.panel-inner').forEach(p => {
+            const shouldShow = p.id === targetId;
+            if (shouldShow) {
+                p.hidden = false;
+                p.classList.remove('slide-out');
+                p.style.animation = 'none';
+                p.offsetHeight; // force reflow
+                p.style.animation = '';
+            } else if (!p.hidden) {
+                p.classList.add('slide-out');
+                setTimeout(() => {
+                    p.hidden = true;
+                    p.classList.remove('slide-out');
+                }, 200);
+            }
+        });
+    }
+
+    document.querySelectorAll('.card').forEach(card => {
+        card.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => activateTab(card, btn.dataset.target));
+        });
+    });
+
+    // ── API form submission ───────────────────────────────────────────────────
+    // Posts to /api/support/ (the dedicated API view), NOT window.location.href
+    // CSRF token is read from the hidden input inside each form ({% csrf_token %})
+    // FormData handles multipart/file uploads automatically — never set Content-Type manually
+
+    document.querySelectorAll('form[data-form-type]').forEach(form => {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = form.querySelector('.btn.primary');
+            const originalText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Submitting…';
+
+            try {
+                const formData = new FormData(form);
+                const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+                const response = await fetch('/api/support/', {
+                    method: 'POST',
+                    headers: {
+                        // Pass CSRF token in header — DO NOT set Content-Type here,
+                        // browser sets it automatically with multipart boundary
+                        'X-CSRFToken': csrfToken,
+                    },
+                    body: formData,
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(`✅ Ticket #${result.ticket_id} created successfully!`, 'success');
+                    form.reset();
+                    // Switch back to analytics tab
+                    const card = form.closest('.card');
+                    const analyticsPanel = card.querySelector('.panel-inner:first-child');
+                    if (analyticsPanel) activateTab(card, analyticsPanel.id);
+                } else {
+                    showToast(`❌ Error: ${result.error}`, 'error');
+                }
+            } catch (err) {
+                showToast(`❌ Network error: ${err.message}`, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        });
+    });
+</script>
+
+{% endblock body %}

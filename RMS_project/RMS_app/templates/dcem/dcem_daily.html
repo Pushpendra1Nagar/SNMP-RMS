@@ -1,0 +1,656 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--background-light);
+    margin: 20px;
+    font-family: Arial, sans-serif;
+    color: #333;
+  }
+
+  body.dark-mode {
+    background: var(--background-dark) !important;
+  }
+
+  .main-content {
+    margin-left: 72px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+  }
+
+  .dark-mode .main-content {
+    background: var(--background-dark);
+  }
+
+  .sidebar:hover ~ .main-content {
+    margin-left: 250px;
+    width: calc(100vw - 250px);
+  }
+
+  .dcem-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .header {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-top: 1px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+  }
+
+  .dark-mode .header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .header h2 {
+    color: var(--card-text-light);
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .dark-mode .header h2 {
+    color: var(--card-text-dark);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-back {
+    background: #A9D6E5;
+    color: var(--card-text-light);
+  }
+
+  .btn-back:hover {
+    background: #89C2D9;
+    color: white;
+  }
+
+  .export-btn {
+    background: #5B9BD5;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(91, 155, 213, 0.2);
+  }
+  .export-btn:hover {
+    background: #4A8BBE;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(91, 155, 213, 0.3);
+  }
+  .export-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .table-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    overflow: hidden;
+  }
+
+  .dark-mode .table-container {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+  }
+
+  .table-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--card-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dark-mode .table-header {
+    border-bottom: 1px solid var(--card-border-dark);
+  }
+
+  .table-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--card-text-light);
+  }
+
+  .dark-mode .table-header h3 {
+    color: var(--card-text-dark);
+  }
+
+  .result-count {
+    font-size: 14px;
+    color: #666;
+  }
+
+  .dark-mode .result-count {
+    color: #999;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border-light);
+    white-space: nowrap;
+  }
+
+  .dark-mode .data-table th,
+  .dark-mode .data-table td {
+    border-bottom: 1px solid var(--card-border-dark);
+    color: var(--card-text-dark);
+  }
+
+  .data-table th {
+    background: #A9D6E5;
+    font-weight: 600;
+    color: var(--card-text-light);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .dark-mode .data-table th {
+    background: #364665;
+    color: var(--card-text-dark);
+  }
+
+  .data-table tbody tr:hover {
+    background: rgba(137, 194, 217, 0.1);
+  }
+
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .badge-danger {
+    background: rgba(237, 64, 64, 0.1);
+    color: #ed4040;
+  }
+
+  .badge-success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #28a745;
+  }
+
+  .badge-warning {
+    background: rgba(249, 161, 32, 0.1);
+    color: #f9a120;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 20px;
+    border-top: 1px solid var(--card-border-light);
+  }
+
+  .dark-mode .pagination {
+    border-top: 1px solid var(--card-border-dark);
+  }
+
+  .pagination button {
+    padding: 8px 16px;
+    border: 1px solid var(--card-border-light);
+    background: var(--card-light);
+    color: var(--card-text-light);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .dark-mode .pagination button {
+    border: 1px solid var(--card-border-dark);
+    background: #1e2936;
+    color: var(--card-text-dark);
+  }
+
+  .pagination button:hover:not(:disabled) {
+    background: #89C2D9;
+    color: white;
+    border-color: #89C2D9;
+  }
+
+  .pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .pagination .page-info {
+    font-size: 14px;
+    color: var(--card-text-light);
+  }
+
+  .dark-mode .pagination .page-info {
+    color: var(--card-text-dark);
+  }
+
+  .loading-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loading-overlay.active {
+    display: flex;
+  }
+
+  .loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #5B9BD5;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .no-data {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+  }
+
+  @media (max-width: 768px) {
+    .header-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .header-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .data-table {
+      font-size: 12px;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 10px 8px;
+    }
+  }
+
+  .table-scroll {
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+  }
+  .table-scroll .data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .table-scroll .data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: #A9D6E5;
+  }
+  .dark-mode .table-scroll .data-table thead th {
+    background: #364665;
+    color: var(--card-text-dark);
+  }
+  .table-scroll .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-light);
+  }
+  .dark-mode .table-scroll .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-dark);
+  }
+</style>
+<div class="main-content">
+  <div class="dcem-container">
+    {% include "filters/filters.html" %}
+
+    <div class="header">
+      <div class="header-top">
+        <h2>DCEM Daily Report</h2>
+        <div class="header-actions">
+          <!--<button class="btn btn-back" onclick="window.location.href='/live_alarms/'">-->
+          <!--  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">-->
+          <!--    <line x1="19" y1="12" x2="5" y2="12"></line>-->
+          <!--    <polyline points="12 19 5 12 12 5"></polyline>-->
+          <!--  </svg>-->
+          <!--  Live Alarms-->
+          <!--</button>-->
+
+          <button class="export-btn" onclick="exportDcemReport()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Export Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <div class="table-header">
+        <h3>DCEM Logs</h3>
+        <span class="result-count" id="result-count">Loading...</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="dcemTable">
+          <thead>
+            <tr>
+              <th>Site Name</th>
+              <th>Global ID</th>
+              <th>IMEI</th>
+              <th>State</th>
+              <th>IDC1</th>
+              <th>IDC2</th>
+              <th>IDC3</th>
+              <th>IDC4</th>
+              <th>KWH1</th>
+              <th>KWH2</th>
+              <th>KWH3</th>
+              <th>KWH4</th>
+              <th>Created Date</th>
+            </tr>
+          </thead>
+          <tbody id="dcemTableBody">
+            <tr>
+              <td colspan="13" class="no-data">Loading DCEM logs...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination" style="display: none;">
+        <button id="btn-first" onclick="goToPage(1)">First</button>
+        <button id="btn-prev" onclick="goToPage(currentPage - 1)">Previous</button>
+        <span class="page-info" id="page-info">Page 1 of 1</span>
+        <button id="btn-next" onclick="goToPage(currentPage + 1)">Next</button>
+        <button id="btn-last" onclick="goToPage(totalPages)">Last</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-spinner"></div>
+</div>
+<script>
+document.body.classList.add('no-sidebar');
+let currentPage = 1;
+let totalPages = 1;
+
+// ========================================
+// UTILITY FUNCTIONS
+// ========================================
+function formatTimestamp(timestamp) {
+  if (!timestamp) return "N/A";
+  const d = new Date(timestamp);
+  const date = d.toLocaleDateString();
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return `${date} ${time}`;
+}
+
+function formatNumber(value, unit) {
+  if (value === undefined || value === null || value === '') return 'N/A';
+  const num = parseFloat(value);
+  if (isNaN(num)) return 'N/A';
+  return `${num.toFixed(2)}${unit || ''}`;
+}
+
+function getStateBadgeHtml(state) {
+  if (!state) return '<span class="status-badge badge-warning">UNKNOWN</span>';
+  const normalized = state.toString().toLowerCase();
+  let cls = 'badge-warning';
+  if (normalized === 'active' || normalized === 'online' || normalized === 'ok') cls = 'badge-success';
+  else if (normalized === 'inactive' || normalized === 'offline' || normalized === 'fault') cls = 'badge-danger';
+  return `<span class="status-badge ${cls}">${state.toString().toUpperCase()}</span>`;
+}
+
+// ========================================
+// LOADING OVERLAY
+// ========================================
+function showLoading(show) {
+  const overlay = document.getElementById('loading-overlay');
+  if (show) {
+    overlay.classList.add('active');
+  } else {
+    overlay.classList.remove('active');
+  }
+}
+
+// ========================================
+// SEARCH / FETCH DCEM LOGS
+// ========================================
+function searchDcemLogs(page = 1) {
+  currentPage = page;
+  // Read any saved filters from localStorage (set by your filter component)
+  const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+  const params = new URLSearchParams({
+    page: page,
+    limit: 50
+  });
+  // Append all non-empty filter values
+  Object.keys(savedFilters).forEach(key => {
+    const val = savedFilters[key];
+    if (val !== null && val !== undefined && val.toString().trim() !== '') {
+      params.append(key, val);
+    }
+  });
+  showLoading(true);
+  fetch(`/api/dcem-daily-report/?${params.toString()}`)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      return response.json();
+    })
+    .then(data => {
+      showLoading(false);
+      if (data.success) {
+        renderDcemLogs(data.logs, data.total_logs);
+        updatePagination(data);
+      } else {
+        showError('Error: ' + (data.error || 'Failed to fetch DCEM logs'));
+      }
+    })
+    .catch(error => {
+      showLoading(false);
+      console.error('Error fetching DCEM logs:', error);
+      showError('Failed to fetch DCEM logs: ' + error.message);
+    });
+}
+
+function showError(message) {
+  const tbody = document.getElementById('dcemTableBody');
+  tbody.innerHTML = `<tr><td colspan="13" class="no-data" style="color: #ed4040;">${message}</td></tr>`;
+  document.getElementById('result-count').textContent = 'Error loading data';
+  document.getElementById('pagination').style.display = 'none';
+}
+
+// ========================================
+// RENDER DCEM TABLE
+// ========================================
+function renderDcemLogs(logs, totalCount) {
+  const tbody = document.getElementById('dcemTableBody');
+  tbody.innerHTML = '';
+  document.getElementById('result-count').textContent = `Total: ${totalCount} logs`;
+  if (!logs || logs.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="13" class="no-data">No DCEM logs found for the selected filters</td></tr>';
+    return;
+  }
+  logs.forEach(log => {
+    const stateBadge = getStateBadgeHtml(log.state);
+    const createdDate = formatTimestamp(log.created_date);
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><strong>${log.site_name || 'N/A'}</strong></td>
+      <td>${log.global_id || 'N/A'}</td>
+      <td>${log.imei || 'N/A'}</td>
+      <td>${stateBadge}</td>
+      <td>${formatNumber(log.idc1, 'A')}</td>
+      <td>${formatNumber(log.idc2, 'A')}</td>
+      <td>${formatNumber(log.idc3, 'A')}</td>
+      <td>${formatNumber(log.idc4, 'A')}</td>
+      <td>${formatNumber(log.kwh1, ' kWh')}</td>
+      <td>${formatNumber(log.kwh2, ' kWh')}</td>
+      <td>${formatNumber(log.kwh3, ' kWh')}</td>
+      <td>${formatNumber(log.kwh4, ' kWh')}</td>
+      <td>${createdDate}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+// ========================================
+// PAGINATION
+// ========================================
+function updatePagination(data) {
+  totalPages = data.total_pages;
+  currentPage = data.page;
+  const paginationDiv = document.getElementById('pagination');
+  const pageInfo = document.getElementById('page-info');
+  const btnFirst = document.getElementById('btn-first');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnLast = document.getElementById('btn-last');
+  if (totalPages > 1) {
+    paginationDiv.style.display = 'flex';
+    pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+    btnFirst.disabled = currentPage === 1;
+    btnPrev.disabled = !data.has_previous;
+    btnNext.disabled = !data.has_next;
+    btnLast.disabled = currentPage === totalPages;
+  } else {
+    paginationDiv.style.display = 'none';
+  }
+}
+
+function goToPage(page) {
+  if (page < 1 || page > totalPages) return;
+  searchDcemLogs(page);
+}
+
+// ========================================
+// FILTER LISTENER SETUP (wired to localStorage, same as historical alarms)
+// ========================================
+function setupFilterListener() {
+  // Override the filter component's search handler
+  window.handleFilterSearch = function() {
+    currentPage = 1;
+    searchDcemLogs(1);
+  };
+  // Also listen for localStorage changes (in case filter updates storage directly,
+  // e.g. from another tab or a shared filter bar)
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'persistentFilters') {
+      currentPage = 1;
+      searchDcemLogs(1);
+    }
+  });
+}
+
+// ========================================
+// EXPORT FUNCTION
+// ========================================
+function exportDcemReport() {
+  const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+  const params = new URLSearchParams();
+  Object.keys(savedFilters).forEach(key => {
+    const val = savedFilters[key];
+    if (val !== null && val !== undefined && val.toString().trim() !== '') {
+      params.append(key, val);
+    }
+  });
+  window.location.href = `/api/export-dcem-daily-report/?${params.toString()}`;
+}
+
+// ========================================
+// PAGE INIT
+// ========================================
+document.addEventListener("DOMContentLoaded", function() {
+  // Apply dark mode if saved
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+  }
+  // Set up filter listeners (reads/writes localStorage 'persistentFilters', same as history log page)
+  setupFilterListener();
+  // Always load data on page open — filters are optional
+  searchDcemLogs(1);
+});
+</script>
+{% endblock %}

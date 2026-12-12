@@ -1,0 +1,800 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+:root {
+    --background-light: #c5d4ee;
+    --background-dark: #141f34;
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --accent-blue: #01497C;
+    --accent-light-blue: #61A5C2;
+    --accent-medium-blue: #2A6F97;
+    --accent-dark-blue: #013A63;
+    --accent-very-light-blue: #89C2D9;
+    --accent-very-dark-blue: #012A4A;
+}
+:root {
+  --background-light: #e8eff8;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --card-light: #ffffff;
+  --card-dark: #1e2b45;
+  --text-light: #233344;
+  --text-dark: #d5d9e4;
+  --border-light: #e4e8ef;
+  --border-dark: #364665;
+  --shadow-light: 0 2px 12px rgba(22, 36, 59, 0.15);
+  --shadow-dark: 0 2px 12px rgba(10, 24, 48, 0.4);
+  --accent-color: #4f8cff;
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background-light);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text-light);
+  transition: background 0.4s, color 0.4s;
+}
+
+body.dark-mode {
+  background: var(--background-dark);
+  color: var(--text-dark);
+}
+.main-content {
+  margin-left: 72px;
+  margin-top: 1px;
+  padding: 20px;
+  width: calc(100vw - 72px);
+  transition: margin-left 0.3s ease;
+  min-height: calc(100vh - 56px);
+}
+
+
+.sidebar:hover ~ .main-content {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+
+.dark-mode .main-content {
+    background: var(--background-dark);
+}
+
+.header {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+}
+
+.dark-mode .header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+}
+
+.header h1 {
+    color: var(--accent-blue);
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dark-mode .header h1 {
+    color: var(--accent-light-blue);
+}
+
+.header p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+.dark-mode .header p {
+    color: #e5e5e5;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--card-text-light);
+}
+
+.dark-mode .filter-group label {
+    color: var(--card-text-dark);
+}
+
+.filters select,
+.filters input {
+    background: var(--card-light);
+    border: 2px solid var(--card-border-light);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--card-text-light);
+    min-width: 150px;
+    transition: all 0.3s;
+}
+
+.dark-mode .filters select,
+.dark-mode .filters input {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+}
+
+.filters select:focus,
+.filters input:focus {
+    outline: none;
+    border-color: var(--accent-light-blue);
+    box-shadow: 0 0 0 3px rgba(97, 165, 194, 0.1);
+}
+
+/* KPI tiles */
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.kpi {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s;
+    border-left: 5px solid;
+}
+
+.kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(22, 36, 59, 0.3);
+}
+
+.dark-mode .kpi {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.kpi .val {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.kpi .lbl {
+    font-size: 14px;
+    color: var(--card-text-light);
+    font-weight: 500;
+}
+
+.dark-mode .kpi .lbl {
+    color: var(--card-text-dark);
+}
+
+.kpi.healthy {
+    border-left-color: var(--accent-very-light-blue);
+}
+
+.kpi.healthy .val {
+    color: var(--accent-very-light-blue);
+}
+
+.kpi.faulty {
+    border-left-color: var(--accent-dark-blue);
+}
+
+.kpi.faulty .val {
+    color: var(--accent-dark-blue);
+}
+
+.kpi.not-communicating {
+    border-left-color: var(--accent-light-blue);
+}
+
+.kpi.not-communicating .val {
+    color: var(--accent-light-blue);
+}
+
+.kpi.mttr {
+    border-left-color: var(--accent-medium-blue);
+}
+
+.kpi.mttr .val {
+    color: var(--accent-medium-blue);
+}
+
+/* Layout */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    padding: 24px;
+    transition: transform 0.2s;
+}
+
+.dark-mode .card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.card:hover {
+    transform: translateY(-1px);
+}
+
+.card h2 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    color: var(--accent-blue);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dark-mode .card h2 {
+    color: var(--accent-light-blue);
+}
+
+.chart-container {
+    height: 320px;
+    position: relative;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+/* Table */
+.table-container {
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--card-border-light);
+    text-align: left;
+    font-size: 14px;
+}
+
+.dark-mode .data-table th,
+.dark-mode .data-table td {
+    border-bottom: 1px solid var(--card-border-dark);
+}
+
+.data-table th {
+    background: var(--accent-very-light-blue);
+    font-weight: 600;
+    color: var(--card-text-light);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode .data-table th {
+    background: var(--accent-medium-blue);
+    color: white;
+}
+
+.data-table tbody tr:hover {
+    background: rgba(137, 194, 217, 0.1);
+}
+
+.status-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    min-width: 60px;
+}
+
+.status-chip.healthy {
+    background: rgba(137, 194, 217, 0.2);
+    color: var(--accent-very-light-blue);
+}
+
+.status-chip.faulty {
+    background: rgba(1, 58, 99, 0.2);
+    color: var(--accent-dark-blue);
+}
+
+.status-chip.not-communicating {
+    background: rgba(97, 165, 194, 0.2);
+    color: var(--accent-light-blue);
+}
+
+.dark-mode .status-chip.faulty {
+    color: #e36a5d;
+}
+
+/* Loading state */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .loading {
+    color: var(--card-text-dark);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .filters {
+        gap: 10px;
+    }
+    
+    .filters select,
+    .filters input {
+        min-width: 140px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        width: 100vw;
+        padding: 16px;
+        margin-top: 56px;
+    }
+
+    .sidebar:hover ~ .main-content {
+        margin-left: 0;
+        width: 100vw;
+    }
+
+    .header {
+        padding: 20px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .kpis {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .chart-container {
+        height: 280px;
+    }
+
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filters select,
+    .filters input {
+        min-width: auto;
+        width: 100%;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 12px;
+    }
+
+    .header {
+        padding: 16px;
+    }
+
+    .kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+    .data-table {
+        font-size: 12px;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 8px 6px;
+    }
+}
+
+/* Animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.main-content {
+    animation: fadeIn 0.5s ease-in;
+}
+</style>
+
+<main class="main-content">
+      {% include "filters/filters.html" %}
+
+    <div class="header">
+        <h1><i class="ri-alert-line"></i> DCEM Faulty / Not Communicating</h1>
+        <p>Monitor DCEM device status and communication issues across all sites</p>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label for="startDate">From Date</label>
+                <input type="date" id="startDate" class="filter-input">
+            </div>
+            <div class="filter-group">
+                <label for="endDate">To Date</label>
+                <input type="date" id="endDate" class="filter-input">
+            </div>
+            <div class="filter-group">
+                <label for="opcoFilter">Operator</label>
+                <select id="opcoFilter" class="filter-select">
+                    <option value="">All Operators</option>
+                    <option value="Jio">Jio</option>
+                    <option value="Airtel">Airtel</option>
+                    <option value="Vi">Vi</option>
+                    <option value="BSNL">BSNL</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="circleFilter">Circle</label>
+                <select id="circleFilter" class="filter-select">
+                    <option value="">All Circles</option>
+                    <option value="North">North</option>
+                    <option value="South">South</option>
+                    <option value="East">East</option>
+                    <option value="West">West</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Section -->
+    <section class="kpis">
+        <div class="kpi healthy">
+            <div class="val" id="healthyCount">228</div>
+            <div class="lbl">Healthy Devices</div>
+        </div>
+        <div class="kpi faulty">
+            <div class="val" id="faultyCount">12</div>
+            <div class="lbl">Faulty Devices</div>
+        </div>
+        <div class="kpi not-communicating">
+            <div class="val" id="notCommCount">5</div>
+            <div class="lbl">Not Communicating</div>
+        </div>
+        <div class="kpi mttr">
+            <div class="val" id="mttrValue">3.2h</div>
+            <div class="lbl">Average MTTR</div>
+        </div>
+    </section>
+
+    <!-- Charts + Table -->
+    <section class="grid">
+        <div class="card">
+            <h2><i class="ri-pie-chart-line"></i> Status Distribution</h2>
+            <div class="chart-container">
+                <canvas id="statusDonut"></canvas>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2><i class="ri-line-chart-line"></i> Downtime Trend (7 Days)</h2>
+            <div class="chart-container">
+                <canvas id="downtimeLine"></canvas>
+            </div>
+        </div>
+
+        <div class="card full">
+            <h2><i class="ri-table-line"></i> Affected Sites</h2>
+            <div class="table-container">
+                <table class="data-table" id="faultTable">
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Operator</th>
+                            <th>Circle</th>
+                            <th>Status</th>
+                            <th>Last Heartbeat</th>
+                            <th>Down Since</th>
+                        </tr>
+                    </thead>
+                    <tbody id="faultTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // Chart instances
+    let statusDonutChart, downtimeLineChart;
+
+    // Theme colors
+    function getThemeColors() {
+        const dark = document.body.classList.contains('dark-mode');
+        return dark ? {
+            grid: 'rgba(213, 217, 228, 0.15)',
+            tick: '#d5d9e4',
+            background: '#141f34',
+            healthy: '#89C2D9',
+            faulty: '#e36a5d',
+            notComm: '#61A5C2',
+            mttr: '#2A6F97'
+        } : {
+            grid: 'rgba(35, 51, 68, 0.12)',
+            tick: '#233344',
+            background: '#c5d4ee',
+            healthy: '#89C2D9',
+            faulty: '#013A63',
+            notComm: '#61A5C2',
+            mttr: '#2A6F97'
+        };
+    }
+
+    // Initialize charts
+    function initializeCharts() {
+        const theme = getThemeColors();
+        
+        // Destroy existing charts
+        if (statusDonutChart) statusDonutChart.destroy();
+        if (downtimeLineChart) downtimeLineChart.destroy();
+
+        // Status Donut Chart
+        const donutCtx = document.getElementById('statusDonut').getContext('2d');
+        statusDonutChart = new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Healthy', 'Faulty', 'Not Communicating'],
+                datasets: [{
+                    data: [228, 12, 5],
+                    backgroundColor: [theme.healthy, theme.faulty, theme.notComm],
+                    borderWidth: 0,
+                    borderColor: theme.background
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: theme.tick,
+                            padding: 15,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Downtime Line Chart
+        const lineCtx = document.getElementById('downtimeLine').getContext('2d');
+        downtimeLineChart = new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'Today'],
+                datasets: [{
+                    label: 'Downtime %',
+                    data: [15, 28, 42, 55, 68, 82, 95],
+                    borderColor: theme.faulty,
+                    backgroundColor: dark ? 'rgba(227, 106, 93, 0.15)' : 'rgba(1, 58, 99, 0.15)',
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: theme.tick }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: theme.grid },
+                        ticks: {
+                            color: theme.tick,
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        },
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    // Table data and rendering
+    const tableData = [
+        { site: 'S-4001', opco: 'Jio', circle: 'North', status: 'Faulty', last: '2h ago', down: '3h' },
+        { site: 'S-4007', opco: 'Airtel', circle: 'South', status: 'Not Communicating', last: '1 month ago', down: '1 month' },
+        { site: 'S-4015', opco: 'Vi', circle: 'West', status: 'Faulty', last: '1h ago', down: '2h' },
+        { site: 'S-4020', opco: 'BSNL', circle: 'East', status: 'Faulty', last: '8h ago', down: '9h' },
+        { site: 'S-4025', opco: 'Jio', circle: 'North', status: 'Not Communicating', last: '2 days ago', down: '2 days' },
+        { site: 'S-4030', opco: 'Airtel', circle: 'South', status: 'Faulty', last: '5h ago', down: '6h' }
+    ];
+
+    function renderTable() {
+        const tbody = document.getElementById('faultTableBody');
+        const opcoFilter = document.getElementById('opcoFilter').value;
+        const circleFilter = document.getElementById('circleFilter').value;
+        
+        const filteredData = tableData.filter(row => {
+            return (!opcoFilter || row.opco === opcoFilter) && 
+                   (!circleFilter || row.circle === circleFilter);
+        });
+
+        if (filteredData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="loading">No data found for selected filters</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filteredData.map(row => {
+            const statusClass = row.status.toLowerCase().replace(' ', '-');
+            return `
+                <tr>
+                    <td><strong>${row.site}</strong></td>
+                    <td>${row.opco}</td>
+                    <td>${row.circle}</td>
+                    <td><span class="status-chip ${statusClass}">${row.status}</span></td>
+                    <td>${row.last}</td>
+                    <td>${row.down}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Filter functionality
+    function initializeFilters() {
+        const filters = ['opcoFilter', 'circleFilter', 'startDate', 'endDate'];
+        
+        filters.forEach(filterId => {
+            const element = document.getElementById(filterId);
+            if (element) {
+                element.addEventListener('change', renderTable);
+            }
+        });
+    }
+
+    // Handle sidebar interactions
+    function handleSidebarInteractions() {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            sidebar.addEventListener('mouseenter', () => {
+                setTimeout(initializeCharts, 300);
+            });
+            sidebar.addEventListener('mouseleave', () => {
+                setTimeout(initializeCharts, 300);
+            });
+        }
+    }
+
+    // Responsive adjustments
+    function handleResize() {
+        if (window.innerWidth <= 768) {
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.style.marginLeft = '0';
+                mainContent.style.width = '100vw';
+            }
+        }
+    }
+
+    // Initialize page
+    function initializePage() {
+        initializeCharts();
+        renderTable();
+        initializeFilters();
+        handleSidebarInteractions();
+        
+        // Set default dates
+        const today = new Date();
+        const weekAgo = new Date(today);
+        weekAgo.setDate(today.getDate() - 7);
+        
+        document.getElementById('startDate').value = weekAgo.toISOString().split('T')[0];
+        document.getElementById('endDate').value = today.toISOString().split('T')[0];
+    }
+
+    // Event listeners
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('DOMContentLoaded', initializePage);
+
+    // Rebuild charts when theme changes (if you have theme toggle)
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.attributeName === 'class') {
+                setTimeout(initializeCharts, 100);
+            }
+        });
+    });
+    
+    if (document.body) {
+        observer.observe(document.body, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+    }
+
+    // Initial resize check
+    handleResize();
+</script>
+{% endblock body %}

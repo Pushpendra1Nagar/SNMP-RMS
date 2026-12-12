@@ -1,0 +1,628 @@
+{% extends "base.html" %}
+{% block body %}
+  <style>
+    :root {
+      --background-light: #c5d4ee;
+      --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+
+      --card-light: #fff;
+      --card-dark: #141f34;
+      --card-text-light: #233344;
+      --card-text-dark: #d5d9e4;
+      --card-border-light: #e4e8ef;
+      --card-border-dark: #364665;
+
+      --chart-box-light: #fff;
+      --chart-box-dark: #18243a;
+      --chart-border-light: #e4e8ef;
+      --chart-border-dark: #364665;
+
+      --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+      --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+
+      --color-1: #012A4A;
+      --color-2: #013A63;
+      --color-3: #01497C;
+      --color-4: #014F86;
+      --color-5: #2A6F97;
+      --color-6: #2C7DA0;
+      --color-7: #468FAF;
+      --color-8: #61A5C2;
+      --color-9: #89C2D9;
+      --color-10: #A9D6E5;
+
+      --accent: var(--color-3);
+      --radius: 16px;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+
+    /*body {*/
+    /*  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;*/
+    /*  background: var(--background-light);*/
+    /*  color: var(--card-text-light);*/
+    /*  min-height: 100vh;*/
+    /*  padding: 20px;*/
+    /*  transition: background .3s ease, color .3s ease;*/
+    /*}*/
+    
+    .quality-dashboard-wrapper {
+      margin-left: 72px; /* Matches collapsed sidebar width */
+      margin-top: 56px; /* Matches top-bar height */
+      padding: 20px;
+      width: 100vw;
+      min-height: calc(100vh - 56px);
+      background: var(--background-light);
+      transition: margin-left 0.3s ease, background 0.3s ease;
+    }
+    
+     .sidebar:hover ~  .quality-dashboard-wrapper{
+      margin-left: 250px;
+      width: calc(100vw - 250px);
+     }
+
+    .dark-mode .quality-dashboard-wrapper {
+      background: var(--background-dark);
+    }
+    
+     .sidebar:hover ~  body { 
+    margin-left: 250px;
+    width: calc(100vw - 250px);
+    }
+    
+    body.dark-mode {
+      background: var(--background-dark);
+      color: var(--card-text-dark);
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border-light);
+      background: var(--card-light);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--box-shadow-light);
+      transition: all .2s ease;
+    }
+    
+    body.dark-mode .theme-toggle {
+      background: var(--card-dark);
+      border-color: var(--card-border-dark);
+      box-shadow: var(--box-shadow-dark);
+    }
+    
+    .theme-toggle:hover {
+      transform: scale(1.05);
+    }
+    
+    .theme-icon { 
+      width: 22px; 
+      height: 22px; 
+    }
+    
+    .theme-icon.sun { 
+      fill: #f5a623; 
+      display: block; 
+    }
+    
+    .theme-icon.moon { 
+      fill: #61A5C2; 
+      display: none; 
+    }
+    
+    body.dark-mode .theme-icon.sun { 
+      display: none; 
+    }
+    
+    body.dark-mode .theme-icon.moon { 
+      display: block; 
+    }
+
+    /* Container */
+    .dashboard {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--card-light);
+      border: 1px solid var(--card-border-light);
+      border-radius: 24px;
+      box-shadow: var(--box-shadow-light);
+      padding: 32px 28px;
+      transition: all .3s ease;
+    }
+    
+    body.dark-mode .dashboard {
+      background: var(--card-dark);
+      border-color: var(--card-border-dark);
+      box-shadow: var(--box-shadow-dark);
+    }
+
+    /* Header */
+    .header {
+      background: var(--card-light);
+      border: 1px solid var(--card-border-light);
+      border-radius: 16px;
+      box-shadow: var(--box-shadow-light);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      transition: all .3s ease;
+    }
+    
+    body.dark-mode .header {
+      background: var(--card-dark);
+      border-color: var(--card-border-dark);
+      box-shadow: var(--box-shadow-dark);
+    }
+    
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      /*color: var(--color-10);*/
+      line-height: 1.2;
+    }
+    
+    .header p { 
+      opacity: .85;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    /* Stats Grid */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    
+    .stat-card {
+      background: var(--card-light);
+      border: 1px solid var(--card-border-light);
+      border-radius: 12px;
+      box-shadow: var(--box-shadow-light);
+      padding: 20px;
+      color: #000;
+      text-align: center;
+      transition: all .2s ease;
+    }
+    
+    body.dark-mode .stat-card {
+      background: var(--card-dark);
+      border-color: var(--card-border-dark);
+      box-shadow: var(--box-shadow-dark);
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(10, 24, 48, 0.25);
+      border-color: var(--color-7);
+    }
+    
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 800;
+      /*color: var(--color-10);*/
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    
+     body.dark-mode .stat-number {
+     color: var(--color-10);
+    }
+    
+    .stat-label { 
+      font-size: 0.9rem;
+      color: var(--color-8); 
+      font-weight: 600; 
+    }
+
+    /* Section */
+    .group { 
+      margin-top: 16px; 
+    }
+    
+    .group h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--color-9);
+      padding-left: 4px;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    /* Record Cards */
+    .record-card {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card-light);
+      border: 1px solid var(--card-border-light);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--box-shadow-light);
+      transition: all .2s ease;
+      cursor: pointer;
+    }
+    
+    body.dark-mode .record-card {
+      background: var(--card-dark);
+      border-color: var(--card-border-dark);
+      box-shadow: var(--box-shadow-dark);
+    }
+    
+    .record-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px rgba(10, 24, 48, 0.25);
+      border-color: var(--color-7);
+    }
+
+    .icon-container {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: rgba(1, 73, 124, 0.12);
+      display: grid;
+      place-items: center;
+      transition: background .2s ease;
+    }
+    
+    body.dark-mode .icon-container {
+      background: rgba(1, 73, 124, 0.22);
+    }
+    
+    .icon { 
+      width: 24px; 
+      height: 24px; 
+      fill: var(--accent); 
+    }
+
+    .record-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .record-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--card-text-light);
+      line-height: 1.3;
+    }
+    
+    body.dark-mode .record-title { 
+      color: var(--card-text-dark); 
+    }
+    
+    .record-description { 
+      opacity: .8; 
+      font-size: .9rem;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    
+     .dark-mode .record-description {
+      color: var(--card-text-dark);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: .75rem;
+      font-weight: 600;
+      background: rgba(97,165,194,0.15);
+      color: var(--color-3);
+      border: 1px solid rgba(97,165,194,0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    
+    body.dark-mode .badge {
+      background: rgba(97,165,194,0.2);
+      color: var(--color-10);
+      border-color: rgba(97,165,194,0.4);
+    }
+
+    /* Responsive Design */
+   @media (max-width: 768px) {
+      .quality-dashboard-wrapper {
+        margin-left: 0;
+        padding: 12px;
+      }
+
+      .theme-toggle {
+        top: 12px;
+        right: 12px;
+        width: 44px;
+        height: 44px;
+      }
+
+      .theme-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .dashboard {
+        padding: 24px 20px;
+        border-radius: 20px;
+      }
+
+      .header {
+        padding: 20px;
+        border-radius: 12px;
+      }
+
+      .header h1 {
+        font-size: 1.6rem;
+      }
+
+      .header p {
+        font-size: 0.9rem;
+      }
+
+      .stats {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 24px;
+        color: #000;
+      }
+
+      .stat-card {
+        padding: 16px;
+      }
+
+      .stat-number {
+        font-size: 2rem;
+        color: #000;
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+      }
+
+      .group h2 {
+        font-size: 1.05rem;
+        margin-bottom: 12px;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .record-card {
+        padding: 16px;
+        gap: 14px;
+      }
+
+      .icon-container {
+        width: 50px;
+        height: 50px;
+      }
+
+      .icon {
+        width: 22px;
+        height: 22px;
+      }
+
+      .record-title {
+        font-size: 1rem;
+      }
+
+      .record-description {
+        font-size: 0.85rem;
+      }
+
+      .badge {
+        font-size: 0.7rem;
+        padding: 3px 8px;
+      }
+    }
+
+   @media (max-width: 480px) {
+      .quality-dashboard-wrapper {
+        padding: 8px;
+      }
+
+      .dashboard {
+        padding: 20px 16px;
+        border-radius: 16px;
+      }
+
+      .header {
+        padding: 16px;
+        margin-bottom: 20px;
+      }
+
+      .header h1 {
+        font-size: 1.4rem;
+      }
+
+      .header p {
+        font-size: 0.85rem;
+      }
+
+     .header p { 
+      opacity: .85;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    
+     .dark-mode .header p {
+      color: var(--card-text-dark);
+    }
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .stat-card {
+        padding: 14px;
+      }
+
+      .stat-number {
+        font-size: 1.8rem;
+      }
+
+      .record-card {
+        padding: 14px;
+      }
+
+      .icon-container {
+        width: 46px;
+        height: 46px;
+      }
+
+      .icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .record-title {
+        font-size: 0.95rem;
+      }
+
+      .record-description {
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (min-width: 1400px) {
+      .dashboard {
+        max-width: 1400px;
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      }
+    }
+  </style>
+
+
+<div class="quality-dashboard-wrapper">
+  <main class="dashboard">
+    <header class="header">
+      <h1>Quality Analytics</h1>
+      <p>Monitor and manage mobile tower maintenance & operations</p>
+    </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-number">54</div>
+        <div class="stat-label">Maintenance Actions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">12</div>
+        <div class="stat-label">Open Issues</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">8</div>
+        <div class="stat-label">Wind Zones</div>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Quality Analytics (If you provide us with your existing portal data)</h2>
+
+      <div class="cards-grid">
+        <a class="record-card" href="{% url 'tower1'%}">
+          <div class="icon-container">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-5 14H7v-2h7v2Zm3-4H7v-2h10v2Zm0-4H7V7h10v2Z"/>
+            </svg>
+          </div>
+          <div class="record-content">
+            <div class="record-title">Tower Maintenance Records</div>
+            <div class="record-description">Track preventive & corrective maintenance logs and trends.</div>
+          </div>
+        </a>
+
+        <a class="record-card" href="{% url 'tower2'%}">
+          <div class="icon-container">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4Z"/>
+            </svg>
+          </div>
+          <div class="record-content">
+            <div class="record-title">Tower Tightening Records</div>
+            <div class="record-description">Monitor tightening schedules, torque logs & approvals.</div>
+          </div>
+        </a>
+
+        <a class="record-card" href="{% url 'tower3'%}">
+          <div class="icon-container">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="m12 2-8 3v6.1c0 5.1 3.4 9.8 8 10.9 4.6-1.1 8-5.8 8-10.9V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l5.6-5.6L18 9l-7 7Z"/>
+            </svg>
+          </div>
+          <div class="record-content">
+            <div class="record-title">Wind Zone Wise Tracking</div>
+            <div class="record-description">India wind zones with towers & issues by zone.</div>
+          </div>
+        </a>
+
+        <a class="record-card" href="{% url 'tower4'%}">
+          <div class="icon-container">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M4 4h16v4H4zm0 6h10v4H4zm0 6h7v4H4z"/>
+            </svg>
+          </div>
+          <div class="record-content">
+            <div class="record-title">Tower Truncation</div>
+            <div class="record-description">Manage truncation tasks.</div>
+            <span class="badge">Tag & track closure</span>
+          </div>
+        </a>
+
+        <a class="record-card" href="{% url 'tower6'%}">
+          <div class="icon-container">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M20 2H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2ZM9 11H7V9h2v2Zm4 0h-2V9h2v2Zm4 0h-2V9h2v2Z"/>
+            </svg>
+          </div>
+          <div class="record-content">
+            <div class="record-title">High Load Towers</div>
+            <div class="record-description">Load vs risk, regional heatmap, alerts.</div>
+            <span class="badge">Tag & track closure</span>
+          </div>
+        </a>
+
+        <a class="record-card" href="{% url 'tower5'%}">
+          <div class="icon-container">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M12 3l9 4v5c0 5-3.6 9.6-9 11-5.4-1.4-9-6-9-11V7l9-4z"/>
+            </svg>
+          </div>
+          <div class="record-content">
+            <div class="record-title">Structural Defects Reporting & Closure</div>
+            <div class="record-description">Defect status analytics with quick-log form.</div>
+            <span class="badge">Log major issues by Field team by TT</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+
+{% endblock body %}

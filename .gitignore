@@ -1,0 +1,47 @@
+# Environment variables (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+logs/
+
+# Django static build output & runtime cache/uploads
+RMS_project/staticfiles/
+RMS_project/cache/
+RMS_project/support_attachments/
+RMS_project/uploads/
+
+# Scratch / inspectdb / backup files
+RMS_project/database.txt
+RMS_project/databasemodul.txt
+RMS_project/default.txt
+RMS_project/rms_common_table
+RMS_project/rms_common_table.py
+RMS_project/rms_site_inc_data
+RMS_project/rms_site_inc_data.py
+RMS_project/second_dbbb.py
+RMS_project/second_dbbbb.py
+RMS_project/second_model.py
+RMS_project/second_moudel
+RMS_project/third_db*.py
+RMS_project/third_db.txt
+RMS_project/ttt.txt
+oid_files/*.tar.gz
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

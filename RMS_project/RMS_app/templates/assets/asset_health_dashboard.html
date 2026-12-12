@@ -1,0 +1,1531 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+:root {
+    --background-light: #c5d4ee;
+    --background-dark: #141f34;
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --accent-blue: #01497C;
+    --accent-light-blue: #61A5C2;
+    --accent-medium-blue: #2A6F97;
+    --accent-dark-blue: #013A63;
+    --accent-very-light-blue: #89C2D9;
+    --accent-very-dark-blue: #012A4A;
+    --verified-bg: #d4edda;
+    --verified-text: #155724;
+    --verified-border: #c3e6cb;
+    --acceptable-bg: #d1ecf1;
+    --acceptable-text: #0c5460;
+    --acceptable-border: #bee5eb;
+    --monitor-bg: #fff3cd;
+    --monitor-text: #856404;
+    --monitor-border: #ffeaa7;
+    --review-bg: #f8d7da;
+    --review-text: #721c24;
+    --review-border: #f5c6cb;
+    --underperforming-bg: #ffeaa7;
+    --underperforming-text: #856404;
+    --underperforming-border: #ffdd94;
+    --concern-bg: #ffcccc;
+    --concern-text: #990000;
+    --concern-border: #ffb3b3;
+    --mismatch-bg: #ffb3b3;
+    --mismatch-text: #800000;
+    --mismatch-border: #ff9999;
+    --unknown-bg: #e2e3e5;
+    --unknown-text: #383d41;
+    --unknown-border: #d6d8db;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body { 
+    background: var(--background-light); 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    color: var(--card-text-light);
+    min-height: 100vh;
+}
+
+body.dark-mode {
+    background: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    color: var(--card-text-dark);
+}
+
+.main-content {
+    margin-left: 72px;
+    margin-top: 1px;
+    padding: 24px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s, background 0.2s;
+    min-height: calc(100vh - 56px);
+}
+
+.sidebar:hover ~ .main-content {
+    margin-left: 250px;
+    width: calc(100vw - 250px);
+}
+
+.header {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dark-mode .header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+}
+
+.header h2 {
+    color: var(--accent-blue);
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.dark-mode .header h2 { color: var(--accent-light-blue); }
+
+.header p { font-size: 14px; color: #666; }
+.dark-mode .header p { color: #e5e5e5; }
+
+.total-sites-badge {
+    background: var(--accent-very-light-blue);
+    padding: 15px 25px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.dark-mode .total-sites-badge { background: var(--accent-medium-blue); }
+
+.total-sites-badge p {
+    font-size: 12px;
+    margin-bottom: 5px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .total-sites-badge p { color: var(--card-text-dark); }
+
+.total-sites-badge h2 { font-size: 28px; color: var(--accent-blue); }
+.dark-mode .total-sites-badge h2 { color: white; }
+
+.tabs-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+}
+
+.dark-mode .tabs-container {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+}
+
+.tabs-list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.tabs-list::-webkit-scrollbar { height: 6px; }
+.tabs-list::-webkit-scrollbar-thumb {
+    background: var(--accent-light-blue);
+    border-radius: 3px;
+}
+
+.tab-trigger {
+    background: transparent;
+    border: 2px solid var(--card-border-light);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--card-text-light);
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.dark-mode .tab-trigger {
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+}
+
+.tab-trigger:hover {
+    background: var(--accent-very-light-blue);
+    border-color: var(--accent-medium-blue);
+}
+
+.tab-trigger.active {
+    background: var(--accent-medium-blue);
+    color: white;
+    border-color: var(--accent-medium-blue);
+}
+
+.tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease-in;
+}
+
+.tab-content.active { display: block; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    text-align: center;
+    transition: transform 0.2s;
+    border-left: 5px solid var(--accent-medium-blue);
+}
+
+.summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(22, 36, 59, 0.3);
+}
+
+.dark-mode .summary-card {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+}
+
+.summary-card-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+    color: var(--accent-blue);
+}
+
+.dark-mode .summary-card-icon { color: var(--accent-light-blue); }
+
+.summary-card .value {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: var(--accent-blue);
+}
+
+.dark-mode .summary-card .value { color: var(--accent-light-blue); }
+
+.summary-card .label { 
+    font-size: 12px; 
+    color: #666; 
+}
+
+.dark-mode .summary-card .label { color: #e5e5e5; }
+
+.summary-card .percentage {
+    font-size: 16px;
+    margin-top: 8px;
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.dark-mode .summary-card .percentage { color: var(--accent-light-blue); }
+
+/* Enhanced Table Styling */
+.table-container {
+    background: var(--card-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.dark-mode .table-container {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+}
+
+.table-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--card-border-light);
+    background: var(--accent-blue);
+    color: white;
+}
+
+.dark-mode .table-header {
+    border-bottom: 1px solid var(--card-border-dark);
+    background: var(--accent-dark-blue);
+}
+
+.table-header h3 { font-size: 18px; font-weight: 600; color: white; }
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th, .data-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border-light);
+    font-size: 13px;
+    vertical-align: top;
+}
+
+/* Enhanced Backup Verification Column */
+.backup-verification-header {
+    background: linear-gradient(135deg, var(--accent-medium-blue), var(--accent-blue)) !important;
+    color: white !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    position: relative;
+    min-width: 320px;
+}
+
+.backup-verification-header::after {
+    content: "⚠️ → ✓";
+    margin-left: 8px;
+    font-size: 12px;
+    opacity: 0.9;
+}
+
+.backup-verification-cell {
+    min-width: 320px;
+    max-width: 380px;
+    background: rgba(137, 194, 217, 0.12) !important;
+    border-left: 4px solid var(--accent-medium-blue) !important;
+    border-right: 4px solid var(--accent-medium-blue) !important;
+    position: relative;
+    font-size: 12px !important;
+}
+
+.backup-verification-cell::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(90deg, 
+        rgba(2, 111, 151, 0.05) 0%, 
+        rgba(97, 165, 194, 0.08) 50%, 
+        rgba(137, 194, 217, 0.05) 100%);
+    pointer-events: none;
+}
+
+.dark-mode .backup-verification-cell {
+    background: rgba(42, 111, 151, 0.2) !important;
+    border-left: 4px solid var(--accent-light-blue) !important;
+    border-right: 4px solid var(--accent-light-blue) !important;
+}
+
+.dark-mode .backup-verification-cell::before {
+    background: linear-gradient(90deg, 
+        rgba(42, 111, 151, 0.15) 0%, 
+        rgba(97, 165, 194, 0.12) 50%, 
+        rgba(137, 194, 217, 0.1) 100%);
+}
+
+/* Status Badge Styles */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    display: inline-block;
+    min-width: 60px;
+    background: var(--accent-very-light-blue);
+    color: var(--accent-dark-blue);
+}
+
+/* Backup Verification Status Cards */
+.verification-card {
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 2px solid;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+}
+
+.verification-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.verification-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.verification-icon {
+    font-size: 14px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+}
+
+.verification-message {
+    line-height: 1.4;
+    margin-bottom: 8px;
+    color: var(--card-text-light);
+    font-size: 11px;
+}
+
+.dark-mode .verification-message {
+    color: var(--card-text-dark);
+}
+
+.verification-metrics {
+    display: flex;
+    gap: 12px;
+    font-size: 10px;
+    color: #666;
+    border-top: 1px dashed rgba(0,0,0,0.1);
+    padding-top: 6px;
+    margin-top: 6px;
+}
+
+.dark-mode .verification-metrics {
+    color: #aaa;
+    border-top-color: rgba(255,255,255,0.1);
+}
+
+.metric-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.metric-value {
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--accent-blue);
+}
+
+.dark-mode .metric-value {
+    color: var(--accent-light-blue);
+}
+
+.metric-label {
+    font-size: 9px;
+    opacity: 0.8;
+}
+
+/* Status-specific styling */
+.verification-verified {
+    background: var(--verified-bg);
+    border-color: var(--verified-border);
+    color: var(--verified-text);
+}
+
+.verification-acceptable {
+    background: var(--acceptable-bg);
+    border-color: var(--acceptable-border);
+    color: var(--acceptable-text);
+}
+
+.verification-monitor {
+    background: var(--monitor-bg);
+    border-color: var(--monitor-border);
+    color: var(--monitor-text);
+}
+
+.verification-review {
+    background: var(--review-bg);
+    border-color: var(--review-border);
+    color: var(--review-text);
+}
+
+.verification-underperforming {
+    background: var(--underperforming-bg);
+    border-color: var(--underperforming-border);
+    color: var(--underperforming-text);
+}
+
+.verification-concern {
+    background: var(--concern-bg);
+    border-color: var(--concern-border);
+    color: var(--concern-text);
+}
+
+.verification-mismatch {
+    background: var(--mismatch-bg);
+    border-color: var(--mismatch-border);
+    color: var(--mismatch-text);
+}
+
+.verification-unknown {
+    background: var(--unknown-bg);
+    border-color: var(--unknown-border);
+    color: var(--unknown-text);
+}
+
+.dark-mode .data-table th, .dark-mode .data-table td {
+    border-bottom: 1px solid var(--card-border-dark);
+}
+
+.data-table th {
+    background: var(--accent-very-light-blue);
+    font-weight: 600;
+    color: var(--card-text-light);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode .data-table th {
+    background: var(--accent-medium-blue);
+    color: white;
+}
+
+.data-table tbody tr:hover { 
+    background: rgba(137, 194, 217, 0.15);
+    transition: background 0.2s;
+}
+
+.data-table tbody tr:hover .backup-verification-cell {
+    background: rgba(137, 194, 217, 0.25) !important;
+}
+
+.dark-mode .data-table tbody tr:hover .backup-verification-cell {
+    background: rgba(42, 111, 151, 0.3) !important;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .loading { color: var(--card-text-dark); }
+
+/* Scroll hint for backup column */
+.backup-verification-cell {
+    position: relative;
+}
+
+.scroll-hint {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    color: var(--accent-blue);
+    opacity: 0.6;
+    font-size: 12px;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        width: 100vw;
+        margin-top: 56px;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .summary-cards {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+    
+    .backup-verification-cell {
+        min-width: 280px;
+    }
+}
+
+/* =====================================
+   STICKY TABLE HEADER (ALL TABS)
+   ===================================== */
+
+/* Vertical scroll wrapper */
+.table-scroll {
+    max-height: 70vh;          /* adjust if needed */
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+}
+
+/* Required for sticky headers */
+.table-scroll .data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Sticky header */
+.table-scroll .data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--accent-very-light-blue);
+}
+
+/* Dark mode header */
+.dark-mode .table-scroll .data-table thead th {
+    background: var(--accent-medium-blue);
+    color: white;
+}
+
+/* Backup verification header stays on top */
+.table-scroll .backup-verification-header {
+    z-index: 35;
+}
+
+/* Border fix */
+.table-scroll .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-light);
+}
+
+.dark-mode .table-scroll .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-dark);
+}
+
+</style>
+<main class="main-content">
+      {% include "filters/filters.html" %}
+    <div class="header">
+        <div>
+            <h2>Asset Health Management Dashboard</h2>
+            <p>Monitor and manage critical telecom infrastructure assets</p>
+        </div>
+        <div class="total-sites-badge">
+            <p>Total Sites</p>
+            <h2 id="totalSitesCount">-</h2>
+        </div>
+    </div>
+
+    <div class="tabs-container">
+        <div class="tabs-list">
+            <button class="tab-trigger active" data-tab="overview" style="display: none;">
+                <i class="ri-dashboard-line"></i> Overview
+            </button>
+            <button class="tab-trigger" data-tab="battery">
+                <i class="ri-battery-2-fill"></i> Battery
+            </button>
+            <button class="tab-trigger" data-tab="dg">
+                <i class="ri-settings-3-fill"></i> DG
+            </button>
+            <button class="tab-trigger" data-tab="rectifier">
+                <i class="ri-flashlight-fill"></i> Rectifier
+            </button>
+            <button class="tab-trigger" data-tab="solar">
+                <i class="ri-sun-fill"></i> Solar
+            </button>
+            <button class="tab-trigger" data-tab="dg-battery">
+                <i class="ri-battery-charge-fill"></i> DG Battery
+            </button>
+            <button class="tab-trigger" data-tab="lightning">
+                <i class="ri-thunderstorms-fill"></i> Lightning Arrester
+            </button>
+        </div>
+    </div>
+
+    <!-- Overview Tab -->
+    <div class="tab-content active" id="overview">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="summary-card-icon"><i class="ri-alert-line"></i></div>
+                <div class="value" id="overviewCritical">-</div>
+                <div class="label">Critical Assets</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon"><i class="ri-error-warning-line"></i></div>
+                <div class="value" id="overviewWarning">-</div>
+                <div class="label">At Risk</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon"><i class="ri-checkbox-circle-line"></i></div>
+                <div class="value" id="overviewHealthy">-</div>
+                <div class="label">Healthy Assets</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-card-icon"><i class="ri-alert-fill"></i></div>
+                <div class="value" id="overviewOverloaded">-</div>
+                <div class="label">Overloaded</div>
+            </div>
+        </div>
+        <div class="summary-card" style="max-width: 300px; margin: 0 auto;">
+            <div class="percentage" id="healthPercentage">-</div>
+        </div>
+    </div>
+
+    <!-- Battery Tab -->
+    <div class="tab-content" id="battery">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="value" id="batteryCritical">-</div>
+                <div class="label">Critical</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="batteryWarning">-</div>
+                <div class="label">Data Insufficient</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="batteryHealthy">-</div>
+                <div class="label">Healthy</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Battery Health Details</h3>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>Battery Type</th>
+                            <th>Make & Model</th>
+                            <th>Total Capacity (Ah)</th>
+                            <th>Bank 1 (Ah)</th>
+                            <th>Bank 2 (Ah)</th>
+                            <th>Bank 3 (Ah)</th>
+                            <th>Bank 4 (Ah)</th>
+                            <th>Configuration</th>
+                            <th>Parallel</th>
+                            <th>Rated Voltage (V)</th>
+                            <th>Current Voltage (V)</th>
+                            <th>Year</th>
+                            <th>Declared Backup</th>
+                            <th class="backup-verification-header">BACKUP VERIFICATION</th>
+                            <th>Health Status</th>
+                            <th>Serial No</th>
+                            <th>Model No</th>
+                            <th>Install Date</th>
+                            <th>State</th>
+                            <th>District</th>
+                            <th>Cluster</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batteryTableBody">
+                        <tr><td colspan="23" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- DG Tab -->
+    <div class="tab-content" id="dg">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="value" id="dgCritical">-</div>
+                <div class="label">High Risk</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="dgWarning">-</div>
+                <div class="label">At Risk</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="dgOverloaded">-</div>
+                <div class="label">Overloaded (>90%)</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="dgHealthy">-</div>
+                <div class="label">Not Installed</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <h3>DG Health Details</h3>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>DG Make & Type</th>
+                            <th>Model</th>
+                            <th>Serial No</th>
+                            <th>Capacity (kW)</th>
+                            <th>Controller Type</th>
+                            <th>Software Version</th>
+                            <th>Phase</th>
+                            <th>AMF Units</th>
+                            <th>Install Date</th>
+                            <th>Today's Hours</th>
+                            <!--<th>Loading %</th>-->
+                            <th>Status</th>
+                            <th>State</th>
+                            <th>District</th>
+                            <th>Cluster</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dgTableBody">
+                        <tr><td colspan="17" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rectifier Tab -->
+    <div class="tab-content" id="rectifier">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="value" id="rectifierNotNPlus1">-</div>
+                <div class="label">Not N+1</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="rectifierFaulty">-</div>
+                <div class="label">Has Faults</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="rectifierHealthy">-</div>
+                <div class="label">Not Installed</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Rectifier Status Details</h3>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>Total Rect</th>
+                            <th>Working</th>
+                            <th>Faulty</th>
+                            <th>Capacity (A)</th>
+                            <th>N+1 Status</th>
+                            <th>Current Load</th>
+                            <th>Sufficient Capacity</th>
+                            <th>Remarks</th>
+                            <th>State</th>
+                            <th>District</th>
+                            <th>Cluster</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rectifierTableBody">
+                        <tr><td colspan="13" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Solar Tab -->
+    <div class="tab-content" id="solar">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="value" id="solarGood">-</div>
+                <div class="label">Good Performance</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="solarAverage">-</div>
+                <div class="label">Average</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="solarPoor">-</div>
+                <div class="label">Poor Performance</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="solarNotInstalled">-</div>
+                <div class="label">Not Installed</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Solar Performance Details</h3>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>Capacity (kW)</th>
+                            <th>Panel Count</th>
+                            <th>MPPT Count</th>
+                            <th>Faulty MPPT</th>
+                            <th>Performance</th>
+                            <th>Expected CUF</th>
+                            <th>Actual CUF</th>
+                            <th>Install Date</th>
+                            <th>Last Cleaning</th>
+                            <th>State</th>
+                            <th>District</th>
+                            <th>Cluster</th>
+                        </tr>
+                    </thead>
+                    <tbody id="solarTableBody">
+                        <tr><td colspan="14" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- DG Battery Tab -->
+    <div class="tab-content" id="dg-battery">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="value" id="dgBatteryMissing">-</div>
+                <div class="label">Missing</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="dgBatteryCritical">-</div>
+                <div class="label">Critical</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="dgBatteryGood">-</div>
+                <div class="label">Good</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <h3>DG Battery Details</h3>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>DG Installed</th>
+                            <th>Battery Present</th>
+                            <th>Voltage</th>
+                            <th>Health Status</th>
+                            <th>Make</th>
+                            <th>Install Date</th>
+                            <th>Active Mains Fail</th>
+                            <th>State</th>
+                            <th>District</th>
+                            <th>Cluster</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dgBatteryTableBody">
+                        <tr><td colspan="12" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightning Arrester Tab -->
+    <div class="tab-content" id="lightning">
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="value" id="laMissing">-</div>
+                <div class="label">Missing</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="laBlown">-</div>
+                <div class="label">Blown</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="laFunctional">-</div>
+                <div class="label">Functional</div>
+            </div>
+            <div class="summary-card">
+                <div class="value" id="laNeedsCheck">-</div>
+                <div class="label">Needs Check</div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Lightning Arrester Details</h3>
+            </div>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>LA Present</th>
+                            <th>Count</th>
+                            <th>Status</th>
+                            <th>Last Inspection</th>
+                            <th>Days Since Inspection</th>
+                            <th>Remarks</th>
+                            <th>State</th>
+                            <th>District</th>
+                            <th>Cluster</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lightningTableBody">
+                        <tr><td colspan="11" class="loading">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+let currentTab = 'overview';
+
+function getUrlParameter(name) {
+    name = name.replace(/[\[\]]/g, '\\$&');
+    const regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)');
+    const results = regex.exec(window.location.href);
+    if (!results) return null;
+    if (!results[2]) return '';
+    return decodeURIComponent(results[2].replace(/\+/g, ' '));
+}
+
+function switchToTab(tabName) {
+    const tabTrigger = document.querySelector(`.tab-trigger[data-tab="${tabName}"]`);
+    if (tabTrigger) {
+        document.querySelectorAll('.tab-trigger').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        tabTrigger.classList.add('active');
+        document.getElementById(tabName).classList.add('active');
+        
+        currentTab = tabName;
+        loadTabData(currentTab);
+        
+        const url = new URL(window.location);
+        url.searchParams.set('tab', currentTab);
+        window.history.replaceState({}, '', url);
+    }
+}
+
+document.querySelectorAll('.tab-trigger').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const tabName = this.dataset.tab;
+        switchToTab(tabName);
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const tabParam = getUrlParameter('tab') || localStorage.getItem('currentAssetHealthTab') || 'overview';
+    
+    if (tabParam && tabParam !== 'overview') {
+        setTimeout(() => {
+            switchToTab(tabParam);
+        }, 100);
+    } else {
+        loadOverviewData();
+        loadTabData(currentTab);
+    }
+    
+    // Listen for filter changes from persistent filters
+// Listen for filter changes from persistent filters
+// Replace your existing filtersChanged event listener with this:
+
+document.addEventListener('filtersChanged', function() {
+    console.log('Filters changed, reloading asset health data...');
+    
+    // Save current tab to localStorage
+    localStorage.setItem('currentAssetHealthTab', currentTab);
+    
+    // Get the current filters
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    
+    // Build URL parameters including the tab
+    const params = new URLSearchParams();
+    
+    Object.keys(savedFilters).forEach(key => {
+        if (savedFilters[key]) {
+            params.append(key, savedFilters[key]);
+        }
+    });
+    
+    // Preserve the tab parameter
+    if (currentTab && currentTab !== 'overview') {
+        params.set('tab', currentTab);
+    }
+    
+    // Update URL with both filters and tab
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState({}, '', newUrl);
+    
+    // Reload data without full page refresh
+    loadOverviewData();
+    loadTabData(currentTab);
+});
+});
+
+async function loadOverviewData() {
+    try {
+        const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+        const params = new URLSearchParams();
+        
+        Object.keys(savedFilters).forEach(key => {
+            if (savedFilters[key]) {
+                params.append(key, savedFilters[key]);
+            }
+        });
+        
+        const url = params.toString() 
+            ? `/api/asset-health/overview/?${params.toString()}`
+            : '/api/asset-health/overview/';
+        
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            const overview = data.overview || {};
+            
+            document.getElementById('totalSitesCount').textContent = overview.total_sites || 0;
+            document.getElementById('overviewCritical').textContent = overview.total_critical || 0;
+            document.getElementById('overviewWarning').textContent = overview.total_warning || 0;
+            document.getElementById('overviewHealthy').textContent = overview.total_healthy || 0;
+            document.getElementById('overviewOverloaded').textContent = overview.total_overloaded || 0;
+            document.getElementById('healthPercentage').textContent = (overview.health_percentage || 0) + '% Overall Health';
+        } else {
+            console.error('Overview API returned error:', data.message);
+            setDefaultOverviewValues();
+        }
+    } catch (error) {
+        console.error('Error loading overview:', error);
+        setDefaultOverviewValues();
+    }
+}
+
+function setDefaultOverviewValues() {
+    document.getElementById('totalSitesCount').textContent = '0';
+    document.getElementById('overviewCritical').textContent = '0';
+    document.getElementById('overviewWarning').textContent = '0';
+    document.getElementById('overviewHealthy').textContent = '0';
+    document.getElementById('overviewOverloaded').textContent = '0';
+    document.getElementById('healthPercentage').textContent = '0% Overall Health';
+}
+
+async function loadTabData(tab) {
+    const apiEndpoints = {
+        'battery': '/api/asset-health/battery/',
+        'dg': '/api/asset-health/dg/',
+        'rectifier': '/api/asset-health/rectifier/',
+        'solar': '/api/asset-health/solar/',
+        'dg-battery': '/api/asset-health/dg-battery/',
+        'lightning': '/api/asset-health/lightning-arrester/'
+    };
+    
+    if (!apiEndpoints[tab]) return;
+    
+    try {
+        const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+        const params = new URLSearchParams();
+        
+        Object.keys(savedFilters).forEach(key => {
+            if (savedFilters[key]) {
+                params.append(key, savedFilters[key]);
+            }
+        });
+        
+        const url = params.toString() 
+            ? `${apiEndpoints[tab]}?${params.toString()}`
+            : apiEndpoints[tab];
+        
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            updateTabContent(tab, data);
+        } else {
+            showErrorInTab(tab, data.message);
+        }
+    } catch (error) {
+        console.error(`Error loading ${tab}:`, error);
+        showErrorInTab(tab, error.message);
+    }
+}
+
+function showErrorInTab(tab, errorMessage) {
+    const tableBodyId = `${tab}TableBody`;
+    const tableBody = document.getElementById(tableBodyId);
+    if (tableBody) {
+        tableBody.innerHTML = `<tr><td style="text-align:center; color: var(--accent-blue);" colspan="15">Error: ${errorMessage}</td></tr>`;
+    }
+}
+
+function updateTabContent(tab, data) {
+    switch(tab) {
+        case 'battery': updateBatteryTab(data); break;
+        case 'dg': updateDGTab(data); break;
+        case 'rectifier': updateRectifierTab(data); break;
+        case 'solar': updateSolarTab(data); break;
+        case 'dg-battery': updateDGBatteryTab(data); break;
+        case 'lightning': updateLightningTab(data); break;
+    }
+}
+
+function updateBatteryTab(data) {
+    const summary = data.summary || {};
+    const categories = data.categories || {};
+    const healthCats = summary.health_categories || {};
+    
+    document.getElementById('totalSitesCount').textContent = summary.total_sites || 0;
+    document.getElementById('batteryCritical').textContent = (healthCats.critical || 0) + (healthCats.needs_replacement || 0);
+    document.getElementById('batteryWarning').textContent = healthCats.data_insufficient || 0;
+    document.getElementById('batteryHealthy').textContent = (healthCats.good || 0) + (healthCats.average || 0);
+    
+    const tbody = document.getElementById('batteryTableBody');
+    const sites = [
+        ...(categories.health_critical || []),
+        ...(categories.health_needs_replacement || []),
+        ...(categories.health_data_insufficient || []),
+        ...(categories.health_average || []),
+        ...(categories.health_good || [])
+    ];
+    
+    if (sites.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="24" style="text-align:center;">No battery data found</td></tr>';
+    } else {
+        tbody.innerHTML = sites.map(site => {
+            // Determine verification badge styling
+            let verifyBadgeStyle = '';
+            let verifyIcon = '';
+            
+            switch(site.backup_verification_status) {
+                case 'verified':
+                    verifyBadgeStyle = 'background: #d4edda; color: #155724;';
+                    verifyIcon = '✓';
+                    break;
+                case 'acceptable':
+                    verifyBadgeStyle = 'background: #d1ecf1; color: #0c5460;';
+                    verifyIcon = '✓';
+                    break;
+                case 'monitor':
+                    verifyBadgeStyle = 'background: #fff3cd; color: #856404;';
+                    verifyIcon = 'ⓘ';
+                    break;
+                case 'review':
+                    verifyBadgeStyle = 'background: #f8d7da; color: #721c24;';
+                    verifyIcon = '⚠';
+                    break;
+                case 'underperforming':
+                    verifyBadgeStyle = 'background: #fff3cd; color: #856404;';
+                    verifyIcon = '⚠';
+                    break;
+                case 'concern':
+                    verifyBadgeStyle = 'background: #f8d7da; color: #721c24;';
+                    verifyIcon = '⚠';
+                    break;
+                case 'mismatch':
+                    verifyBadgeStyle = 'background: #f8d7da; color: #721c24;';
+                    verifyIcon = '⚠';
+                    break;
+                default:
+                    verifyBadgeStyle = 'background: #e2e3e5; color: #383d41;';
+                    verifyIcon = '?';
+            }
+            
+            const verificationHtml = site.backup_verification_status !== 'unknown' && site.backup_verification_status !== 'no_data'
+                ? `<div style="font-size: 11px;">
+                     <div style="padding: 6px 10px; border-radius: 8px; ${verifyBadgeStyle} margin-bottom: 4px; font-weight: 600;">
+                       ${verifyIcon} ${site.backup_verification_status.replace('_', ' ').toUpperCase()}
+                     </div>
+                     <div style="color: #666; line-height: 1.4;">
+                       ${site.backup_verification_message || '-'}
+                     </div>
+                     ${site.total_sessions_analyzed > 0 
+                       ? `<div style="color: #888; margin-top: 4px; font-size: 10px;">
+                            Avg session: ${site.avg_session_minutes} mins<br>
+                            Sessions: ${site.total_sessions_analyzed}
+                          </div>` 
+                       : ''}
+                   </div>`
+                : `<div style="font-size: 11px; color: #888;">${site.backup_verification_message || 'No verification data'}</div>`;
+            
+            return `
+                <tr>
+                    <td><strong>${site.site_id || '-'}</strong></td>
+                    <td>${site.site_name || '-'}</td>
+                    <td>${site.battery_type || '-'}</td>
+                    <td>${site.make || '-'}</td>
+                    <td>${site.battery_ah || '-'}</td>
+                    <td>${site.Battery_Bank_Capacity_in_AH || '-'}</td>
+                    <td>${site.Battery_Bank_2_Capacity_in_AH || '-'}</td>
+                    <td>${site.Battery_Bank_3_Capacity_in_AH || '-'}</td>
+                    <td>${site.Battery_Bank_4_Capacity_in_AH || '-'}</td>
+                    <td>${site.configuration || '-'}</td>
+                    <td>${site.parallel_config || '-'}</td>
+                    <td>${site.battery_voltage_v || '-'}</td>
+                    <td>${site.current_voltage ? parseFloat(site.current_voltage).toFixed(1) : '-'}</td>
+                    <td>${site.battery_year || '-'}</td>
+                    <td><strong>${site.battery_backup || '-'}</strong></td>
+                    <td>${verificationHtml}</td>
+                    <td><span class="status-badge">${site.health_status || 'Unknown'}</span></td>
+                    <td>${site.battery_serial_no || '-'}</td>
+                    <td>${site.battery_model_no || '-'}</td>
+                    <td>${site.installation_date || '-'}</td>
+                    <td>${site.state_name || '-'}</td>
+                    <td>${site.district_name || '-'}</td>
+                    <td>${site.cluster_name || '-'}</td>
+                </tr>
+            `;
+        }).join('');
+    }
+}
+
+function updateDGTab(data) {
+    const summary = data.summary || {};
+    const categories = data.categories || {};
+    const dgCats = summary.dg_categories || {};
+    
+    document.getElementById('totalSitesCount').textContent = summary.total_sites || 0;
+    document.getElementById('dgCritical').textContent = dgCats.dg_high_risk || 0;
+    document.getElementById('dgWarning').textContent = dgCats.dg_at_risk || 0;
+    document.getElementById('dgOverloaded').textContent = dgCats.dg_loading_above_90 || 0;
+    document.getElementById('dgHealthy').textContent = dgCats.no_dg || 0;
+    
+    const tbody = document.getElementById('dgTableBody');
+    
+    // Use all_sites instead of combining categories
+    const sites = categories.all_sites || [];
+    
+    if (sites.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="17" style="text-align:center;">No DG data found</td></tr>';
+    } else {
+        tbody.innerHTML = sites.map(site => `
+            <tr>
+                <td><strong>${site.site_id || '-'}</strong></td>
+                <td>${site.site_name || '-'}</td>
+                <td>${site.dg_make || '-'}</td>
+                <td>${site.dg_model || '-'}</td>
+                <td>${site.dg_serial_no || '-'}</td>
+                <td>${site.rated_capacity_kva || '-'}</td>
+                <td>${site.dg_controller || '-'}</td>
+                <td>${site.dg_software || '-'}</td>
+                <td>${site.dg_phase || '-'}</td>
+                <td>${site.amf_units || '0'}</td>
+                <td>${site.installation_date || '-'}</td>
+                <td>${site.today_dg_hours ? parseFloat(site.today_dg_hours).toFixed(1) : '0.0'}</td>
+                <td><span class="status-badge">${site.status || 'Not Installed'}</span></td>
+                <td>${site.state_name || '-'}</td>
+                <td>${site.district_name || '-'}</td>
+                <td>${site.cluster_name || '-'}</td>
+            </tr>
+        `).join('');
+    }
+}
+function updateRectifierTab(data) {
+    const summary = data.summary || {};
+    const categories = data.categories || {};
+    const rectCats = summary.rectifier_categories || {};
+    
+    document.getElementById('totalSitesCount').textContent = summary.total_sites || 0;
+    document.getElementById('rectifierNotNPlus1').textContent = rectCats.not_n_plus_1 || 0;
+    document.getElementById('rectifierFaulty').textContent = rectCats.has_faults || 0;
+    document.getElementById('rectifierHealthy').textContent = rectCats.no_rectifier || 0;
+    
+    const tbody = document.getElementById('rectifierTableBody');
+    const sites = [
+        ...(categories.not_n_plus_1 || []),
+        ...(categories.has_faults || []),
+        ...(categories.healthy || []),
+        ...(categories.no_rectifier || [])
+    ];
+    
+    if (sites.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">No rectifier data found</td></tr>';
+    } else {
+        tbody.innerHTML = sites.map(site => `
+            <tr>
+                <td><strong>${site.site_id || '-'}</strong></td>
+                <td>${site.site_name || '-'}</td>
+                <td>${site.total_rectifiers || 0}</td>
+                <td>${site.working_rectifiers || 0}</td>
+                <td>${site.faulty_rectifiers || 0}</td>
+                <td>${site.rectifier_capacity_amp || '-'}</td>
+                <td><span class="status-badge">${site.is_n_plus_1 ? 'Yes' : 'No'}</span></td>
+                <td>${site.current_load || '-'}</td>
+                <td>${site.sufficient_capacity ? 'Yes' : 'No'}</td>
+                <td>${site.remarks || '-'}</td>
+                <td>${site.state_name || '-'}</td>
+                <td>${site.district_name || '-'}</td>
+                <td>${site.cluster_name || '-'}</td>
+            </tr>
+        `).join('');
+    }
+}
+
+function updateSolarTab(data) {
+    const summary = data.summary || {};
+    const categories = data.categories || {};
+    
+    document.getElementById('totalSitesCount').textContent = summary.total_sites || 0;
+    document.getElementById('solarGood').textContent = (categories.performance_good || []).length;
+    document.getElementById('solarAverage').textContent = (categories.performance_average || []).length;
+    document.getElementById('solarPoor').textContent = (categories.performance_poor || []).length;
+    document.getElementById('solarNotInstalled').textContent = (categories.not_installed || []).length;
+    
+    const tbody = document.getElementById('solarTableBody');
+    const sites = [
+        ...(categories.performance_good || []),
+        ...(categories.performance_average || []),
+        ...(categories.performance_poor || []),
+        ...(categories.not_installed || [])
+    ];
+    
+    if (sites.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;">No solar data found</td></tr>';
+    } else {
+        tbody.innerHTML = sites.map(site => `
+            <tr>
+                <td><strong>${site.site_id || '-'}</strong></td>
+                <td>${site.site_name || '-'}</td>
+                <td>${site.solar_capacity_kw || '-'}</td>
+                <td>${site.panel_count || '-'}</td>
+                <td>${site.mppt_count || '-'}</td>
+                <td>${site.faulty_mppt_count || 0}</td>
+                <td><span class="status-badge">${site.performance_status || '-'}</span></td>
+                <td>${site.expected_cuf || '-'}${site.expected_cuf !== 'N/A' ? '%' : ''}</td>
+                <td>${site.actual_cuf || '-'}${site.actual_cuf !== 'N/A' ? '%' : ''}</td>
+                <td>${site.installation_date || '-'}</td>
+                <td>${site.last_cleaning_date || '-'} ${site.days_since_cleaning ? '(' + site.days_since_cleaning + ' days)' : ''}</td>
+                <td>${site.state_name || '-'}</td>
+                <td>${site.district_name || '-'}</td>
+                <td>${site.cluster_name || '-'}</td>
+            </tr>
+        `).join('');
+    }
+}
+
+function updateDGBatteryTab(data) {
+    const summary = data.summary || {};
+    const categories = data.categories || {};
+    const dgBatCats = summary.dg_battery_categories || {};
+    
+    document.getElementById('totalSitesCount').textContent = summary.total_sites || 0;
+    document.getElementById('dgBatteryMissing').textContent = dgBatCats.battery_missing || 0;
+    document.getElementById('dgBatteryCritical').textContent = dgBatCats.battery_critical || 0;
+    document.getElementById('dgBatteryGood').textContent = dgBatCats.battery_good || 0;
+    
+    const tbody = document.getElementById('dgBatteryTableBody');
+    const sites = [
+        ...(categories.battery_missing || []),
+        ...(categories.battery_critical || []),
+        ...(categories.battery_warning || []),
+        ...(categories.battery_good || [])
+    ];
+    
+    if (sites.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">No DG battery data found</td></tr>';
+    } else {
+        tbody.innerHTML = sites.map(site => `
+            <tr>
+                <td><strong>${site.site_id || '-'}</strong></td>
+                <td>${site.site_name || '-'}</td>
+                <td>${site.dg_installed ? 'Yes' : 'No'}</td>
+                <td>${site.battery_present ? 'Yes' : 'No'}</td>
+                <td>${site.battery_voltage ? parseFloat(site.battery_voltage).toFixed(1) + 'V' : '-'}</td>
+                <td><span class="status-badge">${site.health_status || (site.battery_present ? 'Unknown' : 'Missing')}</span></td>
+                <td>${site.battery_make || '-'}</td>
+                <td>${site.installation_date || '-'}</td>
+                <td>${site.active_mains_fail ? 'Yes' : 'No'}</td>
+                <td>${site.state_name || '-'}</td>
+                <td>${site.district_name || '-'}</td>
+                <td>${site.cluster_name || '-'}</td>
+            </tr>
+        `).join('');
+    }
+}
+
+function updateLightningTab(data) {
+    const summary = data.summary || {};
+    const categories = data.categories || {};
+    const laCats = summary.la_categories || {};
+    
+    document.getElementById('totalSitesCount').textContent = summary.total_sites || 0;
+    document.getElementById('laMissing').textContent = laCats.la_missing || 0;
+    document.getElementById('laBlown').textContent = laCats.la_blown || 0;
+    document.getElementById('laFunctional').textContent = laCats.la_functional || 0;
+    document.getElementById('laNeedsCheck').textContent = laCats.la_needs_check || 0;
+    
+    const tbody = document.getElementById('lightningTableBody');
+    const sites = [
+        ...(categories.la_missing || []),
+        ...(categories.la_blown || []),
+        ...(categories.la_functional || []),
+        ...(categories.la_needs_check || [])
+    ];
+    
+    if (sites.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;">No lightning arrester data found</td></tr>';
+    } else {
+        tbody.innerHTML = sites.map(site => `
+            <tr>
+                <td><strong>${site.site_id || '-'}</strong></td>
+                <td>${site.site_name || '-'}</td>
+                <td>${site.la_present || 'Unknown'}</td>
+                <td>${site.la_count || '0'}</td>
+                <td><span class="status-badge">${site.status || 'Unknown'}</span></td>
+                <td>${site.last_inspection_date || '-'}</td>
+                <td>${site.days_since_inspection ? site.days_since_inspection + ' days' : '-'}</td>
+                <td>${site.remarks || '-'}</td>
+                <td>${site.state_name || '-'}</td>
+                <td>${site.district_name || '-'}</td>
+                <td>${site.cluster_name || '-'}</td>
+            </tr>
+        `).join('');
+    }
+}
+
+setInterval(() => {
+    loadOverviewData();
+    if (currentTab !== 'overview') {
+        loadTabData(currentTab);
+    }
+}, 300000);
+</script>
+{% endblock body %}

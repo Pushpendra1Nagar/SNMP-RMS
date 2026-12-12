@@ -1,0 +1,1102 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+<style>
+:root {
+    /* Light theme */
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    background: inherit;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--card-text-light);
+    transition: background 0.4s, color 0.4s;
+}
+html.dark-mode body {
+    background: var(--background-dark);
+    color: var(--card-text-dark);
+}
+.main-content {
+    margin-left: 72px;
+    margin-top: 56px;
+    padding: 30px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s ease;
+    min-height: calc(100vh - 56px);
+}
+.sidebar:hover ~ .main-content {
+    margin-left: 250px;
+    width: calc(100vw - 250px);
+}
+.container {
+    max-width: 1900px;
+    margin: 0 auto;
+}
+header {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    margin-bottom: 30px;
+}
+header h1 {
+    font-size: 2.5em;
+    text-align: center;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+header .subtitle {
+    text-align: center;
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+header .site-info {
+    text-align: center;
+    margin-top: 15px;
+    padding-top: 15px;
+}
+header .site-info p {
+    margin: 5px 0;
+    font-size: 0.95em;
+}
+.header1{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.header1-div{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center; 
+}
+.error-message {
+    background: rgba(220, 53, 69, 0.1);
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    color: #721c24;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.dark-mode .error-message {
+    background: rgba(220, 53, 69, 0.2);
+    color: #f8d7da;
+}
+.charts-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+.chart-wrapper {
+    background: var(--card-light);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+}
+.dark-mode .chart-wrapper {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border-color: var(--card-border-dark);
+}
+.chart-wrapper h2 {
+    color: #667eea;
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 1.5em;
+}
+.chart-canvas {
+    position: relative;
+    height: 400px;
+}
+.details-section {
+    margin-bottom: 30px;
+}
+/* Updated section header with flex layout */
+.section-header-with-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-light);
+    padding: 20px 30px;
+    border-radius: 15px;
+    box-shadow: var(--box-shadow-light);
+    margin-bottom: 25px;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.dark-mode .section-header-with-actions {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+.section-header-with-actions h2 {
+    color: var(--card-text-light);
+    font-size: 1.8em;
+    margin: 0;
+    flex: 1;
+    min-width: 300px;
+}
+.dark-mode .section-header-with-actions h2 {
+    color: var(--card-text-dark);
+}
+.filter-action-buttons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.details-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+.month-section {
+    background: var(--card-light);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+}
+.dark-mode .month-section {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border-color: var(--card-border-dark);
+}
+.month-section h3 {
+    color: #667eea;
+    margin-bottom: 20px;
+    font-size: 1.4em;
+    text-align: center;
+    padding-bottom: 15px;
+    border-bottom: 3px solid #667eea;
+}
+/* Filter Controls inside Month Sections */
+.filter-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    border-radius: 12px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+}
+.dark-mode .filter-controls {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-color: rgba(102, 126, 234, 0.3);
+}
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.filter-group label {
+    font-weight: 600;
+    font-size: 0.85em;
+    color: var(--card-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.dark-mode .filter-group label {
+    color: var(--card-text-dark);
+}
+.filter-group input {
+    padding: 10px 12px;
+    border: 2px solid var(--card-border-light);
+    border-radius: 8px;
+    font-size: 0.95em;
+    background: var(--card-light);
+    color: var(--card-text-light);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.dark-mode .filter-group input {
+    background: #1a2332;
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+}
+.filter-group input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+.filter-group input:hover {
+    border-color: #667eea;
+}
+.btn-apply-filter {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95em;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    white-space: nowrap;
+}
+.btn-apply-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+}
+.btn-apply-filter:active {
+    transform: translateY(0);
+}
+.btn-reset-filter {
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95em;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    white-space: nowrap;
+}
+.btn-reset-filter:hover {
+    background: linear-gradient(135deg, #5a6268 0%, #4e555b 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(108, 117, 125, 0.5);
+}
+.btn-reset-filter:active {
+    transform: translateY(0);
+}
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+.data-card {
+    background: rgb(99, 108, 203);
+    text-align: center;
+    padding: 12px;
+    border-radius: 4px;
+    color: white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s;
+}
+.dark-mode .data-card{
+    background: #0B2D72;
+}
+.data-card h4 {
+    font-size: 0.85em;
+    margin-bottom: 10px;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.data-value {
+    font-size: 1.8em;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+.data-unit {
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+.back-button {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.back-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.back-button i {
+    margin-right: 8px;
+}
+
+/* ============================================
+   RESPONSIVE BREAKPOINTS
+   ============================================ */
+
+/* Large Tablets and Small Desktops (1024px and below) */
+@media (max-width: 1200px) {
+    .main-content {
+        margin-left: 72px;
+        width: calc(100vw - 72px);
+    }
+    
+    .sidebar:hover ~ .main-content {
+        margin-left: 72px;
+        width: calc(100vw - 72px);
+    }
+    
+    header h1 {
+        font-size: 2em;
+    }
+    
+    .chart-canvas {
+        height: 350px;
+    }
+    
+    .section-header-with-actions h2 {
+        font-size: 1.6em;
+        min-width: 250px;
+    }
+}
+
+@media (max-width: 1024px) {
+    .charts-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .details-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .section-header-with-actions {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 20px;
+    }
+    
+    .section-header-with-actions h2 {
+        text-align: center;
+        width: 100%;
+        min-width: unset;
+        font-size: 1.5em;
+    }
+    
+    .filter-action-buttons {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .header1 {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .header1-div {
+        width: 100%;
+    }
+}
+
+/* Tablets (768px and below) */
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        margin-top: 56px;
+        padding: 15px;
+        width: 100vw;
+    }
+    
+    .sidebar:hover ~ .main-content {
+        margin-left: 0;
+        width: 100vw;
+    }
+    
+    header {
+        padding: 20px 15px;
+        border-radius: 10px;
+    }
+    
+    header h1 {
+        font-size: 1.6em;
+    }
+    
+    header .subtitle {
+        font-size: 0.9em;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    header .subtitle span {
+        display: block;
+        margin: 5px 0;
+    }
+    
+    .chart-wrapper {
+        padding: 15px;
+    }
+    
+    .chart-wrapper h2 {
+        font-size: 1.2em;
+    }
+    
+    .chart-canvas {
+        height: 300px;
+    }
+    
+    .month-section {
+        padding: 15px;
+    }
+    
+    .month-section h3 {
+        font-size: 1.2em;
+    }
+    
+    .filter-controls {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 15px;
+    }
+    
+    .comparison-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .section-header-with-actions {
+        padding: 15px;
+    }
+    
+    .section-header-with-actions h2 {
+        font-size: 1.3em;
+    }
+    
+    .filter-action-buttons {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+    
+    .btn-apply-filter, 
+    .btn-reset-filter {
+        width: 100%;
+        padding: 14px 28px;
+    }
+    
+    .back-button {
+        width: 100%;
+        text-align: center;
+        padding: 14px 24px;
+    }
+    
+    .data-card h4 {
+        font-size: 0.8em;
+    }
+    
+    .data-value {
+        font-size: 1.5em;
+    }
+}
+
+/* Mobile Phones (576px and below) */
+@media (max-width: 576px) {
+    .main-content {
+        padding: 10px;
+    }
+    
+    header {
+        padding: 15px 10px;
+    }
+    
+    header h1 {
+        font-size: 1.3em;
+        line-height: 1.3;
+    }
+    
+    header h1 i {
+        display: block;
+        margin-bottom: 5px;
+    }
+    
+    header .subtitle {
+        font-size: 0.85em;
+    }
+    
+    header .site-info p {
+        font-size: 0.85em;
+    }
+    
+    .charts-container {
+        gap: 15px;
+    }
+    
+    .chart-wrapper {
+        padding: 12px;
+    }
+    
+    .chart-wrapper h2 {
+        font-size: 1.1em;
+        margin-bottom: 15px;
+    }
+    
+    .chart-canvas {
+        height: 250px;
+    }
+    
+    .month-section {
+        padding: 12px;
+    }
+    
+    .month-section h3 {
+        font-size: 1.1em;
+        padding-bottom: 10px;
+    }
+    
+    .filter-controls {
+        padding: 12px;
+        gap: 10px;
+    }
+    
+    .filter-group label {
+        font-size: 0.75em;
+    }
+    
+    .filter-group input {
+        padding: 8px 10px;
+        font-size: 0.9em;
+    }
+    
+    .section-header-with-actions {
+        padding: 12px;
+    }
+    
+    .section-header-with-actions h2 {
+        font-size: 1.15em;
+    }
+    
+    .btn-apply-filter, 
+    .btn-reset-filter {
+        padding: 12px 20px;
+        font-size: 0.9em;
+    }
+    
+    .back-button {
+        padding: 12px 20px;
+        font-size: 0.9em;
+    }
+    
+    .comparison-grid {
+        gap: 10px;
+    }
+    
+    .data-card {
+        padding: 10px;
+    }
+    
+    .data-card h4 {
+        font-size: 0.75em;
+        margin-bottom: 8px;
+    }
+    
+    .data-value {
+        font-size: 1.4em;
+    }
+    
+    .data-unit {
+        font-size: 0.8em;
+    }
+}
+
+/* Extra Small Devices (400px and below) */
+@media (max-width: 400px) {
+    header h1 {
+        font-size: 1.1em;
+    }
+    
+    header .subtitle {
+        font-size: 0.75em;
+    }
+    
+    .chart-canvas {
+        height: 220px;
+    }
+    
+    .chart-wrapper h2 {
+        font-size: 1em;
+    }
+    
+    .month-section h3 {
+        font-size: 1em;
+    }
+    
+    .data-value {
+        font-size: 1.2em;
+    }
+    
+    .btn-apply-filter i,
+    .btn-reset-filter i {
+        display: none;
+    }
+}
+
+/* Landscape orientation adjustments for mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+    .chart-canvas {
+        height: 280px;
+    }
+    
+    header {
+        padding: 15px;
+    }
+    
+    .comparison-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Very wide screens (1920px and above) */
+@media (min-width: 1920px) {
+    .container {
+        max-width: 1800px;
+    }
+    
+    .chart-canvas {
+        height: 450px;
+    }
+}
+</style>
+<!-- Add Remix Icon CDN -->
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+<div class="main-content">
+    <div class="container">
+        <!-- Back Button -->
+        <a href="{% url 'dcem_monthly_report' %}?imei={{ imei }}" class="back-button">
+            <i class="ri-arrow-left-line"></i> Back to Monthly Report
+        </a>
+        <!-- Header Section -->
+        <header class="header1">
+        <div class="header1-div">
+            <h1><i class="ri-line-chart-fill"></i> DCEM Energy Comparison Report</h1>
+            <div class="subtitle">
+                <i class="ri-calendar-event-fill"></i> {{ current_start_date }} to {{ current_end_date }} 
+                <span style="margin: 0 10px;">vs</span>
+                <i class="ri-calendar-event-line"></i> {{ previous_start_date }} to {{ previous_end_date }}
+        </div>
+            </div>
+            {% if imei %}
+            <div class="site-info">
+                <p><strong> IMEI:</strong> {{ imei }}</p>
+                {% if site_name %}
+                <p><strong><i class="ri-building-line"></i> Site:</strong> {{ site_name }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </header>
+        {% if error_message %}
+        <div class="error-message">
+            <i class="ri-error-warning-line"></i> <strong>Error:</strong> {{ error_message }}
+        </div>
+        {% else %}
+        <!-- Bar Charts Section - OPERATOR-WISE CONSUMPTION -->
+        <div class="charts-container">
+            <div class="chart-wrapper">
+                <h2><i class="ri-calendar-event-fill"></i> Current Period - Operator Consumption</h2>
+                <div class="chart-canvas">
+                    <canvas id="currentMonthChart"></canvas>
+                </div>
+                <div style="text-align: center; margin-top: 15px; font-size: 0.9em; opacity: 0.8;">
+                    {{ current_start_date }} to {{ current_end_date }}
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <h2><i class="ri-calendar-event-line"></i> Previous Period - Operator Consumption</h2>
+                <div class="chart-canvas">
+                    <canvas id="previousMonthChart"></canvas>
+                </div>
+                <div style="text-align: center; margin-top: 15px; font-size: 0.9em; opacity: 0.8;">
+                    {{ previous_start_date }} to {{ previous_end_date }}
+                </div>
+            </div>
+        </div>
+        <!-- Detailed Data Comparison Section -->
+        <div class="details-section">
+            <!-- HEADER WITH FILTER BUTTONS IN FLEX -->
+            <div class="section-header-with-actions">
+                <h2><i class="ri-file-chart-line"></i> Energy Metrics Comparison</h2>
+                <div class="filter-action-buttons">
+                    <button class="btn-apply-filter" onclick="applyAllFilters()">
+                        <i class="ri-filter-3-fill"></i> Apply Filters
+                    </button>
+                    <button class="btn-reset-filter" onclick="resetAllFilters()">
+                        <i class="ri-refresh-line"></i> Reset
+                    </button>
+                </div>
+            </div>
+            
+            <div class="details-container">
+                <!-- Current Period Section -->
+                <div class="month-section">
+                    <h3><i class="ri-calendar-event-fill"></i> Current Period Data</h3>
+                    
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="currentStartDate"><i class="ri-calendar-check-line"></i> Start Date</label>
+                            <input type="date" id="currentStartDate" value="{{ current_start_date }}">
+                        </div>
+                        <div class="filter-group">
+                            <label for="currentEndDate"><i class="ri-calendar-close-line"></i> End Date</label>
+                            <input type="date" id="currentEndDate" value="{{ current_end_date }}">
+                        </div>
+                    </div>
+                    <div class="comparison-grid">
+                        <div class="data-card">
+                            <h4><i class="ri-battery-2-line"></i> Average Voltage</h4>
+                            <div class="data-value">{{ current_avg_voltage|floatformat:1 }}</div>
+                            <div class="data-unit">Volts</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-flashlight-line"></i> Total Consumption</h4>
+                            <div class="data-value">{{ current_total_consumption|floatformat:2 }}</div>
+                            <div class="data-unit">kWh</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-flashlight-fill"></i> Average Current</h4>
+                            <div class="data-value">{{ current_avg_current|floatformat:1 }}</div>
+                            <div class="data-unit">Amperes</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-dashboard-line"></i> Average Power</h4>
+                            <div class="data-value">{{ current_avg_power|floatformat:2 }}</div>
+                            <div class="data-unit">kW</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-arrow-up-line"></i> Max Voltage</h4>
+                            <div class="data-value">{{ current_max_voltage|floatformat:1 }}</div>
+                            <div class="data-unit">Volts</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-arrow-down-line"></i> Min Voltage</h4>
+                            <div class="data-value">{{ current_min_voltage|floatformat:1 }}</div>
+                            <div class="data-unit">Volts</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-database-line"></i> Total Hours</h4>
+                            <div class="data-value">{{ current_total_hours|floatformat:0 }}</div>
+                            <div class="data-unit">Hours</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-group-line"></i> Operator Count</h4>
+                            <div class="data-value">{{ current_operator_count }}</div>
+                            <div class="data-unit">Operators</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Previous Period Section -->
+                <div class="month-section">
+                    <h3><i class="ri-calendar-event-line"></i> Previous Period Data</h3>
+                    
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="previousStartDate"><i class="ri-calendar-check-line"></i> Start Date</label>
+                            <input type="date" id="previousStartDate" value="{{ previous_start_date }}">
+                        </div>
+                        <div class="filter-group">
+                            <label for="previousEndDate"><i class="ri-calendar-close-line"></i> End Date</label>
+                            <input type="date" id="previousEndDate" value="{{ previous_end_date }}">
+                        </div>
+                    </div>
+                    <div class="comparison-grid">
+                        <div class="data-card">
+                            <h4><i class="ri-battery-2-line"></i> Average Voltage</h4>
+                            <div class="data-value">{{ previous_avg_voltage|floatformat:1 }}</div>
+                            <div class="data-unit">Volts</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-flashlight-line"></i> Total Consumption</h4>
+                            <div class="data-value">{{ previous_total_consumption|floatformat:2 }}</div>
+                            <div class="data-unit">kWh</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-flashlight-fill"></i> Average Current</h4>
+                            <div class="data-value">{{ previous_avg_current|floatformat:1 }}</div>
+                            <div class="data-unit">Amperes</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-dashboard-line"></i> Average Power</h4>
+                            <div class="data-value">{{ previous_avg_power|floatformat:2 }}</div>
+                            <div class="data-unit">kW</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-arrow-up-line"></i> Max Voltage</h4>
+                            <div class="data-value">{{ previous_max_voltage|floatformat:1 }}</div>
+                            <div class="data-unit">Volts</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-arrow-down-line"></i> Min Voltage</h4>
+                            <div class="data-value">{{ previous_min_voltage|floatformat:1 }}</div>
+                            <div class="data-unit">Volts</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-database-line"></i> Total Hours</h4>
+                            <div class="data-value">{{ previous_total_hours|floatformat:0 }}</div>
+                            <div class="data-unit">Hours</div>
+                        </div>
+                        <div class="data-card">
+                            <h4><i class="ri-group-line"></i> Operator Count</h4>
+                            <div class="data-value">{{ previous_operator_count }}</div>
+                            <div class="data-unit">Operators</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+<script>
+    
+    Chart.register(ChartDataLabels);
+    // NEW: Prepare operator-wise consumption data from Django context
+    const currentOperatorConsumption = {{ current_operator_consumption|safe }};
+    const previousOperatorConsumption = {{ previous_operator_consumption|safe }};
+    
+    // Define vibrant color palette for operators
+    const operatorColors = {
+        'VI': { bg: 'rgba(231, 76, 60, 0.8)', border: 'rgba(231, 76, 60, 1)' },      // Red
+        'AIRTEL': { bg: 'rgba(231, 76, 60, 0.8)', border: 'rgba(231, 76, 60, 1)' },  // Red
+        'JIO': { bg: 'rgba(52, 152, 219, 0.8)', border: 'rgba(52, 152, 219, 1)' },   // Blue
+        'BSNL': { bg: 'rgba(46, 204, 113, 0.8)', border: 'rgba(46, 204, 113, 1)' },  // Green
+        'VODAFONE': { bg: 'rgba(231, 76, 60, 0.8)', border: 'rgba(231, 76, 60, 1)' }, // Red
+        'IDEA': { bg: 'rgba(241, 196, 15, 0.8)', border: 'rgba(241, 196, 15, 1)' },  // Yellow
+        'RELIANCE': { bg: 'rgba(52, 152, 219, 0.8)', border: 'rgba(52, 152, 219, 1)' }, // Blue
+        'TATA': { bg: 'rgba(155, 89, 182, 0.8)', border: 'rgba(155, 89, 182, 1)' },  // Purple
+        'DEFAULT': { bg: 'rgba(102, 126, 234, 0.8)', border: 'rgba(102, 126, 234, 1)' } // Default
+    };
+    
+    // Function to get color for operator
+    function getOperatorColor(operatorName) {
+        const upperName = operatorName.toUpperCase();
+        for (const key in operatorColors) {
+            if (upperName.includes(key)) {
+                return operatorColors[key];
+            }
+        }
+        return operatorColors['DEFAULT'];
+    }
+    
+    // Function to prepare chart data from operator consumption object
+    function prepareChartData(operatorConsumptionObj) {
+        const labels = [];
+        const data = [];
+        const backgroundColors = [];
+        const borderColors = [];
+        
+        // Sort operators by consumption (descending)
+        const sortedOperators = Object.entries(operatorConsumptionObj)
+            .sort((a, b) => b[1] - a[1]);
+        
+        for (const [operator, consumption] of sortedOperators) {
+            labels.push(operator);
+            data.push(consumption);
+            
+            const colors = getOperatorColor(operator);
+            backgroundColors.push(colors.bg);
+            borderColors.push(colors.border);
+        }
+        
+        return { labels, data, backgroundColors, borderColors };
+    }
+    
+    // Prepare data for both charts
+    const currentChartData = prepareChartData(currentOperatorConsumption);
+    const previousChartData = prepareChartData(previousOperatorConsumption);
+    
+    // Chart configuration
+const chartConfig = {
+    type: 'bar',
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 12,
+                titleFont: {
+                    size: 14
+                },
+                bodyFont: {
+                    size: 13
+                },
+                callbacks: {
+                    label: function(context) {
+                        return context.dataset.label + ': ' + context.parsed.y.toFixed(2) + ' kWh';
+                    }
+                }
+            },
+            // ADD THIS DATALABELS CONFIGURATION
+            datalabels: {
+                display: true,
+                color: function(context) {
+        // Use dark color for light mode, white for dark mode
+        return document.documentElement.classList.contains('dark-mode') ? '#667eea' : '#667eea';
+    },
+                font: {
+                    weight: 'bold',
+                    size: 12
+                },
+                formatter: function(value, context) {
+                    return value.toFixed(1) + ' kWh';
+                },
+                anchor: 'end',
+                align: 'top',
+                offset: 5
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Consumption (kWh)',
+                    font: {
+                        size: 14,
+                        weight: 'bold'
+                    }
+                },
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    font: {
+                        size: 12,
+                        weight: 'bold'
+                    },
+                    
+                     callback: function(value, index, ticks) {
+                        const label = this.getLabelForValue(value);
+                        const dataValue = this.chart.data.datasets[0].data[index];
+                        const total = this.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                        const percentage = ((dataValue / total) * 100).toFixed(1);
+                        return label + ' (' + percentage + '%)';
+                    }
+                    
+                }
+            }
+        }
+    }
+};    
+    // Create current period chart (Operator-wise consumption)
+    const currentMonthChart = new Chart(
+        document.getElementById('currentMonthChart'),
+        {
+            ...chartConfig,
+            data: {
+                labels: currentChartData.labels,
+                datasets: [{
+                    label: 'Current Period',
+                    data: currentChartData.data,
+                    backgroundColor: currentChartData.backgroundColors,
+                    borderColor: currentChartData.borderColors,
+                    borderWidth: 2
+                }]
+            }
+        }
+    );
+    
+    // Create previous period chart (Operator-wise consumption)
+    const previousMonthChart = new Chart(
+        document.getElementById('previousMonthChart'),
+        {
+            ...chartConfig,
+            data: {
+                labels: previousChartData.labels,
+                datasets: [{
+                    label: 'Previous Period',
+                    data: previousChartData.data,
+                    backgroundColor: previousChartData.backgroundColors,
+                    borderColor: previousChartData.borderColors,
+                    borderWidth: 2
+                }]
+            }
+        }
+    );
+    // UNIFIED FILTER FUNCTION - Applies both Current and Previous period filters
+    function applyAllFilters() {
+        // Get all date values
+        const currentStartDate = document.getElementById('currentStartDate').value;
+        const currentEndDate = document.getElementById('currentEndDate').value;
+        const previousStartDate = document.getElementById('previousStartDate').value;
+        const previousEndDate = document.getElementById('previousEndDate').value;
+        
+        // Validate Current Period dates
+        if (!currentStartDate || !currentEndDate) {
+            alert('Please select both start and end dates for Current Period');
+            return;
+        }
+        
+        if (new Date(currentStartDate) > new Date(currentEndDate)) {
+            alert('Current Period: Start date cannot be later than end date');
+            return;
+        }
+        
+        // Validate Previous Period dates
+        if (!previousStartDate || !previousEndDate) {
+            alert('Please select both start and end dates for Previous Period');
+            return;
+        }
+        
+        if (new Date(previousStartDate) > new Date(previousEndDate)) {
+            alert('Previous Period: Start date cannot be later than end date');
+            return;
+        }
+        
+        // Build URL with all date parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Set current period dates
+        urlParams.set('current_start_date', currentStartDate);
+        urlParams.set('current_end_date', currentEndDate);
+        
+        // Set previous period dates
+        urlParams.set('previous_start_date', previousStartDate);
+        urlParams.set('previous_end_date', previousEndDate);
+        
+        // Reload page with all parameters
+        window.location.href = window.location.pathname + '?' + urlParams.toString();
+    }
+    
+    // UNIFIED RESET FUNCTION - Resets both filters
+    function resetAllFilters() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // Remove all date filter parameters
+        urlParams.delete('current_start_date');
+        urlParams.delete('current_end_date');
+        urlParams.delete('previous_start_date');
+        urlParams.delete('previous_end_date');
+        
+        // Reload page
+        window.location.href = window.location.pathname + '?' + urlParams.toString();
+    }
+    
+    // Add success message if available
+    {% if success_message %}
+    console.log("{{ success_message }}");
+    {% endif %}
+</script>
+{% endblock body %}

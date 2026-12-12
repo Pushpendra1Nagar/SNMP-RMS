@@ -1,0 +1,522 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+    <style>
+      :root {
+        --background-light: #c5d4eeff;
+        --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+        --card-light: #f9fafc;
+        --card-dark: #1a2332;
+        --primary-color: #3f51b5;
+        --primary-dark: #303f9f;
+        --danger-color: #e53935;
+        --warning-color: #fb8c00;
+        --text-color: #2c3e50;
+        --text-muted: #7f8c8d;
+        --border-light: #dde6f0;
+        --border-dark: #364665;
+        --card-text-dark: #fff;
+        --card-text-light:#000;
+        --shadow-light: 0 4px 12px rgba(63, 81, 181, 0.3);
+      }
+      body {
+        background: var(--background-light);
+        margin: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: var(--text-color);
+      }
+      body.dark-mode{
+          background: var(--background-dark);
+      }
+      .main-content {
+        margin-left: 72px;
+        margin-top: 1px;
+        width: 100%;
+        max-width: calc(100vw - 72px);
+        transition: margin-left 0.3s;
+        background: var(--background-light);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+      }
+      .sidebar:hover ~ .main-content {
+        margin-left: 260px;
+        max-width: calc(100vw - 260px);
+      }
+      .dark-mode .main-content {
+        background: var(--background-dark);
+        color: var(--card-text-dark);
+      }
+
+      /* Loading Overlay Styles */
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 1);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        transition: opacity 0.3s ease;
+      }
+      .dark-mode .loading-overlay {
+        background: rgba(20, 31, 52, 1);
+      }
+      .loading-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loading-content {
+        text-align: center;
+      }
+      .spinner {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 20px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      .dark-mode .spinner {
+        border-color: #2d3748;
+        border-top-color: var(--primary-color);
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      .loading-text {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 8px;
+      }
+      .dark-mode .loading-text {
+        color: var(--card-text-dark);
+      }
+      .loading-subtext {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .ribbon {
+        background: var(--card-light);
+        color: var(--card-text-light);
+        padding: 16px 24px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--border-light);
+        box-shadow: var(--shadow-light);
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .dark-mode .ribbon{
+          background: var(--card-dark);
+          box-shadow: var(--shadow-dark);
+          color: var(--card-text-dark);
+          border: 1px solid var(--border-dark);
+      }
+      .ribbon h3 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.35rem;
+      }
+      .ribbon .count {
+        font-size: 2.25rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .priority-filters {
+          background: white;
+          border-radius: 12px;
+          padding: 20px;
+          margin-bottom: 10px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      }
+      .priority-btn {
+          padding: 10px 20px;
+          border-radius: 8px;
+          border: 2px solid #e0e0e0;
+          background: white;
+          margin-bottom: 24px;
+          color: #000;
+          cursor: pointer;
+          transition: all 0.3s;
+          font-weight: 500;
+      }
+      .dark-mode .priority-btn{
+          color: #fff;
+      }
+      .priority-btn:hover {
+          border-color: #89C2D9;
+      }
+      .priority-btn.active {
+          border-color: #014F86;
+          background: #A9D6E5;
+          color: #000;
+      }
+      .dark-mode .priority-btn.active {
+          border-color: #014F86;
+          background: #012A4A;
+          color: #fff;
+      }
+      .site-card {
+          background: white;
+          border-radius: 12px;
+          padding: 20px;
+          margin-bottom: 16px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+          border-left: 4px solid #28a745;
+          transition: all 0.3s;
+      }
+      .site-card:hover {
+          box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+          transform: translateX(4px);
+      }
+      .site-card.priority-mains {
+          border-left-color: #dc3545;
+          background: linear-gradient(to right, #fff5f5 0%, white 100%);
+      }
+      .site-card.priority-temp {
+          border-left-color: #ff9800;
+          background: linear-gradient(to right, #fff9e6 0%, white 100%);
+      }
+      .site-card.priority-load {
+          border-left-color: #ffc107;
+          background: linear-gradient(to right, #fffbeb 0%, white 100%);
+      }
+      .voltage-badge {
+          display: inline-block;
+          padding: 6px 12px;
+          border-radius: 20px;
+          font-weight: 600;
+          font-size: 1.1rem;
+          background: #28a745;
+          color: white;
+      }
+      .load-meter {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-top: 12px;
+      }
+      .load-bar {
+          flex: 1;
+          height: 24px;
+          background: #e9ecef;
+          border-radius: 12px;
+          overflow: hidden;
+      }
+      .load-fill {
+          height: 100%;
+          transition: width 0.3s;
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          padding-right: 8px;
+          color: white;
+          font-weight: 600;
+          font-size: 0.85rem;
+      }
+      .load-low {
+          background: #28a745;
+      }
+      .load-medium {
+          background: #ffc107;
+      }
+      .load-high {
+          background: #ff9800;
+      }
+      .load-critical {
+          background: #dc3545;
+      }
+      .alarm-badge {
+          display: inline-block;
+          padding: 6px 12px;
+          border-radius: 8px;
+          font-size: 0.85rem;
+          font-weight: 600;
+          margin-right: 8px;
+      }
+      .alarm-mains {
+          background: #dc3545;
+          color: white;
+      }
+      .alarm-temp {
+          background: #ff9800;
+          color: white;
+      }
+      .dark-mode .site-card {
+          background: #1a2332;
+      }
+      .dark-mode .priority-filters {
+          background: #1a2332;
+      }
+      .dark-mode .priority-btn {
+          background: #2d3748;
+          border-color: #4a5568;
+          color: #fff;
+      }
+      .dark-mode .priority-btn:hover {
+          border-color: #48bb78;
+          background: #2f5d3e;
+      }
+      .dark-mode .load-bar {
+          background: #2d3748;
+      }
+      .site-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: start;
+          margin-bottom: 12px;
+      }
+      .site-info {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 12px;
+          margin-top: 12px;
+      }
+      .info-item {
+          font-size: 0.9rem;
+      }
+      .info-label {
+          font-weight: 600;
+          color: #666;
+          margin-right: 6px;
+      }
+      .dark-mode .info-label {
+          color: #aaa;
+      }
+    </style>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <div class="loading-text">Loading Operational Sites...</div>
+            <div class="loading-subtext">Please wait while we fetch the data</div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <!-- Ribbon -->
+        {% include "filters/filters.html" %}
+        <div class="ribbon">
+            <div>
+                <h3><i class="ri-checkbox-circle-line"></i> {{ category }}</h3>
+            </div>
+            <div class="count" id="totalSitesCount" style="margin-left: auto;">-</div>
+            
+            <a id="exportBtn"
+               href="{% url 'export_operational_sites_excel' %}?priority={{ priority }}"
+               class="btn btn-success btn-sm d-flex align-items-center gap-2"
+               style="height: fit-content; white-space: nowrap;">
+                <i class="ri-file-excel-2-line"></i> Export Excel
+            </a>
+        </div>
+        <!-- Priority Filters -->
+        <div class="priority-filters">
+            <h6 class="mb-3">Filter by Priority:</h6>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="?priority=all" class="priority-btn {% if priority == 'all' %}active{% endif %}">
+                    <i class="ri-list-check"></i> All Sites
+                </a>
+                <a href="?priority=mains_fail" class="priority-btn {% if priority == 'mains_fail' %}active{% endif %}">
+                    <i class="ri-plug-line"></i> Mains Failure
+                </a>
+                <a href="?priority=high_temp" class="priority-btn {% if priority == 'high_temp' %}active{% endif %}">
+                    <i class="ri-temp-hot-line"></i> High Temperature
+                </a>
+            </div>
+        </div>
+        <!-- Sites List Container (filled by JavaScript) -->
+        <div id="sites-container">
+            <p class="text-muted mb-3" id="siteCountInfo">Loading sites...</p>
+            <div id="sites-list"></div>
+        </div>
+    </main>
+    
+    <script>
+        // Hide loading overlay when page is fully loaded (but we'll also hide after fetch)
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('hidden');
+            setTimeout(() => { overlay.style.display = 'none'; }, 300);
+        }
+
+        function showLoadingOverlay() {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.style.display = 'flex';
+            overlay.classList.remove('hidden');
+        }
+
+        // Track if we're applying filters to prevent loops
+        let isApplyingFilters = false;
+
+        // Apply persistent filters on load (from savedFilters)
+        const CTMID_KEY_MAP = {
+    state_id:      'state_id',
+    district_id:   'district_id',
+    cluster_id:    'cluster_id',
+    site_id:       'site_id',
+    imei:          'imei',
+    site_name:     'site_name',
+    global_id:     'global_id',
+    client_ctmids: 'ctmids',
+};
+
+function applyFilters() {
+    if (isApplyingFilters) return;
+    isApplyingFilters = true;
+    
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    const params = new URLSearchParams();
+    
+    const currentPriority = new URLSearchParams(window.location.search).get('priority') || 'all';
+    params.append('priority', currentPriority);
+    
+    Object.entries(CTMID_KEY_MAP).forEach(([savedKey, paramKey]) => {
+        if (savedFilters[savedKey]) {
+            params.append(paramKey, savedFilters[savedKey]);
+        }
+    });
+    
+    const newUrl = `/operational-sites/?${params.toString()}`;
+    window.location.href = newUrl;
+}
+
+        // Listen for filter changes (from filters.html)
+        document.addEventListener('filtersChanged', function() {
+            if (!isApplyingFilters) {
+                showLoadingOverlay();
+                applyFilters();
+            }
+        });
+
+        // On page load, fetch data from API and render
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchOperationalSites();
+        });
+
+        async function fetchOperationalSites() {
+            const params = new URLSearchParams(window.location.search);
+            const apiUrl = `/api/operational-sites/?${params.toString()}`;
+            
+            try {
+                showLoadingOverlay();
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                
+                // Update total count
+                document.getElementById('totalSitesCount').textContent = data.total_sites;
+                
+                // Render sites
+                renderSites(data.sites, data.total_sites);
+                
+                // Update export button href to include all current filters (including persistent ones)
+                const exportBtn = document.getElementById('exportBtn');
+                const base = exportBtn.getAttribute('href').split('?')[0];
+                const mergedParams = new URLSearchParams(params);
+                exportBtn.setAttribute('href', `${base}?${mergedParams.toString()}`);
+                
+                hideLoadingOverlay();
+            } catch (error) {
+                document.getElementById('sites-list').innerHTML = 
+                    `<div class="alert alert-danger">Error loading data: ${error.message}</div>`;
+                hideLoadingOverlay();
+            }
+        }
+
+        function renderSites(sites, totalSites) {
+            const container = document.getElementById('sites-list');
+            const infoPara = document.getElementById('siteCountInfo');
+            
+            if (!sites || sites.length === 0) {
+                infoPara.textContent = 'No operational sites found with current filters.';
+                container.innerHTML = '';
+                return;
+            }
+            
+            infoPara.textContent = `Showing ${sites.length} of ${totalSites} sites ${sites.length === 100 ? '(limited to 100 for performance)' : ''}`;
+            
+            let html = '';
+            sites.forEach(site => {
+                // Determine card classes
+                let cardClasses = 'site-card';
+                if (site.has_mains_fail) cardClasses += ' priority-mains';
+                if (site.has_high_temp) cardClasses += ' priority-temp';
+                if (site.load_percentage > 90) cardClasses += ' priority-load';
+                
+                // Build alarm badges
+                let alarmHtml = '';
+                if (site.has_mains_fail || site.has_high_temp) {
+                    alarmHtml = '<div class="mb-2">';
+                    if (site.has_mains_fail) {
+                        alarmHtml += '<span class="alarm-badge alarm-mains"><i class="ri-plug-line"></i> Mains Failure Active</span>';
+                    }
+                    if (site.has_high_temp) {
+                        alarmHtml += '<span class="alarm-badge alarm-temp"><i class="ri-temp-hot-line"></i> High Temperature</span>';
+                    }
+                    alarmHtml += '</div>';
+                }
+                
+                // Format last update
+                const lastUpdate = site.last_update ? new Date(site.last_update).toLocaleString() : 'N/A';
+                
+                html += `
+                    <div class="${cardClasses}">
+                        <div class="site-header">
+                            <div>
+                                <h5>${site.site_name}</h5>
+                                <small class="text-muted">${site.site_id} | IMEI: ${site.imei}</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="voltage-badge">${site.battery_v}V</span>
+                            </div>
+                        </div>
+                        ${alarmHtml}
+                        <div class="site-info">
+                            <div class="info-item">
+                                <span class="info-label">Location:</span>
+                                ${site.state_name || 'N/A'} / ${site.district_name || 'N/A'} / ${site.cluster_name || 'N/A'}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Global ID:</span>
+                                ${site.globel_id || 'N/A'}
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Temperature:</span>
+                                ${site.temperature || 'N/A'}°C
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Last Update:</span>
+                                ${lastUpdate}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Show loading overlay on navigation (except export and priority links)
+        document.addEventListener('click', function(e) {
+            const link = e.target.closest('a');
+            if (link && link.href && !link.target 
+                && !link.classList.contains('priority-btn')
+                && link.id !== 'exportBtn') {
+                showLoadingOverlay();
+            }
+        });
+    </script>
+{% endblock %}

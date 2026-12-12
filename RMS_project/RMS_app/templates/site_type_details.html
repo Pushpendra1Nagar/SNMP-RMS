@@ -1,0 +1,822 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+
+        // Check dark mode preference BEFORE rendering
+        const isDarkMode = localStorage.getItem('darkMode') === 'true';
+        if (isDarkMode) {
+            document.documentElement.classList.add('dark-mode');
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+    <style>
+        :root {
+            --background-light: #c5d4ee;
+            --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+            --card-light: #fff;
+            --card-dark: #141f34;
+            --card-text-light: #233344;
+            --card-text-dark: #d5d9e4;
+            --card-border-light: #e4e8ef;
+            --card-border-dark: #364665;
+            --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+            --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+            --accent-blue: #01497C;
+            --accent-light-blue: #61A5C2;
+            --accent-medium-blue: #2A6F97;
+            --accent-very-light-blue: #89C2D9;
+              --background-light: #e8eff8;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --card-light: #ffffff;
+  --card-dark: #1e2b45;
+  --text-light: #233344;
+  --text-dark: #d5d9e4;
+  --border-light: #e4e8ef;
+  --border-dark: #364665;
+  --shadow-light: 0 2px 12px rgba(22, 36, 59, 0.15);
+  --shadow-dark: 0 2px 12px rgba(10, 24, 48, 0.4);
+  --accent-color: #4f8cff;
+        }
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background-light);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text-light);
+  transition: background 0.4s, color 0.4s;
+}
+
+body.dark-mode {
+  background: var(--background-dark);
+  color: var(--text-dark);
+}
+
+.main-content {
+  margin-left: 72px;
+  margin-top: 1px;
+  padding: 20px;
+  width: calc(100vw - 72px);
+  transition: margin-left 0.3s ease;
+  min-height: calc(100vh - 56px);
+}
+
+.sidebar:hover ~ .main-content {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            width: 100%;
+        }
+
+        .header {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dark-mode .header {
+            background: var(--card-dark);
+            box-shadow: var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+        }
+
+        .header-left {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .header h1 {
+            color: var(--accent-blue);
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .dark-mode .header h1 {
+            color: var(--accent-light-blue);
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .dark-mode .header p {
+            color: #e5e5e5;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .back-btn, .export-btn {
+            background: var(--accent-medium-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover, .export-btn:hover {
+            background: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(1, 73, 124, 0.3);
+        }
+
+        .back-btn {
+            background: var(--accent-very-light-blue);
+            color: var(--accent-blue);
+        }
+
+        .back-btn:hover {
+            background: var(--accent-light-blue);
+            color: white;
+        }
+
+        .stats-card {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            text-align: center;
+        }
+
+        .dark-mode .stats-card {
+            background: var(--card-dark);
+            box-shadow: var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+        }
+
+        .stats-card .count {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 5px;
+        }
+
+        .dark-mode .stats-card .count {
+            color: var(--accent-light-blue);
+        }
+
+        .stats-card .label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .dark-mode .stats-card .label {
+            color: #e5e5e5;
+        }
+
+        .table-container {
+            background: var(--card-light);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            overflow: hidden;
+        }
+
+        .dark-mode .table-container {
+            background: var(--card-dark);
+            box-shadow: var(--box-shadow-dark);
+            border: 1px solid var(--card-border-dark);
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--card-border-light);
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .dark-mode .table-header {
+            border-bottom: 1px solid var(--card-border-dark);
+            background: var(--accent-blue);
+        }
+
+        .table-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--card-border-light);
+            font-size: 13px;
+        }
+
+        .dark-mode .data-table th,
+        .dark-mode .data-table td {
+            border-bottom: 1px solid var(--card-border-dark);
+        }
+
+        .data-table th {
+            background: var(--accent-very-light-blue);
+            font-weight: 600;
+            color: var(--card-text-light);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .dark-mode .data-table th {
+            background: var(--accent-medium-blue);
+            color: white;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(137, 194, 217, 0.1);
+        }
+
+        .loading, .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--card-text-light);
+            font-size: 16px;
+        }
+
+        .dark-mode .loading,
+        .dark-mode .no-data {
+            color: var(--card-text-dark);
+        }
+
+        .loading i {
+            font-size: 48px;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            animation: spin 1s linear infinite;
+        }
+
+        .dark-mode .loading i {
+            color: var(--accent-light-blue);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+            text-align: center;
+            display: inline-block;
+            background: var(--accent-very-light-blue);
+            color: var(--accent-blue);
+        }
+
+        /* Dark mode toggle */
+        .theme-toggle {
+            background: var(--card-light);
+            border: 1px solid var(--card-border-light);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dark-mode .theme-toggle {
+            background: var(--card-dark);
+            border-color: var(--card-border-dark);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-toggle i {
+            font-size: 20px;
+            color: var(--accent-blue);
+        }
+
+        .dark-mode .theme-toggle i {
+            color: var(--accent-light-blue);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .back-btn, .export-btn {
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+            .stats-card .count {
+                font-size: 28px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 10px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 18px;
+            }
+
+            .back-btn span, .export-btn span {
+                display: none;
+            }
+
+            .stats-card .count {
+                font-size: 24px;
+            }
+        }
+        
+        /* ===============================
+   FIXED (STICKY) TABLE HEADER
+   =============================== */
+
+/* Vertical scroll container (REQUIRED) */
+.table-wrapper {
+    max-height: 65vh;          /* controls table body height */
+    overflow-y: auto;
+    overflow-x: auto;
+    position: relative;
+}
+
+/* Sticky table header */
+.data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--accent-very-light-blue);
+}
+
+/* Dark mode header */
+.dark-mode .data-table thead th {
+    background: var(--accent-medium-blue);
+    color: white;
+}
+
+/* Prevent border overlap flicker */
+.data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-light);
+}
+
+.dark-mode .data-table thead th {
+    box-shadow: inset 0 -1px 0 var(--card-border-dark);
+}
+
+/* Ensure proper sticky behavior */
+.data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+    </style>
+
+<div class="main-content">
+    
+    <div class="container">
+                {% include "filters/filters.html" %}
+
+        <div class="header">
+            <div class="header-left">
+                <h1 id="pageTitle">Loading...</h1>
+                <p id="pageSubtitle">View and manage site details</p>
+            </div>
+            <div class="header-right">
+                <a href="javascript:history.back()" class="back-btn">
+                    <i class="ri-arrow-left-line"></i>
+                    <span>Back</span>
+                </a>
+                <button class="export-btn" onclick="exportToExcel()">
+                    <i class="ri-file-excel-line"></i>
+                    <span>Export to Excel</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-card">
+            <div class="count" id="totalCount">-</div>
+            <div class="label">Total Sites Found</div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Site Details</h3>
+            </div>
+            
+            <div id="loadingContainer" class="loading">
+                <i class="ri-loader-4-line"></i>
+                <div>Loading site data...</div>
+            </div>
+
+            <div id="tableContainer" style="display: none;">
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Site ID</th>
+                                <th>Site Name</th>
+                                <th>Site Type</th>
+                                <th>DG Presence</th>
+                                <th>EB Presence</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sitesTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="noDataContainer" class="no-data" style="display: none;">
+                <i class="ri-inbox-line" style="font-size: 48px; color: var(--accent-blue); margin-bottom: 15px; display: block;"></i>
+                <div>No sites found for the selected filters.</div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script>
+        // Get site type from URL - check both query params and path
+        const urlParams = new URLSearchParams(window.location.search);
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        
+        // Try to get site type from various URL patterns
+        let siteType = urlParams.get('type') || 
+                       urlParams.get('filter') || 
+                       pathParts[pathParts.length - 1] || 
+                       'all';
+        
+        // Remove trailing slash if present
+        siteType = siteType.replace('/', '');
+
+        // Display name mapping
+        const displayNames = {
+            'bsc': 'BSC Sites',
+            'hub': 'Hub Sites',
+            'dg': 'Sites with DG',
+            'non-dg': 'Sites without DG',
+            'eb': 'EB Sites',
+            'non-eb': 'Sites without EB',
+            'indoor': 'Indoor Sites',
+            'outdoor': 'Outdoor Sites',
+            'rtt': 'RTT Sites',
+            'rtp': 'RTP Sites',
+            'gbt': 'GBT Sites',
+            'small-cell': 'Small Cell Sites',
+            'all': 'All Sites'
+        };
+
+        // Update page title
+        document.getElementById('pageTitle').textContent = displayNames[siteType] || 'Site Details';
+        console.log('Site Type:', siteType, 'Display Name:', displayNames[siteType]);
+        
+        
+        function buildFilterParams() {
+  const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+  const params = new URLSearchParams();
+
+  Object.keys(savedFilters).forEach(key => {
+    const value = savedFilters[key];
+    if (!value) return;
+
+    if (key === 'client_ctmids') {
+      params.append('ctmids', value);
+    } else {
+      params.append(key, value);
+    }
+  });
+
+  return params;
+}
+
+
+function waitForFiltersRestored(maxWaitMs = 2000) {
+  return new Promise(resolve => {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+    } catch {
+      saved = null;
+    }
+    if (!saved || (!saved.state_id && !saved.client_ctmids)) {
+      resolve();
+      return;
+    }
+    const start = Date.now();
+    (function check() {
+      const stateEl  = document.getElementById('filter-state');
+      const distEl   = document.getElementById('filter-district');
+      const clustEl  = document.getElementById('filter-cluster');
+      const clientEl = document.getElementById('client-ctmids-hidden');
+      const stateOk  = !saved.state_id      || (stateEl  && stateEl.value === saved.state_id);
+      const distOk   = !saved.district_id   || (distEl   && distEl.value === saved.district_id);
+      const clustOk  = !saved.cluster_id    || (clustEl  && clustEl.value === saved.cluster_id);
+      const clientOk = !saved.client_ctmids || (clientEl && clientEl.value === saved.client_ctmids);
+      if ((stateOk && distOk && clustOk && clientOk) || (Date.now() - start > maxWaitMs)) {
+        resolve();
+      } else {
+        setTimeout(check, 100);
+      }
+    })();
+  });
+}
+        
+
+        // Load sites data
+async function loadSitesByType() {
+    const loading = document.getElementById('loadingContainer');
+    const tableContainer = document.getElementById('tableContainer');
+    const tableBody = document.getElementById('sitesTableBody');
+    const totalCount = document.getElementById('totalCount');
+    const noData = document.getElementById('noDataContainer');
+
+    try {
+        const queryParams = buildFilterParams();
+        const apiUrl = `/api/sites-by-type/${siteType}/?${queryParams.toString()}`;
+        console.log('Fetching from:', apiUrl);
+
+        const response = await fetch(apiUrl);
+        const result = await response.json();
+
+        console.log('API Response:', result);
+        loading.style.display = 'none';
+
+        if (result.status === 'success' && result.data && result.data.length > 0) {
+            tableBody.innerHTML = '';
+            result.data.forEach(site => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${site.site_global_id || site.site_id || 'N/A'}</strong></td>
+                    <td>${site.site_name || 'N/A'}</td>
+                    <td><span class="status-badge">${site.site_type || 'N/A'}</span></td>
+                    <td>${site.dg_presence || 'N/A'}</td>
+                    <td>${site.eb_presence || 'N/A'}</td>
+                    <td><span class="status-badge">${site.status || 'Active'}</span></td>
+                `;
+                tableBody.appendChild(row);
+            });
+            totalCount.textContent = result.total || result.data.length;
+            tableContainer.style.display = 'block';
+            noData.style.display = 'none';
+        } else {
+            tableContainer.style.display = 'none';
+            noData.style.display = 'block';
+            totalCount.textContent = '0';
+            const errorMsg = result.message || 'No sites found for the selected filters.';
+            document.querySelector('#noDataContainer div').textContent = errorMsg;
+        }
+    } catch (error) {
+        console.error('Error loading sites:', error);
+        loading.style.display = 'none';
+        noData.style.display = 'block';
+        document.querySelector('#noDataContainer div').textContent = 'Error loading sites data. Please try again.';
+        totalCount.textContent = '0';
+    }
+}
+
+        // Export to Excel
+// Export to Excel (XLSX format)
+function exportToExcel() {
+    // Get the current date for timestamp
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric'
+    });
+    const timeStr = now.toLocaleTimeString('en-US', { 
+        hour: '2-digit', 
+        minute: '2-digit', 
+        second: '2-digit'
+    });
+    
+    // Get table data
+    const table = document.querySelector('.data-table');
+    const rows = [];
+    
+    // Add title row (Dark blue header)
+    rows.push([`Site Inventory Report - ${displayNames[siteType] || 'All Sites'}`]);
+    
+    // Add export timestamp row
+    rows.push([`Exported: ${dateStr} ${timeStr}`]);
+    
+    // Add empty spacer row
+    rows.push([]);
+    
+    // Add KPI data row
+    const totalSites = document.getElementById('totalCount').textContent;
+    rows.push([`Total Sites: ${totalSites}`, `Site Type: ${displayNames[siteType] || 'All Sites'}`, '', '', '', '']);
+    
+    // Add empty spacer row
+    rows.push([]);
+    
+    // Get headers
+    const headers = [];
+    table.querySelectorAll('thead th').forEach(th => {
+        headers.push(th.textContent.trim());
+    });
+    rows.push(headers);
+    
+    // Get data rows
+    table.querySelectorAll('tbody tr').forEach(tr => {
+        const row = [];
+        tr.querySelectorAll('td').forEach(td => {
+            // Clean up any HTML tags in the cell content
+            const span = td.querySelector('.status-badge, .site-type-badge');
+            if (span) {
+                row.push(span.textContent.trim());
+            } else {
+                row.push(td.textContent.trim());
+            }
+        });
+        rows.push(row);
+    });
+    
+    // Create worksheet
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    
+    // Merge cells for title row (A1 to F1)
+    if (!ws['!merges']) ws['!merges'] = [];
+    ws['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }); // Title row
+    ws['!merges'].push({ s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }); // Timestamp row
+    ws['!merges'].push({ s: { r: 3, c: 0 }, e: { r: 3, c: 1 } }); // KPI row (merge first two cells)
+    
+    // Set column widths
+    ws['!cols'] = [
+        { wch: 20 }, // Site ID
+        { wch: 35 }, // Site Name
+        { wch: 18 }, // Site Type
+        { wch: 15 }, // DG Presence
+        { wch: 15 }, // EB Presence
+        { wch: 12 }  // Status
+    ];
+    
+    // Set row heights
+    ws['!rows'] = [
+        { hpt: 30 }, // Title row
+        { hpt: 20 }, // Timestamp row
+        { hpt: 10 }, // Spacer
+        { hpt: 25 }, // KPI row
+        { hpt: 10 }, // Spacer
+        { hpt: 25 }  // Header row (and data rows will follow)
+    ];
+    
+    // Apply styling (basic Excel formatting)
+    // Title row styling
+    if (!ws['A1']) ws['A1'] = { v: rows[0][0], t: 's' };
+    ws['A1'].s = {
+        font: { bold: true, color: { rgb: "FFFFFF" }, size: 14 },
+        fill: { fgColor: { rgb: "0A1A2B" } }, // Dark blue
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+    
+    // Timestamp row styling
+    if (!ws['A2']) ws['A2'] = { v: rows[1][0], t: 's' };
+    ws['A2'].s = {
+        font: { italic: true, color: { rgb: "333333" }, size: 11 },
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+    
+    // KPI row styling
+    if (!ws['A4']) ws['A4'] = { v: rows[3][0], t: 's' };
+    ws['A4'].s = {
+        font: { bold: true, color: { rgb: "01497C" }, size: 12 },
+        fill: { fgColor: { rgb: "E3F0FF" } }, // Light blue
+        alignment: { horizontal: "left", vertical: "center" }
+    };
+    
+    // Header row styling (row 5)
+    for (let col = 0; col < headers.length; col++) {
+        const cellRef = XLSX.utils.encode_cell({ r: 5, c: col });
+        if (!ws[cellRef]) ws[cellRef] = { v: headers[col], t: 's' };
+        ws[cellRef].s = {
+            font: { bold: true, color: { rgb: "FFFFFF" } },
+            fill: { fgColor: { rgb: "2C3E5C" } }, // Medium blue
+            alignment: { horizontal: "center", vertical: "center" }
+        };
+    }
+    
+    // Style data rows (starting from row 6)
+    const dataRows = rows.slice(6); // Skip title, timestamp, spacers, KPI, headers
+    dataRows.forEach((rowData, rowIndex) => {
+        const actualRow = rowIndex + 6;
+        
+        // Alternate row colors
+        const bgColor = rowIndex % 2 === 0 ? "FFFFFF" : "F0F8FF"; // White and light blue
+        
+        rowData.forEach((cellData, colIndex) => {
+            const cellRef = XLSX.utils.encode_cell({ r: actualRow, c: colIndex });
+            if (!ws[cellRef]) ws[cellRef] = { v: cellData, t: 's' };
+            
+            // Bold for Site ID column (first column)
+            const isBold = colIndex === 0;
+            
+            // Green highlight for Status column (last column) with "Active"
+            const isActiveStatus = colIndex === 5 && cellData === 'Active';
+            
+            ws[cellRef].s = {
+                font: { 
+                    bold: isBold,
+                    color: isActiveStatus ? { rgb: "28A745" } : { rgb: "000000" }
+                },
+                fill: { fgColor: { rgb: bgColor } },
+                alignment: { horizontal: colIndex === 0 ? "left" : "center", vertical: "center" }
+            };
+        });
+    });
+    
+    // Add worksheet to workbook
+    XLSX.utils.book_append_sheet(wb, ws, `${siteType}-sites`);
+    
+    // Generate filename with timestamp
+    const timestamp = now.toISOString().split('T')[0];
+    const filename = `${siteType}-sites-${timestamp}.xlsx`;
+    
+    // Save file
+    XLSX.writeFile(wb, filename);
+}
+        // Load data on page load
+       // Load data on page load
+document.addEventListener('DOMContentLoaded', function() {
+    waitForFiltersRestored().then(loadSitesByType);
+});
+
+        // Reload when filters change (if using localStorage for filters)
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'persistentFilters') {
+                loadSitesByType();
+            }
+        });
+    </script>
+
+{% endblock body %}

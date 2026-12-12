@@ -1,0 +1,875 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+:root {
+    --background-light: #c5d4ee;
+    --background-dark: #141f34;
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --accent-blue: #01497C;
+    --accent-light-blue: #61A5C2;
+    --accent-medium-blue: #2A6F97;
+    --accent-dark-blue: #013A63;
+    --accent-very-light-blue: #89C2D9;
+    --accent-very-dark-blue: #012A4A;
+    --radius: 16px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.structural-defects-content {
+    margin-left: 72px;
+    margin-top: 56px;
+    padding: 24px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s, background 0.2s;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--card-text-light);
+}
+
+.dark-mode .structural-defects-content {
+    background: var(--background-dark);
+    color: var(--card-text-dark);
+}
+
+.sidebar:hover ~ .structural-defects-content {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 30px;
+    background: var(--card-light);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+}
+
+.dark-mode .header {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.dark-mode .header h1 {
+    color: var(--accent-light-blue);
+}
+
+.toggle {
+    border: 1px solid var(--card-border-light);
+    background: var(--card-light);
+    color: var(--card-text-light);
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: var(--box-shadow-light);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dark-mode .toggle {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: var(--radius);
+    box-shadow: var(--box-shadow-light);
+    padding: 22px;
+}
+
+.dark-mode .card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.card h2 {
+    margin: 0 0 18px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.dark-mode .card h2 {
+    color: var(--accent-light-blue);
+}
+
+/* Charts */
+.chart {
+    height: 260px;
+    margin-top: 10px;
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.kpi {
+    background: var(--accent-very-light-blue);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    padding: 15px 10px;
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+.kpi:hover {
+    transform: translateY(-2px);
+}
+
+.dark-mode .kpi {
+    background: var(--accent-medium-blue);
+    border-color: var(--card-border-dark);
+}
+
+.kpi .v {
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--accent-blue);
+    margin-bottom: 5px;
+}
+
+.dark-mode .kpi .v {
+    color: white;
+}
+
+.kpi div:last-child {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--card-text-light);
+}
+
+.dark-mode .kpi div:last-child {
+    color: var(--card-text-dark);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--card-border-light);
+    text-align: left;
+    font-size: 14px;
+}
+
+.dark-mode th, .dark-mode td {
+    border-color: var(--card-border-dark);
+}
+
+th {
+    background: var(--accent-very-light-blue);
+    font-weight: 600;
+    color: var(--card-text-light);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode th {
+    background: var(--accent-medium-blue);
+    color: white;
+}
+
+tbody tr:hover {
+    background: rgba(137, 194, 217, 0.1);
+}
+
+/* Status badges */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.status-open {
+    background: rgba(1, 58, 99, 0.2);
+    color: var(--accent-dark-blue);
+}
+
+.status-progress {
+    background: rgba(97, 165, 194, 0.2);
+    color: var(--accent-light-blue);
+}
+
+.status-closed {
+    background: rgba(137, 194, 217, 0.2);
+    color: var(--accent-very-light-blue);
+}
+
+.severity-critical {
+    background: rgba(1, 58, 99, 0.2);
+    color: var(--accent-dark-blue);
+}
+
+.severity-major {
+    background: rgba(97, 165, 194, 0.2);
+    color: var(--accent-light-blue);
+}
+
+.severity-minor {
+    background: rgba(137, 194, 217, 0.2);
+    color: var(--accent-very-light-blue);
+}
+
+/* Form */
+form {
+    display: grid;
+    gap: 16px;
+}
+
+label {
+    font-size: 14px;
+    color: var(--card-text-light);
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.dark-mode label {
+    color: var(--card-text-dark);
+}
+
+input[type="text"],
+textarea,
+select {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border-light);
+    outline: 0;
+    background: var(--card-light);
+    color: var(--card-text-light);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.dark-mode input[type="text"],
+.dark-mode textarea,
+.dark-mode select {
+    background: var(--card-dark);
+    color: var(--card-text-dark);
+    border-color: var(--card-border-dark);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--accent-medium-blue);
+    box-shadow: 0 0 0 3px rgba(42, 111, 151, 0.2);
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 2px dashed var(--card-border-light);
+    border-radius: 14px;
+    padding: 20px;
+    background: var(--accent-very-light-blue);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.dark-mode .drop {
+    background: var(--accent-medium-blue);
+    border-color: var(--card-border-dark);
+}
+
+.drop:hover {
+    background: var(--accent-light-blue);
+    border-color: var(--accent-medium-blue);
+}
+
+.dark-mode .drop:hover {
+    background: var(--accent-dark-blue);
+}
+
+.drop span {
+    font-weight: 600;
+    color: var(--accent-blue);
+}
+
+.dark-mode .drop span {
+    color: white;
+}
+
+.drop svg {
+    color: var(--accent-blue);
+}
+
+.dark-mode .drop svg {
+    color: white;
+}
+
+.drop input {
+    display: none;
+}
+
+.btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, var(--accent-medium-blue), var(--accent-dark-blue));
+    color: #fff;
+    padding: 14px 20px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(1, 57, 99, 0.3);
+    font-size: 15px;
+    transition: all 0.3s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(1, 57, 99, 0.4);
+}
+
+.tip-text {
+    font-size: 13px;
+    color: var(--card-text-light);
+    margin-top: 10px;
+    font-style: italic;
+}
+
+.dark-mode .tip-text {
+    color: var(--card-text-dark);
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .loading {
+    color: var(--card-text-dark);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .structural-defects-content {
+        margin-left: 0;
+        width: 100vw;
+        margin-top: 56px;
+        padding: 16px;
+    }
+
+    .sidebar:hover ~ .structural-defects-content {
+        margin-left: 0;
+        width: 100vw;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+        text-align: center;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .kpis {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .kpi {
+        padding: 12px 8px;
+    }
+
+    .kpi .v {
+        font-size: 20px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .chart {
+        height: 220px;
+    }
+
+    table {
+        font-size: 0.9rem;
+        min-width: 700px; /* Allow horizontal scroll on small screens */
+    }
+
+    th, td {
+        padding: 10px 8px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .structural-defects-content {
+        padding: 12px;
+    }
+
+    .header h1 {
+        font-size: 1.5rem;
+    }
+
+    .card h2 {
+        font-size: 1.3rem;
+    }
+
+    .kpi .v {
+        font-size: 1.8rem;
+    }
+
+    .chart {
+        height: 200px;
+    }
+
+    .btn {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+}
+</style>
+
+<main class="structural-defects-content">
+    <div class="container">
+        <div class="header">
+            <h1><i class="ri-building-2-line"></i> Structural Defects Reporting & Closure</h1>
+            <button id="themeBtn" class="toggle">
+                <i class="ri-sun-line"></i> Light
+            </button>
+        </div>
+
+        <section class="grid">
+            <!-- Analytics Card -->
+            <div class="card">
+                <h2><i class="ri-bar-chart-box-line"></i> Defects Overview</h2>
+                <div class="kpis" id="statusKpis">
+                    <div class="kpi">
+                        <div class="v" id="kpiOpen">16</div>
+                        <div>Open</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="v" id="kpiProgress">8</div>
+                        <div>In Progress</div>
+                    </div>
+                    <div class="kpi">
+                        <div class="v" id="kpiClosed">5</div>
+                        <div>Closed</div>
+                    </div>
+                </div>
+                <div class="chart">
+                    <canvas id="statusDonut"></canvas>
+                </div>
+                <div class="chart" style="margin-top: 20px;">
+                    <canvas id="trendLine"></canvas>
+                </div>
+                <p class="tip-text">Tip: Click a donut slice or legend to filter the trend and table.</p>
+            </div>
+
+            <!-- Log issue form -->
+            <div class="card">
+                <h2><i class="ri-clipboard-line"></i> Log Major Issue</h2>
+                <form id="issueForm">
+                    <div>
+                        <label for="tower">Tower ID</label>
+                        <input id="tower" type="text" placeholder="e.g. TWR-1298" required>
+                    </div>
+                    <div>
+                        <label for="desc">Description</label>
+                        <textarea id="desc" placeholder="Describe the defect…" required></textarea>
+                    </div>
+                    <div>
+                        <label for="severity">Severity</label>
+                        <select id="severity">
+                            <option value="Minor">Minor</option>
+                            <option value="Major">Major</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="drop" id="drop">
+                        <i class="ri-upload-cloud-line" style="font-size: 20px;"></i>
+                        <span>Attach Photo</span>
+                        <input id="file" type="file" accept="image/*">
+                    </div>
+                    <button class="btn" type="submit">
+                        <i class="ri-send-plane-fill"></i> Submit Issue
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="card" style="margin-top: 20px;">
+            <h2><i class="ri-list-check-2"></i> Recent Defects</h2>
+            <div class="table-container">
+                <table id="defectsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Status</th>
+                            <th>Severity</th>
+                            <th>Tower</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // Theme toggle
+    const themeBtn = document.getElementById('themeBtn');
+    function setTheme(dark) {
+        document.body.classList.toggle('dark-mode', dark);
+        themeBtn.innerHTML = dark ? 
+            '<i class="ri-moon-line"></i> Dark' : 
+            '<i class="ri-sun-line"></i> Light';
+        rebuildCharts();
+    }
+    themeBtn.addEventListener('click', () => setTheme(!document.body.classList.contains('dark-mode')));
+
+    // Sample data
+    const statusCounts = { Open: 16, 'In Progress': 8, Closed: 5 };
+    const months = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
+    const monthly = {
+        Open: [8, 7, 10, 9, 11, 16],
+        'In Progress': [5, 6, 4, 6, 7, 8],
+        Closed: [2, 3, 4, 3, 4, 5]
+    };
+
+    const defects = [
+        { id: 'DF-1041', status: 'Open', severity: 'Major', tower: 'TWR-221', date: '2025-04-08' },
+        { id: 'DF-1039', status: 'Open', severity: 'Critical', tower: 'TWR-129', date: '2025-04-07' },
+        { id: 'DF-1034', status: 'In Progress', severity: 'Major', tower: 'TWR-341', date: '2025-04-05' },
+        { id: 'DF-1029', status: 'Closed', severity: 'Minor', tower: 'TWR-145', date: '2025-04-03' },
+        { id: 'DF-1027', status: 'Open', severity: 'Minor', tower: 'TWR-178', date: '2025-04-02' },
+        { id: 'DF-1025', status: 'In Progress', severity: 'Critical', tower: 'TWR-090', date: '2025-04-02' }
+    ];
+
+    const tBody = document.querySelector('#defectsTable tbody');
+    function renderTable(filter) {
+        tBody.innerHTML = '';
+        defects.filter(d => !filter || d.status === filter).forEach(d => {
+            const tr = document.createElement('tr');
+            const statusClass = d.status === 'Open' ? 'status-open' : 
+                              d.status === 'In Progress' ? 'status-progress' : 'status-closed';
+            const severityClass = d.severity === 'Critical' ? 'severity-critical' : 
+                                d.severity === 'Major' ? 'severity-major' : 'severity-minor';
+            
+            tr.innerHTML = `
+                <td><strong>${d.id}</strong></td>
+                <td><span class="status-badge ${statusClass}">${d.status}</span></td>
+                <td><span class="status-badge ${severityClass}">${d.severity}</span></td>
+                <td>${d.tower}</td>
+                <td>${d.date}</td>
+                <td>
+                    <button class="action-btn" data-id="${d.id}" style="background: none; border: none; color: var(--accent-medium-blue); cursor: pointer; font-size: 16px;">
+                        <i class="ri-eye-line"></i>
+                    </button>
+                </td>
+            `;
+            tBody.appendChild(tr);
+        });
+        
+        // Add event listeners to action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                alert(`Viewing details for defect ${id}`);
+            });
+        });
+    }
+
+    // Charts
+    let donut, trend;
+    function palette() {
+        const dark = document.body.classList.contains('dark-mode');
+        return dark ? {
+            grid: 'rgba(213,217,228,.15)', 
+            tick: '#d5d9e4', 
+            palette: ['#013A63', '#2A6F97', '#89C2D9']
+        } : {
+            grid: 'rgba(35,51,68,.12)', 
+            tick: '#233344', 
+            palette: ['#013A63', '#2A6F97', '#89C2D9']
+        };
+    }
+
+    let activeStatus = null;
+
+    function buildCharts() {
+        const p = palette();
+        
+        // Donut Chart
+        const donutCtx = document.getElementById('statusDonut').getContext('2d');
+        donut = new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(statusCounts),
+                datasets: [{
+                    data: Object.values(statusCounts),
+                    backgroundColor: p.palette,
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: p.tick,
+                            padding: 15,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        titleColor: '#233344',
+                        bodyColor: '#233344',
+                        borderColor: p.palette[0],
+                        borderWidth: 1
+                    }
+                },
+                onClick: (_, elements) => {
+                    if (!elements.length) {
+                        activeStatus = null;
+                        updateAll();
+                        return;
+                    }
+                    const label = donut.data.labels[elements[0].index];
+                    activeStatus = (activeStatus === label) ? null : label;
+                    updateAll();
+                }
+            }
+        });
+
+        // Trend Line Chart
+        const trendCtx = document.getElementById('trendLine').getContext('2d');
+        trend = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: ['Open', 'In Progress', 'Closed'].map((k, i) => ({
+                    label: k,
+                    data: monthly[k],
+                    tension: 0.35,
+                    borderWidth: 3,
+                    fill: false,
+                    borderColor: p.palette[i],
+                    pointBackgroundColor: p.palette[i],
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }))
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: p.tick,
+                            padding: 15,
+                            usePointStyle: true,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: p.tick
+                        },
+                        grid: {
+                            color: p.grid
+                        }
+                    },
+                    y: {
+                        ticks: {
+                            color: p.tick
+                        },
+                        grid: {
+                            color: p.grid
+                        },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    function destroyCharts() {
+        donut && donut.destroy();
+        trend && trend.destroy();
+    }
+
+    function updateKPIs() {
+        document.getElementById('kpiOpen').textContent = statusCounts.Open;
+        document.getElementById('kpiProgress').textContent = statusCounts['In Progress'];
+        document.getElementById('kpiClosed').textContent = statusCounts.Closed;
+    }
+
+    function updateAll() {
+        // Filter donut highlight
+        if (activeStatus) {
+            donut.setActiveElements([{
+                datasetIndex: 0,
+                index: donut.data.labels.indexOf(activeStatus)
+            }]);
+        } else {
+            donut.setActiveElements([]);
+        }
+        donut.update();
+
+        // Filter trend datasets visibility
+        trend.data.datasets.forEach(ds => {
+            ds.hidden = !!activeStatus && ds.label !== activeStatus;
+        });
+        trend.update();
+
+        // Filter table
+        renderTable(activeStatus);
+    }
+
+    // Theme change rebuild
+    function rebuildCharts() {
+        destroyCharts();
+        buildCharts();
+        updateAll();
+    }
+
+    // Drag & drop behaviour
+    const drop = document.getElementById('drop');
+    const file = document.getElementById('file');
+    drop.addEventListener('click', () => file.click());
+    ['dragenter', 'dragover'].forEach(ev => {
+        drop.addEventListener(ev, e => {
+            e.preventDefault();
+            drop.style.background = document.body.classList.contains('dark-mode') ? 
+                '#013A63' : '#dae8fb';
+        });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+        drop.addEventListener(ev, e => {
+            e.preventDefault();
+            drop.style.background = document.body.classList.contains('dark-mode') ? 
+                '#2A6F97' : '#89C2D9';
+        });
+    });
+    drop.addEventListener('drop', e => {
+        file.files = e.dataTransfer.files;
+    });
+
+    // Form submission
+    document.getElementById('issueForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = 'DF-' + Math.floor(1000 + Math.random() * 9000);
+        const tower = document.getElementById('tower').value;
+        const severity = document.getElementById('severity').value;
+        
+        // Add to defects array
+        defects.unshift({
+            id: id,
+            status: 'Open',
+            severity: severity,
+            tower: tower,
+            date: new Date().toISOString().split('T')[0]
+        });
+        
+        // Update counts
+        statusCounts.Open++;
+        updateKPIs();
+        
+        // Update charts
+        donut.data.datasets[0].data = Object.values(statusCounts);
+        donut.update();
+        
+        // Update table
+        renderTable(activeStatus);
+        
+        // Show success message
+        alert(`Issue logged successfully. Ticket #${id}`);
+        e.target.reset();
+    });
+
+    // Initialize
+    updateKPIs();
+    renderTable();
+    buildCharts();
+</script>
+{% endblock body %}

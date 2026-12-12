@@ -1,0 +1,1329 @@
+{% extends "base.html" %}
+{% block body %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+<style>
+:root {
+  --background-light: #c5d4ee;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --card-light: #fff;
+  --card-dark: #141f34;
+  --card-text-light: #233344;
+  --card-text-dark: #d5d9e4;
+  --card-border-light: #e4e8ef;
+  --card-border-dark: #364665;
+  --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+  --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--background-light); font-family: Arial, sans-serif; color: #333; }
+body.dark-mode { background: var(--background-dark); }
+
+.main-content {
+  margin-left: 72px;
+  width: 100%;
+  max-width: calc(100vw - 72px);
+  transition: margin-left 0.3s;
+  min-height: calc(100vh - 56px);
+  background: var(--background-light);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar:hover ~ .main-content { margin-left: 260px; max-width: calc(100vw - 260px); }
+.dark-mode .main-content { background: var(--background-dark); }
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.widget {
+  background: var(--card-light);
+  color: var(--card-text-light);
+  border-radius: 18px;
+  border: 1px solid var(--card-border-light);
+  box-shadow: var(--box-shadow-light);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform .3s, box-shadow .3s;
+  min-width: 250px;
+  min-height: 300px;
+}
+.widget:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+.dark-mode .widget { background: var(--card-dark); color: var(--card-text-dark); border: 1px solid var(--card-border-dark); }
+
+.widget-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; text-align: center; }
+
+.chart-container, .circular-chart {
+  width: 100%;
+  height: 100%;
+  max-width: 220px;
+  max-height: 220px;
+  min-width: 150px;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.chart-container-full {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas { 
+  width: 100% !important; 
+  height: 100% !important;
+  min-height: 150px !important;
+}
+
+.widget canvas {
+  min-height: 150px !important;
+  max-height: 350px !important;
+}
+
+.circular-value {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  text-align: center; pointer-events: none;
+  cursor: pointer;
+}
+.circular-value.clickable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.circular-number { font-size: 2rem; font-weight: bold; color: #233344; }
+.dark-mode .circular-number { color: #fff; }
+.circular-label { font-size: 0.9rem; color: #666; }
+.dark-mode .circular-label { color: #ddd; }
+
+.legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.legend-item { display: flex; align-items: center; font-size: 0.9rem; }
+.legend-color { width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; }
+
+.status { background-color: #89C2D9; }
+.status-red { background-color: #01497C; }
+
+.kpi-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+  font-size: 0.9rem;
+  color: inherit;
+}
+.kpi-btn:hover {
+  background: rgba(137, 194, 217, 0.2);
+}
+.kpi-btn.active {
+  background: #89C2D9;
+  color: white;
+}
+
+.siteT {
+    background: var(--card-light);
+    color: var(--card-text-light);
+    border-radius: 16px;
+    border: 1px solid var(--card-border-light);
+    box-shadow: var(--box-shadow-light);
+    padding: 20px;
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto;
+    transition: all 0.3s ease;
+}
+.dark-mode .siteT {
+    background: var(--card-dark);
+    color: var(--card-text-dark);
+    border: 1px solid var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.chart-container{
+    background: var(--card-light);
+}
+.dark-mode .chart-container{
+    background: var(--card-dark);
+}
+
+.legend-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 16px;
+  font-size: 0.85rem;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.legend-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+}
+
+.legend-item span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-box {
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.value {
+  font-weight: bold;
+}
+
+.legend-total {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid var(--card-border-light);
+  font-size: 0.85rem;
+  color: var(--card-text-light);
+  font-weight: 600;
+}
+.dark-mode .legend-total {
+  border-top: 1px solid var(--card-border-dark);
+  color: var(--card-text-dark);
+}
+.widget-large { grid-column: span 2; }
+.anchor{
+    text-decoration: none;
+    color: #000;
+}
+.dark-mode .anchor{
+    color: #fff;
+}
+
+.site-running-status-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.site-running-stats {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 0.75rem;
+}
+
+.site-running-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.site-running-stat-value {
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.site-running-stat-label {
+  color: #666;
+  font-size: 0.7rem;
+}
+
+.dark-mode .site-running-stat-label {
+  color: #ddd;
+}
+
+.active-sites {
+  color: #10b981;
+  cursor: pointer;
+}
+
+.non-comm-sites {
+  color: #ef4444;
+  cursor: pointer;
+}
+
+.center-total {
+  font-size: 1.8rem !important;
+  font-weight: bold;
+  color: #233344;
+  cursor: pointer;
+}
+
+.dark-mode .center-total {
+  color: #fff;
+}
+
+.center-label {
+  font-size: 0.8rem !important;
+  color: #666;
+  cursor: pointer;
+}
+
+.dark-mode .center-label {
+  color: #ddd;
+}
+
+.clickable-chart {
+  cursor: pointer;
+}
+
+.nav-btn {
+  background: #89C2D9;
+  color: white !important;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.nav-btn:hover {
+  background: #61A5C2;
+  color: white;
+  text-decoration: none;
+}
+
+.clickable-legend {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.clickable-legend:hover {
+  background: rgba(137, 194, 217, 0.2);
+}
+
+.chart-container canvas {
+  cursor: pointer !important;
+}
+
+.bar-hover {
+  transition: all 0.3s ease;
+}
+
+.bar-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* 🔥 NEW: Compact legend styling for 6 sources */
+.site-running-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px 10px;
+  justify-content: center;
+  margin-bottom: 8px;
+  margin-top: 6px;
+}
+
+.site-running-legend-grid .legend-item {
+  font-size: 0.75rem;
+  padding: 2px 4px;
+}
+
+.site-running-legend-grid .legend-color {
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+}
+
+@media(max-width: 1200px) {
+  .grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+}
+
+@media(max-width: 900px) {
+  .grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+  
+  .widget {
+    min-width: 280px;
+  }
+}
+
+@media(max-width: 600px) {
+  .grid-3 { 
+    grid-template-columns: 1fr; 
+  }
+  .widget { 
+    padding: 12px;
+    min-width: 280px;
+  }
+  
+  .chart-container, .chart-container-full {
+    min-height: 180px;
+  }
+  
+  .circular-chart {
+    min-width: 180px !important;
+    min-height: 180px !important;
+  }
+  
+  .circular-number {
+    font-size: 1.5rem;
+  }
+  
+  .widget-title {
+    font-size: 1rem;
+  }
+}
+
+.circular-chart {
+  min-width: 180px !important;
+  min-height: 180px !important;
+}
+
+.widget a {
+  width: 100%;
+  display: block;
+}
+</style>
+
+<main class="main-content">
+  {% include "filters/filters.html" %}
+
+  <div class="grid-3">
+    <!-- Site Status -->
+    <div class="widget">
+        <div class="widget-title">Site Status</div>
+        <div class="circular-chart">
+          <canvas id="siteStatusChartCanvas" class="clickable-chart" onclick="navigateToStatusWithFilter('all')"></canvas>
+          <div class="circular-value clickable" onclick="navigateToStatusWithFilter('all')">
+            <div class="circular-number" id="siteStatusCount">0</div>
+            <div class="circular-label">Site Count</div>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-color status"></div>
+            <button class="kpi-btn" onclick="navigateToStatusWithFilter('active')">
+              <span id="siteStatusUp">Communication(0): 0.0%</span>
+            </button>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color status-red"></div>
+            <button class="kpi-btn" onclick="navigateToStatusWithFilter('non-active')">
+              <span id="siteStatusDown">Non Communication(0): 0.0%</span>
+            </button>
+          </div>
+        </div>
+    </div>
+
+    <!-- Non-Communicating Sites Aging Widget -->
+    <a href="{% url 'non_communicating_sites' %}" style="text-decoration: none; color: inherit;">
+      <div class="widget" style="border-radius: 10px; padding: 15px;">
+        <div class="widget-title">Non-Comm Sites Aging</div>
+        
+        <div class="chart-container" style="width: 100%; height: 180px; margin-bottom: 10px;">
+          <canvas id="agingChart"></canvas>
+        </div>
+        
+        <div class="legend-container">
+          <div class="legend-item">
+            <span><span class="color-box" style="background:#A9D6E5;"></span>0-7 days</span>
+            <span id="aging0-7" class="value" style="color:#A9D6E5;">0</span>
+          </div>
+          <div class="legend-item">
+            <span><span class="color-box" style="background:#89C2D9;"></span>8-30 days</span>
+            <span id="aging8-30" class="value" style="color:#89C2D9;">0</span>
+          </div>
+          <div class="legend-item">
+            <span><span class="color-box" style="background:#61A5C2;"></span>31-60 days</span>
+            <span id="aging31-60" class="value" style="color:#61A5C2;">0</span>
+          </div>
+          <div class="legend-item">
+            <span><span class="color-box" style="background:#468FAF;"></span>61-90 days</span>
+            <span id="aging61-90" class="value" style="color:#468FAF;">0</span>
+          </div>
+          <div class="legend-item">
+            <span><span class="color-box" style="background:#01497C;"></span>90+ days</span>
+            <span id="aging90+" class="value" style="color:#01497C;">0</span>
+          </div>
+          <div class="legend-total">
+            <span>Total Non-Comm:</span>
+            <span id="totalNonComm" style="color:#dc2626;">0</span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Total BSC & Hub -->
+    <div class="widget">
+      <div class="widget-title">Total BSC & Hub Sites</div>
+      <div class="chart-container" style="height: 200px; width: 100%;">
+        <canvas id="bscHubBarChart"></canvas>
+      </div>
+      <div class="legend" id="bsc-hub-legend">
+        <div class="legend-item">
+          <div class="legend-color" style="background:#01497C"></div>
+          <span class="clickable-legend" onclick="navigateToSiteTypeDetails('bsc')">
+            <span id="bscSiteTab">BSC Site (0): 0.0%</span>
+          </span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background:#61A5C2"></div>
+          <span class="clickable-legend" onclick="navigateToSiteTypeDetails('hub')">
+            <span id="hubSiteTab">Hub Site (0): 0.0%</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🔥 UPDATED Site Running Status Widget with Solar -->
+    <div class="widget">
+      <div class="widget-title">Site Running Status</div>
+      <div class="site-running-status-container">
+        <div class="chart-container" style="margin-bottom:1rem;">
+          <canvas id="siteTypePieChart" class="clickable-chart" onclick="navigateToRunningStatusDashboard('all')"></canvas>
+          <div class="circular-value clickable" onclick="navigateToRunningStatusDashboard('all')">
+            <div class="center-total" id="totalSitesCenter">0</div>
+            <div class="center-label">Total Sites</div>
+          </div>
+        </div>
+
+        <!-- 🔥 NEW: 6-source compact legend grid -->
+        <div class="site-running-legend-grid">
+          <div class="legend-item"> 
+            <div class="legend-color" style="background:#01497C"></div>
+            <span id="soeb-legend" class="clickable-legend" onclick="navigateToRunningStatusDashboard('SOEB')">SOEB (0)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background:#468FAF"></div>
+            <span id="sobt-legend" class="clickable-legend" onclick="navigateToRunningStatusDashboard('SOBT')">SOBT (0)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background:#A9D6E5"></div>
+            <span id="sodg-legend" class="clickable-legend" onclick="navigateToRunningStatusDashboard('SODG')">SODG (0)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background:#F4A261"></div>
+            <span id="slreb-legend" class="clickable-legend" onclick="navigateToRunningStatusDashboard('SLREB')">SLREB (0)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background:#E76F51"></div>
+            <span id="slrbt-legend" class="clickable-legend" onclick="navigateToRunningStatusDashboard('SLRBT')">SLRBT (0)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-color" style="background:#F9C74F"></div>
+            <span id="slrdg-legend" class="clickable-legend" onclick="navigateToRunningStatusDashboard('SLRDG')">SLRDG (0)</span>
+          </div>
+        </div>
+
+        <div class="legend-total">
+          <div class="legend-item">
+            <div class="site-running-stat-label" style="margin-right:8px;">Communication</div>
+            <div class="site-running-stat-value active-sites" id="activeSitesCount" onclick="navigateToRunningStatusDashboard('active')">0</div>
+          </div>
+          <div class="legend-item">
+            <div class="site-running-stat-label" style="margin-right:8px;">Non-Communication</div>
+            <div class="site-running-stat-value non-comm-sites" id="nonCommSitesCount" onclick="navigateToRunningStatusDashboard('non-comm')">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DG vs non DG -->
+    <div class="widget">
+      <div class="widget-title">DG Presence Status</div>
+      <div class="chart-container-full">
+        <canvas id="dgChart"></canvas>
+      </div>
+    </div>
+
+    <!-- EB vs non EB -->
+    <div class="widget">
+      <div class="widget-title">EB Presence Status</div>
+      <div class="chart-container-full">
+        <canvas id="ebPieChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Indoor v Outdoor -->
+    <div class="widget">
+      <div class="widget-title">Site Indoor / Outdoor</div>
+      <div class="chart-container-full">
+        <canvas id="indoorOutdoorChart"></canvas>
+      </div>
+    </div>
+
+    <!-- RTT/RTP/GBT/Small Cell -->
+    <div class="widget">
+      <div class="widget-title">Site Type Distribution</div>
+      <div class="chart-container-full">
+        <canvas id="towerTypeChart"></canvas>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+
+let dgChartInstance = null;
+let ebChartInstance = null;
+let indoorOutdoorChartInstance = null;
+let towerTypeChartInstance = null;
+let bscHubBarChart = null;
+let siteStatusChart = null;
+let agingChartInstance = null;
+let siteTypePieChartInstance = null;
+
+function navigateToSiteTypeDetails(type) {
+    window.location.href = `/site-type-details/${type}/`;
+}
+
+
+function buildFilterParams() {
+  const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+  const params = new URLSearchParams();
+
+  Object.keys(savedFilters).forEach(key => {
+    const value = savedFilters[key];
+    if (!value) return;
+
+    // Map localStorage key names to the API param names the backend expects
+    if (key === 'client_ctmids') {
+      params.append('ctmids', value);
+    } else {
+      params.append(key, value);
+    }
+  });
+
+  return params;
+}
+
+
+async function updateDgChart() {
+  try {
+    const params = buildFilterParams();          // ⬅️ replaces the old 5-line block
+
+    const response = await fetch(`/api/dg-presence/?${params.toString()}`);
+    const result = await response.json();
+    
+    if (result.status === 'success') {
+      const data = result.data;
+      const dgCount = data.dg;
+      const nonDgCount = data.non_dg;
+      
+      if (dgChartInstance) dgChartInstance.destroy();
+      
+      const ctx = document.getElementById('dgChart').getContext('2d');
+      dgChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['DG', 'Non-DG'],
+          datasets: [{
+            data: [dgCount, nonDgCount],
+            backgroundColor: ['#468FAF', '#014F86'],
+            borderColor: ['#468FAF', '#014F86'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 1.5,
+          onClick: function(evt, elements) {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              if (index === 0) navigateToSiteTypeDetails('dg');
+              else if (index === 1) navigateToSiteTypeDetails('non-dg');
+            }
+          },
+          plugins: {
+            legend: { position: 'bottom' },
+            title: { display: true, text: 'DG vs Non-DG Distribution' },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.raw;
+                  const percentage = data.total > 0 ? ((value / data.total) * 100).toFixed(2) + '%' : '0%';
+                  return context.label + ': ' + value + ' (' + percentage + ')';
+                }
+              }
+            },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 14 },
+              formatter: function(value) { return value > 0 ? value : ''; }
+            }
+          }
+        },
+        plugins: [ChartDataLabels]
+      });
+    }
+  } catch (error) {
+    console.error('Error updating DG chart:', error);
+  }
+}
+
+async function updateEbChart() {
+  try {
+    const params = buildFilterParams();          // ⬅️ replaces the old 5-line block
+
+    const response = await fetch(`/api/eb-presence/?${params.toString()}`);
+    const result = await response.json();
+    
+    if (result.status === 'success') {
+      const data = result.data;
+      const ebCount = data.eb;
+      const nonEbCount = data.non_eb;
+      
+      if (ebChartInstance) ebChartInstance.destroy();
+      
+      const ctx = document.getElementById('ebPieChart').getContext('2d');
+      ebChartInstance = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['EB', 'Non-EB'],
+          datasets: [{
+            data: [ebCount, nonEbCount],
+            backgroundColor: ['#468FAF', '#014F86'],
+            borderColor: ['#468FAF', '#89C2D9'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 1.5,
+          onClick: function(evt, elements) {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              if (index === 0) navigateToSiteTypeDetails('eb');
+              else if (index === 1) navigateToSiteTypeDetails('non-eb');
+            }
+          },
+          plugins: {
+            legend: { position: 'bottom' },
+            title: { display: true, text: 'EB vs Non-EB Distribution' },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.raw;
+                  const percentage = data.total > 0 ? ((value / data.total) * 100).toFixed(2) + '%' : '0%';
+                  return context.label + ': ' + value + ' (' + percentage + ')';
+                }
+              }
+            },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 14 },
+              formatter: function(value) { return value > 0 ? value : ''; }
+            }
+          }
+        },
+        plugins: [ChartDataLabels]
+      });
+    }
+  } catch (error) {
+    console.error('Error updating EB chart:', error);
+  }
+}
+
+
+async function updateSiteTypeCharts() {
+  try {
+    const params = buildFilterParams();          // ⬅️ replaces the old 5-line block
+
+    const response = await fetch(`/api/site-type-distribution/?${params.toString()}`);
+    const result = await response.json();
+    
+    if (result.status === 'success') {
+      const data = result.data;
+      
+      const bscHubData = data.bsc_hub;
+      const total = bscHubData.total;
+      const bscPercent = total > 0 ? ((bscHubData.bsc / total) * 100).toFixed(1) : '0.0';
+      const hubPercent = total > 0 ? ((bscHubData.hub / total) * 100).toFixed(1) : '0.0';
+      
+      document.getElementById('bscSiteTab').textContent = `BSC Site (${bscHubData.bsc}): ${bscPercent}%`;
+      document.getElementById('hubSiteTab').textContent = `Hub Site (${bscHubData.hub}): ${hubPercent}%`;
+      
+      if (bscHubBarChart) bscHubBarChart.destroy();
+      
+      bscHubBarChart = createHorizontalBar('bscHubBarChart',
+        ['BSC Site', 'Hub Site'],
+        [bscHubData.bsc, bscHubData.hub],
+        ['#01497C', '#61A5C2']
+      );
+      
+      const indoorOutdoorData = data.indoor_outdoor;
+      if (indoorOutdoorChartInstance) indoorOutdoorChartInstance.destroy();
+      
+      const indoorOutdoorCtx = document.getElementById('indoorOutdoorChart').getContext('2d');
+      indoorOutdoorChartInstance = new Chart(indoorOutdoorCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Indoor', 'Outdoor'],
+          datasets: [{
+            label: 'Site Count',
+            data: [indoorOutdoorData.indoor, indoorOutdoorData.outdoor],
+            backgroundColor: ['#61A5C2', '#A9D6E5'],
+            borderColor: ['#61A5C2', '#A9D6E5'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 1.5,
+          onClick: function(evt, elements) {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              if (index === 0) navigateToSiteTypeDetails('indoor');
+              else if (index === 1) navigateToSiteTypeDetails('outdoor');
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: 'Indoor vs Outdoor Sites' },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.raw;
+                  const percentage = indoorOutdoorData.total > 0 ? 
+                    ((value / indoorOutdoorData.total) * 100).toFixed(2) + '%' : '0%';
+                  return context.label + ': ' + value + ' (' + percentage + ')';
+                }
+              }
+            },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 14 },
+              formatter: function(value) { return value > 0 ? value : ''; }
+            }
+          }
+        },
+        plugins: [ChartDataLabels]
+      });
+      
+      const towerTypes = data.tower_types;
+      if (towerTypeChartInstance) towerTypeChartInstance.destroy();
+      
+      const towerTypeCtx = document.getElementById('towerTypeChart').getContext('2d');
+      towerTypeChartInstance = new Chart(towerTypeCtx, {
+        type: 'bar',
+        data: {
+          labels: ['RTT', 'RTP', 'GBT', 'Small Cell'],
+          datasets: [{
+            label: 'Tower Count',
+            data: [towerTypes.rtt, towerTypes.rtp, towerTypes.gbt, towerTypes.small_cell],
+            backgroundColor: ['#2A6F97', '#2C7DA0', '#468FAF', '#89C2D9'],
+            borderColor: ['#2A6F97', '#2C7DA0', '#468FAF', '#89C2D9'],
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          aspectRatio: 1.5,
+          onClick: function(evt, elements) {
+            if (elements.length > 0) {
+              const index = elements[0].index;
+              const types = ['rtt', 'rtp', 'gbt', 'small-cell'];
+              navigateToSiteTypeDetails(types[index]);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: 'Tower Type Distribution' },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.raw;
+                  const percentage = towerTypes.total > 0 ? 
+                    ((value / towerTypes.total) * 100).toFixed(2) + '%' : '0%';
+                  return context.label + ': ' + value + ' (' + percentage + ')';
+                }
+              }
+            },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 14 },
+              formatter: function(value) { return value > 0 ? value : ''; }
+            }
+          }
+        },
+        plugins: [ChartDataLabels]
+      });
+    }
+  } catch (error) {
+    console.error('Error updating site type charts:', error);
+  }
+}
+function navigateToStatusWithFilter(filter) {
+  const backendFilterMap = {
+    'active': 'active',
+    'non-active': 'down'
+  };
+  
+  const backendFilter = backendFilterMap[filter] || '';
+  window.location.href = `/status?status=${backendFilter}`;
+}
+
+function navigateToRunningStatusDashboard(filter) {
+  window.location.href = `/site-running-status-dashboard/?filter=${filter}`;
+}
+
+function setupChartNavigation() {
+  const kpiButtons = document.querySelectorAll('.kpi-btn[data-filter]');
+  kpiButtons.forEach(button => {
+    button.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const filter = this.getAttribute('data-filter');
+      navigateToStatusWithFilter(filter);
+    });
+  });
+
+  const clickableStyles = `
+    [data-filter] { cursor: pointer; }
+    .active-sites, .non-comm-sites { cursor: pointer; }
+    .clickable-legend { cursor: pointer; }
+  `;
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = clickableStyles;
+  document.head.appendChild(styleSheet);
+}
+
+let currentFilter = 'all';
+
+function filterSites(event, filter) {
+  const table = document.getElementById('siteTable');
+  if (!table) return;
+  
+  const rows = table.querySelectorAll('tbody tr');
+  const buttons = document.querySelectorAll('.kpi-btn');
+  
+  const clickedButton = event.currentTarget || event.target.closest('.kpi-btn');
+  buttons.forEach(btn => btn.classList.remove('active'));
+  clickedButton.classList.add('active');
+  
+  currentFilter = filter;
+  
+  rows.forEach(row => {
+    const status = row.getAttribute('data-status');
+    if (filter === 'all') {
+      row.style.display = '';
+    } else if (filter === 'active' && status === 'active') {
+      row.style.display = '';
+    } else if (filter === 'non-active' && status !== 'active') {
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+}
+
+function filterFromChart(filter) {
+  navigateToStatusWithFilter(filter);
+}
+
+function updateButtonStates() {
+  const buttons = document.querySelectorAll('.kpi-btn');
+  buttons.forEach(btn => {
+    btn.classList.remove('active');
+    const onclick = btn.getAttribute('onclick');
+    if (onclick && onclick.includes(currentFilter)) {
+      btn.classList.add('active');
+    }
+  });
+}
+
+// =======================
+// 🔥 UPDATED SITE RUNNING STATUS PIE CHART — 6 SOURCES
+// =======================
+async function updateSiteTypePieChart() {
+  try {
+    const params = buildFilterParams();          // ⬅️ replaces the old 5-line block
+
+    const apiUrl = `/api/get-running-status-from-energy-logs/?${params.toString()}`;
+    const response = await fetch(apiUrl);
+    const data = await response.json();
+    // ============================
+    // EXTRACT COUNTS
+    // ============================
+    const totalSites = data.total_sites || 0;
+    // Existing sources
+    const soebCount  = data.counts?.total_soeb  || 0;
+    const sodgCount  = data.counts?.total_sodg  || 0;
+    const sobtCount  = data.counts?.total_sobt  || 0;
+    // 🔥 NEW: Solar sources
+    const slrebCount = data.counts?.total_slreb || 0;
+    const slrbtCount = data.counts?.total_slrbt || 0;
+    const slrdgCount = data.counts?.total_slrdg || 0;
+    const activeSites  = data.counts?.total_active     || 0;
+    const nonCommSites = data.counts?.total_non_active || 0;
+    // ============================
+    // UPDATE CENTER + COMM STATS
+    // ============================
+    document.getElementById('totalSitesCenter').textContent = totalSites;
+    document.getElementById('activeSitesCount').textContent = activeSites;
+    document.getElementById('nonCommSitesCount').textContent = nonCommSites;
+    // ============================
+    // UPDATE LEGENDS
+    // ============================
+    document.getElementById('soeb-legend').textContent  = `SOEB (${soebCount})`;
+    document.getElementById('sobt-legend').textContent  = `SOBT (${sobtCount})`;
+    document.getElementById('sodg-legend').textContent  = `SODG (${sodgCount})`;
+    document.getElementById('slreb-legend').textContent = `SLREB (${slrebCount})`;
+    document.getElementById('slrbt-legend').textContent = `SLRBT (${slrbtCount})`;
+    document.getElementById('slrdg-legend').textContent = `SLRDG (${slrdgCount})`;
+    // ============================
+    // 🔥 CREATE PIE CHART with 6 SEGMENTS
+    // ============================
+    const chartData   = [soebCount, sobtCount, sodgCount, slrebCount, slrbtCount, slrdgCount];
+    const chartLabels = ['SOEB', 'SOBT', 'SODG', 'SLREB', 'SLRBT', 'SLRDG'];
+    const chartColors = ['#01497C', '#468FAF', '#A9D6E5', '#F4A261', '#E76F51', '#F9C74F'];
+    const ctx = document.getElementById('siteTypePieChart').getContext('2d');
+    if (siteTypePieChartInstance) siteTypePieChartInstance.destroy();
+    siteTypePieChartInstance = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          data: chartData,
+          backgroundColor: chartColors,
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '65%',
+        onClick: function (evt, elements) {
+          if (elements.length > 0) {
+            const index = elements[0].index;
+            const filters = ['SOEB', 'SOBT', 'SODG', 'SLREB', 'SLRBT', 'SLRDG'];
+            navigateToRunningStatusDashboard(filters[index]);
+          } else {
+            navigateToRunningStatusDashboard('all');
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                const value = context.raw || 0;
+                const percentage = activeSites > 0
+                  ? ((value / activeSites) * 100).toFixed(1)
+                  : 0;
+                return `${context.label}: ${value} (${percentage}%)`;
+              }
+            }
+          },
+          datalabels: {
+            color: '#fff',
+            font: { weight: 'bold', size: 11 },
+            formatter: value => value > 0 ? value : ''
+          }
+        }
+      },
+      plugins: [ChartDataLabels]
+    });
+  } catch (error) {
+    console.error('Error updating Site Running Status:', error);
+    // FAILSAFE RESET
+    document.getElementById('totalSitesCenter').textContent = '0';
+    document.getElementById('activeSitesCount').textContent = '0';
+    document.getElementById('nonCommSitesCount').textContent = '0';
+    document.getElementById('soeb-legend').textContent  = 'SOEB (0)';
+    document.getElementById('sobt-legend').textContent  = 'SOBT (0)';
+    document.getElementById('sodg-legend').textContent  = 'SODG (0)';
+    document.getElementById('slreb-legend').textContent = 'SLREB (0)';
+    document.getElementById('slrbt-legend').textContent = 'SLRBT (0)';
+    document.getElementById('slrdg-legend').textContent = 'SLRDG (0)';
+  }
+}
+
+async function updateAgingChart() {
+  try {
+    const queryParams = buildFilterParams();          // ⬅️ replaces the old 5-line block
+
+    const apiUrl = `/api/site-communication-statuss/?${queryParams.toString()}`;
+    const response = await fetch(apiUrl, { credentials: 'same-origin' });
+    const result   = await response.json();
+    if (!result.sites) return;
+    const sites = result.sites;
+    const buckets = {
+      '0-7 days':   0,
+      '8-30 days':  0,
+      '31-60 days': 0,
+      '61-90 days': 0,
+      '90+ days':   0,
+    };
+    sites.forEach(site => {
+      const days = site.days_since_comm ?? 0;
+      if      (days <= 7)  buckets['0-7 days']++;
+      else if (days <= 30) buckets['8-30 days']++;
+      else if (days <= 60) buckets['31-60 days']++;
+      else if (days <= 90) buckets['61-90 days']++;
+      else                 buckets['90+ days']++;
+    });
+    document.getElementById('aging0-7').textContent  = buckets['0-7 days'];
+    document.getElementById('aging8-30').textContent = buckets['8-30 days'];
+    document.getElementById('aging31-60').textContent= buckets['31-60 days'];
+    document.getElementById('aging61-90').textContent= buckets['61-90 days'];
+    document.getElementById('aging90+').textContent  = buckets['90+ days'];
+    document.getElementById('totalNonComm').textContent = result.total ?? sites.length;
+    const labels = Object.keys(buckets);
+    const values = Object.values(buckets);
+    const colors = ['#A9D6E5','#89C2D9','#61A5C2','#468FAF','#01497C'];
+    const isDark  = document.body.classList.contains('dark-mode');
+    if (agingChartInstance) agingChartInstance.destroy();
+    const ctx = document.getElementById('agingChart').getContext('2d');
+    agingChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          data:            values,
+          backgroundColor: colors,
+          borderRadius:    6,
+        }]
+      },
+      options: {
+        responsive:          true,
+        maintainAspectRatio: true,
+        aspectRatio:         1.8,
+        scales: {
+          x: {
+            ticks: {
+              font:         { size: 11 },
+              maxRotation:  0,
+              minRotation:  0,
+              color: isDark ? '#d5d9e4' : '#233344',
+            },
+            grid: { display: false }
+          },
+          y: {
+            beginAtZero: true,
+            grid:  { color: isDark ? '#364665' : '#f3f4f6' },
+            ticks: { stepSize: 5, color: isDark ? '#d5d9e4' : '#233344' }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            color:   '#fff',
+            anchor:  'center',
+            align:   'center',
+            font:    { weight: 'bold', size: 12 },
+            formatter: v => v > 0 ? v : ''
+          }
+        }
+      },
+      plugins: [ChartDataLabels]
+    });
+  } catch (error) {
+    console.error('Error updating aging chart:', error);
+  }
+}
+const bscPageUrl = "{% url 'bsc_page' %}";
+const hubPageUrl = "{% url 'hub_page' %}";
+
+function createHorizontalBar(id, labels, data, colors) {
+  const ctx = document.getElementById(id).getContext('2d');
+  
+  const chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Site Count',
+        data: data,
+        backgroundColor: colors,
+        borderColor: colors,
+        borderWidth: 2,
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: true,
+      aspectRatio: 1.8,
+      onClick: function(evt, elements) {
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          if (index === 0) navigateToSiteTypeDetails('bsc');
+          else if (index === 1) navigateToSiteTypeDetails('hub');
+        }
+      },
+      onHover: function(evt, elements) {
+        if (elements.length > 0) {
+          evt.native.target.style.cursor = 'pointer';
+        } else {
+          evt.native.target.style.cursor = 'default';
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { 
+            stepSize: 5, 
+            max: 10000000,
+            color: document.body.classList.contains('dark-mode') ? '#d5d9e4' : '#233344'
+          },
+          grid: {
+            color: document.body.classList.contains('dark-mode') ? '#364665' : '#f3f4f6'
+          }
+        },
+        y: { 
+          grid: { display: false },
+          ticks: {
+            color: document.body.classList.contains('dark-mode') ? '#d5d9e4' : '#233344',
+            font: { size: 12, weight: 'bold' }
+          }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return `${context.label}: ${context.raw} sites`;
+            }
+          }
+        },
+        datalabels: {
+          anchor: 'center',
+          align: 'center',
+          color: '#fff',
+          font: { weight: 'bold', size: 14 },
+          formatter: function(value) { return value > 0 ? value : ''; }
+        }
+      }
+    },
+    plugins: [ChartDataLabels],
+  });
+
+  return chart;
+}
+
+function createDoughnut(id, data, colors) {
+  const ctx = document.getElementById(id).getContext('2d');
+  return new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Active', 'Non Active'],
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      aspectRatio: 1,
+      cutout: '75%',
+      onClick: function(evt, elements) {
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          if (index === 0) navigateToStatusWithFilter('active');
+          else if (index === 1) navigateToStatusWithFilter('non-active');
+        } else {
+          navigateToStatusWithFilter('all');
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          color: '#fff',
+          font: { weight: 'bold', size: 14 },
+          formatter: function(value) { return value; }
+        }
+      }
+    },
+    plugins: [ChartDataLabels],
+  });
+}
+
+async function updateSiteHealthFast() {
+  try {
+    const queryParams = buildFilterParams();          // ⬅️ replaces the old 5-line block
+
+    const apiUrl = `/api/site-health/?${queryParams.toString()}`;
+
+    const response = await fetch(apiUrl);
+    if (!response.ok) throw new Error('Network error');
+    const data = await response.json();
+    const total = data.total_sites;
+    const active = data.active_sites;
+    const nonActive = data.non_active_sites;
+    document.getElementById('siteStatusCount').textContent = total;
+    const activePercentage = total > 0 ? ((active / total) * 100).toFixed(1) : '0.0';
+    const nonActivePercentage = total > 0 ? ((nonActive / total) * 100).toFixed(1) : '0.0';
+    document.getElementById('siteStatusUp').textContent = `Communication(${active}): ${activePercentage}%`;
+    document.getElementById('siteStatusDown').textContent = `Non Communication(${nonActive}): ${nonActivePercentage}%`;
+    const chartData = [];
+    const chartColors = [];
+    if (active > 0) { chartData.push(active); chartColors.push('#89C2D9'); }
+    if (nonActive > 0) { chartData.push(nonActive); chartColors.push('#01497C'); }
+    if (siteStatusChart) siteStatusChart.destroy();
+    siteStatusChart = createDoughnut('siteStatusChartCanvas', chartData, chartColors);
+  } catch (err) {
+    console.error('Error loading site status:', err);
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  setupChartNavigation();
+  updateButtonStates();
+  
+  updateSiteTypePieChart();
+  updateSiteHealthFast();
+  updateAgingChart();
+  updateDgChart();
+  updateEbChart();
+  updateSiteTypeCharts();
+  
+  setInterval(function() {
+    updateSiteTypePieChart();
+    updateSiteHealthFast();
+    updateAgingChart();
+    updateDgChart();
+    updateEbChart();
+    updateSiteTypeCharts();
+  }, 300000);
+});
+
+</script>
+
+{% endblock body %}

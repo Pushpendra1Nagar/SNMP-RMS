@@ -1,0 +1,986 @@
+{% extends "base.html" %}
+{% block body %}
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+<style>
+/* ================= ROOT THEME ================= */
+:root {
+  --background-light: #e8eff8;
+  --background-dark: #0f1419;
+  --card-light: #ffffff;
+  --card-dark: #1a1f2e;
+  --card-text-light: #233344;
+  --card-text-dark: #e8eff8;
+  --card-border-light: #e4e8ef;
+  --card-border-dark: #2a3441;
+  --box-shadow-light: 0 2px 12px rgba(22, 36, 59, 0.15);
+  --box-shadow-dark: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --accent-color: #4f8cff;
+  --success-color: #16a34a;
+  --danger-color: #dc2626;
+  --input-bg-light: #ffffff;
+  --input-bg-dark: #252d3d;
+  --table-header-light: #212529;
+  --table-header-dark: #1a1f2e;
+  --table-subheader-light: #2c3034;
+  --table-subheader-dark: #252d3d;
+  --table-hover-light: #f8fafc;
+  --table-hover-dark: #252d3d;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--background-light);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--card-text-light);
+  overflow: hidden;
+}
+
+body.dark-mode {
+  background: var(--background-dark) !important;
+  color: var(--card-text-dark);
+}
+
+.main-content {
+  margin-left: 72px;
+  margin-top: 1px;
+  padding: 15px;
+  width: calc(100vw - 72px);
+  height: calc(100vh - 56px);
+  display: flex;
+  background: var(--background-light);
+  transition: margin-left 0.3s;
+}
+
+.dark-mode .main-content { background: var(--background-dark); }
+
+.sidebar:hover ~ .main-content {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+
+.inner-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* ================= HEADER ================= */
+.inner-page-header {
+  background: var(--card-light);
+  border-radius: 14px;
+  padding: 16px 20px;
+  box-shadow: var(--box-shadow-light);
+  border: 1px solid var(--card-border-light);
+  margin-bottom: 12px;
+}
+
+.dark-mode .inner-page-header {
+  background: var(--card-dark);
+  box-shadow: var(--box-shadow-dark);
+  border: 1px solid var(--card-border-dark);
+}
+
+.inner-page-header h3 {
+  color: var(--accent-color);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.header-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.date-range-badge {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: #eef4ff;
+  color: #1e3a5f;
+  border: 1px solid #c7dbff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dark-mode .date-range-badge {
+  background: #1e293b;
+  color: #bfdbfe;
+  border-color: #334155;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent-color);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #3d7ae8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
+}
+
+.btn-success {
+  background: var(--success-color);
+  color: #fff;
+}
+
+.btn-success:hover {
+  background: #15803d;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ================= TABLE ================= */
+.inner-page-body {
+  flex: 1;
+  background: var(--card-light);
+  border-radius: 14px;
+  box-shadow: var(--box-shadow-light);
+  border: 1px solid var(--card-border-light);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.dark-mode .inner-page-body {
+  background: var(--card-dark);
+  box-shadow: var(--box-shadow-dark);
+  border: 1px solid var(--card-border-dark);
+}
+
+.table-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+.table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.table-scroll::-webkit-scrollbar-track { background: transparent; }
+.table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; }
+.table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+.dark-mode .table-scroll::-webkit-scrollbar-track { background: #1a1f2e; }
+.dark-mode .table-scroll::-webkit-scrollbar-thumb { background: #364665; }
+.dark-mode .table-scroll::-webkit-scrollbar-thumb:hover { background: #4a5670; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  border: 1px solid var(--card-border-light);
+  padding: 8px 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dark-mode th,
+.dark-mode td {
+  border: 1px solid var(--card-border-dark);
+  color: var(--card-text-dark);
+}
+
+thead tr:first-child th {
+  position: sticky;
+  top: 0;
+  background: var(--table-header-light);
+  color: #fff;
+  z-index: 2;
+  font-weight: 600;
+}
+
+.dark-mode thead tr:first-child th { background: var(--table-header-dark); }
+
+thead tr:nth-child(2) th {
+  position: sticky;
+  top: 35px;
+  background: var(--table-subheader-light);
+  color: #fff;
+  z-index: 1;
+  font-weight: 600;
+}
+
+.dark-mode thead tr:nth-child(2) th { background: var(--table-subheader-dark); }
+
+tbody tr:hover { background: var(--table-hover-light); }
+.dark-mode tbody tr:hover { background: var(--table-hover-dark); }
+
+.alarm-active {
+  background: #fee2e2 !important;
+  color: var(--danger-color);
+  font-weight: bold;
+}
+
+.dark-mode .alarm-active {
+  background: #7f1d1d !important;
+  color: #fca5a5;
+}
+
+/* ================= EMPTY STATE ================= */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px;
+  text-align: center;
+}
+
+.empty-state i {
+  font-size: 64px;
+  color: #cbd5e1;
+  margin-bottom: 16px;
+}
+
+.dark-mode .empty-state i { color: #475569; }
+
+.empty-state h4 {
+  color: #475569;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.dark-mode .empty-state h4 { color: #94a3b8; }
+
+.empty-state p {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.dark-mode .empty-state p { color: #64748b; }
+
+/* ================= LOADER ================= */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  backdrop-filter: blur(2px);
+}
+
+.dark-mode .loading-overlay { background: rgba(15, 20, 25, 0.85); }
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e2e8f0;
+  border-top: 4px solid var(--accent-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.dark-mode .spinner {
+  border: 4px solid #364665;
+  border-top: 4px solid var(--accent-color);
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ================= LOAD MORE BAR ================= */
+.load-more-bar {
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card-light);
+  border-radius: 10px;
+  margin-top: 12px;
+  box-shadow: var(--box-shadow-light);
+  border: 1px solid var(--card-border-light);
+  flex-shrink: 0;
+}
+
+.dark-mode .load-more-bar {
+  background: var(--card-dark);
+  box-shadow: var(--box-shadow-dark);
+  border: 1px solid var(--card-border-dark);
+}
+
+.load-more-info {
+  font-weight: 600;
+  font-size: 13px;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dark-mode .load-more-info { color: #94a3b8; }
+
+.load-more-info .shown-badge {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.btn-load-more {
+  background: linear-gradient(135deg, var(--accent-color) 0%, #6c63ff 100%);
+  color: #fff;
+  border: none;
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(79, 140, 255, 0.3);
+}
+
+.btn-load-more:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(79, 140, 255, 0.4);
+}
+
+.btn-load-more:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-load-more .load-more-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top: 2px solid #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+
+.btn-load-more.loading .load-more-spinner { display: inline-block; }
+.btn-load-more.loading .load-more-icon { display: none; }
+
+.load-more-progress {
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.progress-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--card-border-light);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.dark-mode .progress-bar-wrap { background: var(--card-border-dark); }
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-color), #6c63ff);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+.progress-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.dark-mode .progress-label { color: #94a3b8; }
+
+.export-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top: 2px solid #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+
+#exportBtn.exporting .export-spinner { display: inline-block; }
+#exportBtn.exporting #exportIcon { display: none; }
+#exportBtn.exporting {
+  opacity: 0.85;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+#recordCount {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.dark-mode #recordCount { box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5); }
+
+@media (max-width: 768px) {
+  .header-controls { flex-direction: column; align-items: flex-start; }
+  .action-buttons { width: 100%; }
+  .btn { flex: 1; justify-content: center; }
+  .load-more-bar { flex-direction: column; gap: 12px; }
+  .load-more-progress { width: 100%; align-items: center; }
+}
+</style>
+
+<div class="main-content">
+  <div class="inner-page">
+
+    {% include "filters/filters.html" %}
+
+    <div class="inner-page-header">
+      <div class="header-controls">
+        <h3>
+          <i class="ri-file-list-3-line" style="margin-right: 8px;"></i>
+          RMS Master Report
+        </h3>
+
+        <div class="header-meta">
+          <div class="date-range-badge" id="dateRangeBadge">
+            <i class="ri-calendar-line"></i>
+            <span id="dateRangeText">Today</span>
+          </div>
+
+          <div class="action-buttons">
+           <button class="btn btn-success" onclick="exportExcel()" id="exportBtn" disabled>
+              <span class="export-spinner" id="exportSpinner"></span>
+              <i class="ri-file-excel-2-line" id="exportIcon"></i>
+              <span id="exportBtnText">Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="recordCount">
+        <i class="ri-database-2-line"></i>
+        <span id="totalRecords">0</span> Total Records
+      </div>
+    </div>
+
+    <div class="inner-page-body">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <i class="ri-filter-3-line"></i>
+        <h4>No Data to Display</h4>
+        <p>Apply filters using the filter panel above to view the report. Date defaults to today if no range is selected.</p>
+      </div>
+
+      <div class="table-scroll" id="tableContainer" style="display: none;">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2">Site Name</th>
+              <th rowspan="2">Site ID</th>
+              <th rowspan="2">Global ID</th>
+              <th rowspan="2">IMEI</th>
+              <th colspan="3">Mains</th>
+              <th colspan="3">DG</th>
+              <th rowspan="2">Battery Volt</th>
+              <th rowspan="2">Mains Duration</th>
+              <th rowspan="2">DG Duration</th>
+              <th rowspan="2">Battery Duration</th>
+              <th rowspan="2">Active Alarms Count</th>
+              <th rowspan="2">Active Alarms</th>
+              <th rowspan="2">Active Alarm Start Time</th>
+              <th rowspan="2">Last Alarm</th>
+              <th rowspan="2">Start Time</th>
+              <th rowspan="2">End Time</th>
+              <th rowspan="2">Start Volt</th>
+              <th rowspan="2">End Volt</th>
+              <th rowspan="2">Updated Time</th>
+              <th rowspan="2">Battery LVD Trip</th>
+              <th rowspan="2">Load LVD Trip</th>
+              <th rowspan="2">Battery Low Alarm</th>
+              <th rowspan="2">VRLA AH Setting</th>
+            </tr>
+            <tr>
+              <th>R</th><th>Y</th><th>B</th>
+              <th>R</th><th>Y</th><th>B</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="load-more-bar" id="loadMoreBar">
+      <div class="load-more-info">
+        Showing
+        <span class="shown-badge" id="shownCount">0</span>
+        of
+        <strong id="totalCount">0</strong>
+        records
+      </div>
+
+      <button class="btn-load-more" id="loadMoreBtn" onclick="loadMore()" disabled>
+        <span class="load-more-spinner"></span>
+        <i class="ri-refresh-line load-more-icon"></i>
+        Load More
+      </button>
+
+      <div class="load-more-progress">
+        <span class="progress-label" id="progressLabel">0 / 0 loaded</span>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let currentPage   = 1;
+let totalPages    = 1;
+let totalCount    = 0;
+let shownCount    = 0;
+let hasData       = false;
+let isLoadingMore = false;
+const PAGE_SIZE   = 50;
+
+// ─── DOM refs ────────────────────────────────────────────────────────────────
+const loadingOverlay  = document.getElementById("loadingOverlay");
+const reportBody      = document.getElementById("reportBody");
+const emptyState      = document.getElementById("emptyState");
+const tableContainer  = document.getElementById("tableContainer");
+const exportBtn       = document.getElementById("exportBtn");
+const recordCount     = document.getElementById("recordCount");
+const totalRecordsEl  = document.getElementById("totalRecords");
+const loadMoreBtn     = document.getElementById("loadMoreBtn");
+const shownCountEl    = document.getElementById("shownCount");
+const totalCountEl    = document.getElementById("totalCount");
+const progressLabel   = document.getElementById("progressLabel");
+const progressBarFill = document.getElementById("progressBarFill");
+const dateRangeBadge  = document.getElementById("dateRangeBadge");
+const dateRangeText   = document.getElementById("dateRangeText");
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function showLoader() { loadingOverlay.style.display = "flex"; }
+function hideLoader() { loadingOverlay.style.display = "none"; }
+
+function showEmptyState(message) {
+  emptyState.style.display     = "flex";
+  tableContainer.style.display = "none";
+  recordCount.style.display    = "none";
+  loadMoreBtn.disabled         = true;
+  if (message) emptyState.querySelector("p").textContent = message;
+}
+
+function showTable() {
+  emptyState.style.display     = "none";
+  tableContainer.style.display = "block";
+  recordCount.style.display    = "flex";
+}
+
+function todayISO() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function getFilters() {
+  // Merge URL params + persistentFilters (URL wins for current page navigation)
+  const urlParams = new URLSearchParams(window.location.search);
+  const stored = JSON.parse(localStorage.getItem("persistentFilters") || "{}");
+
+  const pick = (key) => {
+    const fromUrl = (urlParams.get(key) || "").trim();
+    if (fromUrl) return fromUrl;
+    return (stored[key] || "").toString().trim();
+  };
+
+  return {
+    site_name: pick("site_name"),
+    site_id:   pick("site_id"),
+    global_id: pick("global_id"),
+    imei:      pick("imei"),
+    // filter panel date range (also accept alternate names)
+    date_from: pick("date_from") || pick("start_date"),
+    date_to:   pick("date_to")   || pick("end_date"),
+  };
+}
+
+function hasRequiredFilters() {
+  const f = getFilters();
+  return !!(f.site_name || f.site_id || f.global_id || f.imei);
+}
+
+/**
+ * Date rules:
+ * 1) date_from + date_to  → use that range
+ * 2) only date_from       → from that day to today
+ * 3) only date_to         → that single day
+ * 4) nothing              → today (backend default; we still show badge as Today)
+ */
+function resolveDateParams() {
+  const f = getFilters();
+  const today = todayISO();
+
+  if (f.date_from && f.date_to) {
+    return { date_from: f.date_from, date_to: f.date_to, label: `${f.date_from} → ${f.date_to}` };
+  }
+  if (f.date_from && !f.date_to) {
+    return { date_from: f.date_from, date_to: today, label: `${f.date_from} → ${today}` };
+  }
+  if (!f.date_from && f.date_to) {
+    return { date_from: f.date_to, date_to: f.date_to, label: f.date_to };
+  }
+  // No range selected → default today (omit params so backend defaults, or send explicitly)
+  return { date_from: today, date_to: today, label: `Today (${today})`, isDefaultToday: true };
+}
+
+function updateDateRangeBadge(dateInfo, apiDateRange) {
+  // Prefer server-confirmed range if present
+  if (apiDateRange && apiDateRange.start && apiDateRange.end) {
+    if (apiDateRange.start === apiDateRange.end) {
+      dateRangeText.textContent = apiDateRange.start === todayISO()
+        ? `Today (${apiDateRange.start})`
+        : apiDateRange.start;
+    } else {
+      dateRangeText.textContent = `${apiDateRange.start} → ${apiDateRange.end}`;
+    }
+  } else if (dateInfo && dateInfo.label) {
+    dateRangeText.textContent = dateInfo.label;
+  } else {
+    dateRangeText.textContent = `Today (${todayISO()})`;
+  }
+  dateRangeBadge.style.display = "inline-flex";
+}
+
+function buildQueryString(page, forExport = false) {
+  const params = new URLSearchParams();
+  const filters = getFilters();
+  const dateInfo = resolveDateParams();
+
+  if (!forExport) {
+    params.append("page", page);
+    params.append("page_size", PAGE_SIZE);
+  } else {
+    params.append("export", "excel"); // backend accepts excel/csv → returns CSV
+  }
+
+  if (filters.site_name) params.append("site_name", filters.site_name);
+  if (filters.site_id)   params.append("site_id", filters.site_id);
+  if (filters.global_id) params.append("global_id", filters.global_id);
+  if (filters.imei)      params.append("imei", filters.imei);
+
+  params.append("date_from", dateInfo.date_from);
+  params.append("date_to", dateInfo.date_to);
+
+  return params.toString();
+}
+function updateProgress() {
+  const pct = totalCount > 0 ? Math.round((shownCount / totalCount) * 100) : 0;
+  progressBarFill.style.width = `${pct}%`;
+  progressLabel.textContent   = `${shownCount.toLocaleString()} / ${totalCount.toLocaleString()} loaded`;
+  shownCountEl.textContent    = shownCount.toLocaleString();
+  totalCountEl.textContent    = totalCount.toLocaleString();
+  totalRecordsEl.textContent  = totalCount.toLocaleString();
+
+  loadMoreBtn.disabled = shownCount >= totalCount || isLoadingMore;
+
+  if (shownCount >= totalCount && totalCount > 0) {
+    loadMoreBtn.innerHTML = `<i class="ri-check-line load-more-icon"></i> All Loaded`;
+    loadMoreBtn.style.background = "linear-gradient(135deg, #16a34a 0%, #15803d 100%)";
+  } else {
+    const remaining = Math.max(totalCount - shownCount, 0);
+    loadMoreBtn.innerHTML = `
+      <span class="load-more-spinner"></span>
+      <i class="ri-refresh-line load-more-icon"></i>
+      Load More (${remaining.toLocaleString()} left)
+    `;
+    loadMoreBtn.style.background = "";
+  }
+}
+
+// ─── Row builder ─────────────────────────────────────────────────────────────
+function buildRow(r) {
+  const tr = document.createElement("tr");
+  if (r.active_alarms_count > 0) tr.classList.add("alarm-active");
+
+  const activeAlarmStartTime = r.active_alarm_start_time
+    ? new Date(r.active_alarm_start_time).toLocaleString() : "-";
+  const alarmStart  = r.alarm_start  ? new Date(r.alarm_start).toLocaleString()  : "-";
+  const alarmEnd    = r.alarm_end    ? new Date(r.alarm_end).toLocaleString()    : "-";
+  const updatedTime = r.updated_time ? new Date(r.updated_time).toLocaleString() : "-";
+
+  tr.innerHTML = `
+    <td>${r.site_name  || "-"}</td>
+    <td>${r.site_id    || "-"}</td>
+    <td>${r.global_id  || "-"}</td>
+    <td>${r.imei       || "-"}</td>
+    <td>${r.mains_r    ?? "-"}</td>
+    <td>${r.mains_y    ?? "-"}</td>
+    <td>${r.mains_b    ?? "-"}</td>
+    <td>${r.dg_r       ?? "-"}</td>
+    <td>${r.dg_y       ?? "-"}</td>
+    <td>${r.dg_b       ?? "-"}</td>
+    <td>${r.bts_volt   ?? "-"}</td>
+    <td>${r.mains_duration  || "00:00:00"}</td>
+    <td>${r.dg_duration     || "00:00:00"}</td>
+    <td>${r.bts_duration    || "00:00:00"}</td>
+    <td>${r.active_alarms_count || "0"}</td>
+    <td>${r.active_alarms       || "-"}</td>
+    <td>${activeAlarmStartTime}</td>
+    <td>${r.last_alarm          || "-"}</td>
+    <td>${alarmStart}</td>
+    <td>${alarmEnd}</td>
+    <td>${r.start_volt  ?? "-"}</td>
+    <td>${r.end_volt    ?? "-"}</td>
+    <td>${updatedTime}</td>
+    <td>${r.battery_lvd_trip  ?? "-"}</td>
+    <td>${r.load_lvd_trip     ?? "-"}</td>
+    <td>${r.battery_low_alarm ?? "-"}</td>
+    <td>${r.vrla_ah_setting   ?? "-"}</td>
+  `;
+  return tr;
+}
+
+// ─── Initial load ────────────────────────────────────────────────────────────
+function loadData() {
+  if (!hasRequiredFilters()) {
+    showEmptyState("Please apply at least one filter (Site Name, Site ID, Global ID, or IMEI) using the filter panel above");
+    updateDateRangeBadge(resolveDateParams());
+    return;
+  }
+
+  currentPage = 1;
+  shownCount  = 0;
+  totalCount  = 0;
+  totalPages  = 1;
+  hasData     = false;
+  reportBody.innerHTML = "";
+  showLoader();
+  updateDateRangeBadge(resolveDateParams());
+
+  fetch(`/api/rms/master-report/?${buildQueryString(1)}`)
+    .then(r => r.json())
+    .then(d => {
+      hideLoader();
+
+      if (d.date_range) updateDateRangeBadge(null, d.date_range);
+
+      if (d.error || (d.message && !d.results)) {
+        showEmptyState(d.message || d.error);
+        exportBtn.disabled = true;
+        updateProgress();
+        return;
+      }
+
+      if (!d.results || d.results.length === 0) {
+        showEmptyState("No data found for the selected filters and date range");
+        exportBtn.disabled = true;
+        updateProgress();
+        return;
+      }
+
+      totalCount = d.count || d.results.length;
+      totalPages = d.total_pages || 1;
+      hasData = true;
+      exportBtn.disabled = false;
+
+      d.results.forEach(r => reportBody.appendChild(buildRow(r)));
+      shownCount = d.results.length;
+      currentPage = 1;
+
+      showTable();
+      updateProgress();
+    })
+    .catch(err => {
+      hideLoader();
+      console.error("Error:", err);
+      showEmptyState("Error loading data. Please try again.");
+      exportBtn.disabled = true;
+    });
+}
+
+// ─── Load More ───────────────────────────────────────────────────────────────
+function loadMore() {
+  if (isLoadingMore || shownCount >= totalCount) return;
+
+  isLoadingMore = true;
+  loadMoreBtn.classList.add("loading");
+  loadMoreBtn.disabled = true;
+
+  const nextPage = currentPage + 1;
+
+  fetch(`/api/rms/master-report/?${buildQueryString(nextPage)}`)
+    .then(r => r.json())
+    .then(d => {
+      if (d.results && d.results.length > 0) {
+        d.results.forEach(r => reportBody.appendChild(buildRow(r)));
+        shownCount += d.results.length;
+        currentPage = nextPage;
+      }
+      updateProgress();
+    })
+    .catch(err => console.error("Load more error:", err))
+    .finally(() => {
+      isLoadingMore = false;
+      loadMoreBtn.classList.remove("loading");
+      updateProgress();
+    });
+}
+
+// ─── Export ──────────────────────────────────────────────────────────────────
+let isExporting = false;
+
+function setExportLoading(isLoading) {
+  const btn = document.getElementById("exportBtn");
+  const text = document.getElementById("exportBtnText");
+  if (!btn) return;
+
+  isExporting = isLoading;
+
+  if (isLoading) {
+    btn.classList.add("exporting");
+    btn.disabled = true;
+    if (text) text.textContent = "Exporting...";
+  } else {
+    btn.classList.remove("exporting");
+    // only re-enable if there is data
+    btn.disabled = !hasData;
+    if (text) text.textContent = "Export";
+  }
+}
+
+function exportExcel() {
+  if (!hasData) {
+    alert("⚠️ No data to export");
+    return;
+  }
+  if (isExporting) return; // prevent double click
+
+  setExportLoading(true);
+
+  const url = `/api/rms/master-report/?${buildQueryString(1, true)}`;
+
+  fetch(url)
+    .then(async (response) => {
+      if (!response.ok) {
+        // try to read JSON error if API returned one
+        let msg = "Export failed. Please try again.";
+        try {
+          const errData = await response.clone().json();
+          msg = errData.message || errData.error || msg;
+        } catch (e) {}
+        throw new Error(msg);
+      }
+
+      const disposition = response.headers.get("Content-Disposition") || "";
+      let filename = "RMS_Master_Report.csv";
+      const match = disposition.match(/filename="?([^"]+)"?/i);
+      if (match && match[1]) filename = match[1];
+
+      return response.blob().then((blob) => ({ blob, filename }));
+    })
+    .then(({ blob, filename }) => {
+      const link = document.createElement("a");
+      const objectUrl = window.URL.createObjectURL(blob);
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(objectUrl);
+    })
+    .catch((err) => {
+      console.error("Export error:", err);
+      alert("⚠️ " + (err.message || "Export failed. Please try again."));
+    })
+    .finally(() => {
+      setExportLoading(false);
+    });
+}
+
+// ─── Events ──────────────────────────────────────────────────────────────────
+// Filter panel updates localStorage key `persistentFilters`
+window.addEventListener("storage", (e) => {
+  if (e.key === "persistentFilters") {
+    if (hasRequiredFilters()) loadData();
+    else showEmptyState("Please apply at least one filter (Site Name, Site ID, Global ID, or IMEI)");
+  }
+});
+
+// Same-tab filter apply: filters.html may dispatch a custom event
+window.addEventListener("filtersApplied", () => {
+  if (hasRequiredFilters()) loadData();
+  else showEmptyState("Please apply at least one filter (Site Name, Site ID, Global ID, or IMEI)");
+});
+
+// Also poll URL changes if filter panel navigates via query string
+window.addEventListener("popstate", () => {
+  if (hasRequiredFilters()) loadData();
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+  updateDateRangeBadge(resolveDateParams());
+  setTimeout(() => {
+    if (hasRequiredFilters()) loadData();
+    else showEmptyState("Please apply at least one filter (Site Name, Site ID, Global ID, or IMEI) using the filter panel above. Date defaults to today if no range is selected.");
+  }, 300);
+});
+</script>
+{% endblock %}

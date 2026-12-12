@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uptime Details - {{ state_name }}</title>
+    <style>
+        /* (keep all existing styles exactly as they are – unchanged) */
+        :root {
+            --background-light: #f0f4f8;
+            --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+            --card-light: #fff;
+            --card-dark: #141f34;
+            --card-text-light: #233344;
+            --card-text-dark: #d5d9e4;
+            --card-border-light: #e4e8ef;
+            --card-border-dark: #364665;
+            --box-shadow-light: 0 4px 12px rgba(22, 36, 59, 0.1);
+            --box-shadow-dark: 0 4px 12px rgba(10, 24, 48, 0.15);
+            --primary-color: #89C2D9;
+            --primary-hover: #61A5C2;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --info-color: #2196f3;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--background-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--card-text-light);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        body.dark-mode { background: var(--background-dark) !important; color: var(--card-text-dark); }
+
+        .header {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dark-mode .header { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+
+        .header h2 { color: var(--card-text-light); font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+        .dark-mode .header h2 { color: var(--card-text-dark); }
+
+        .date-filter-bar {
+            background: var(--card-light);
+            border: 1px solid var(--card-border-light);
+            border-radius: 12px;
+            padding: 18px 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--box-shadow-light);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .dark-mode .date-filter-bar {
+            background: var(--card-dark);
+            border-color: var(--card-border-dark);
+            box-shadow: var(--box-shadow-dark);
+        }
+
+        .date-filter-bar label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--card-text-light);
+        }
+
+        .dark-mode .date-filter-bar label { color: var(--card-text-dark); }
+
+        .date-filter-bar input[type="date"] {
+            padding: 8px 12px;
+            border: 1px solid var(--card-border-light);
+            border-radius: 8px;
+            font-size: 13px;
+            background: var(--card-light);
+            color: var(--card-text-light);
+            cursor: pointer;
+            transition: border 0.2s;
+        }
+
+        .date-filter-bar input[type="date"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .dark-mode .date-filter-bar input[type="date"] {
+            background: #1e2e4a;
+            border-color: var(--card-border-dark);
+            color: var(--card-text-dark);
+        }
+
+        .apply-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .apply-btn:hover { background: var(--primary-hover); }
+
+        .clear-btn {
+            background: transparent;
+            color: #888;
+            border: 1px solid #ccc;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .clear-btn:hover { border-color: var(--danger-color); color: var(--danger-color); }
+
+        .dark-mode .clear-btn { border-color: #555; color: #aaa; }
+
+        .active-range-badge {
+            background: rgba(137,194,217,0.15);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.3s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover { background: var(--primary-hover); }
+
+        .dark-mode-toggle {
+            background: #364665;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+        .dark-mode .dark-mode-toggle { background: var(--primary-color); color: var(--card-text-light); }
+        .dark-mode-toggle:hover { transform: translateY(-2px); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card-light);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover { transform: translateY(-3px); }
+        .dark-mode .stat-card { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+
+        .stat-value { font-size: 28px; font-weight: bold; margin-bottom: 5px; }
+
+        .stat-label { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+        .dark-mode .stat-label { color: #e5e5e5; }
+
+        .stat-met { color: var(--success-color); }
+        .stat-not-met { color: #01497C; }
+        .stat-avg { color: var(--primary-color); }
+
+        .table-container {
+            background: var(--card-light);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow-light);
+            border: 1px solid var(--card-border-light);
+            overflow: hidden;
+        }
+
+        .dark-mode .table-container { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+
+        .table-header { padding: 20px 25px; border-bottom: 1px solid var(--card-border-light); }
+        .dark-mode .table-header { border-bottom: 1px solid var(--card-border-dark); }
+
+        .table-header h3 { font-size: 18px; font-weight: 600; color: var(--card-text-light); }
+        .dark-mode .table-header h3 { color: var(--card-text-dark); }
+
+        .filters { display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
+
+        .filter-btn {
+            background: #A9D6E5;
+            color: var(--card-text-light);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover, .filter-btn.active { background: var(--primary-color); color: white; }
+
+        .table-scroll { max-height: 70vh; overflow-y: auto; overflow-x: auto; position: relative; }
+
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+
+        .data-table th,
+        .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--card-border-light); }
+
+        .dark-mode .data-table th,
+        .dark-mode .data-table td { border-bottom: 1px solid var(--card-border-dark); }
+
+        .data-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #A9D6E5;
+            font-weight: 600;
+            color: var(--card-text-light);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: inset 0 -1px 0 var(--card-border-light);
+        }
+
+        .dark-mode .data-table thead th { background: #364665; color: var(--card-text-dark); box-shadow: inset 0 -1px 0 var(--card-border-dark); }
+
+        .data-table tbody tr:hover { background: rgba(137, 194, 217, 0.1); }
+
+        .sla-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+            min-width: 70px;
+        }
+
+        .sla-met   { background: rgba(76,175,80,.15); color: var(--success-color); border: 1px solid rgba(76,175,80,.3); }
+        .sla-not-met { background: rgba(1,73,124,.15); color: #01497C; border: 1px solid rgba(1,73,124,.3); }
+
+        .uptime-value { font-weight: bold; font-size: 14px; }
+        .uptime-high   { color: var(--success-color); }
+        .uptime-medium { color: var(--primary-color); }
+        .uptime-low    { color: #01497C; }
+
+        .downtime-list { max-width: 400px; max-height: 200px; overflow-y: auto; font-size: 12px; line-height: 1.4; padding-right: 5px; }
+
+        .downtime-item {
+            padding: 12px;
+            background: rgba(137,194,217,.08);
+            border-radius: 8px;
+            border-left: 3px solid #61A5C2;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .downtime-item:hover { background: rgba(137,194,217,.12); transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,.05); }
+
+        .downtime-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+        .duration-badge { background: #01497C; color: white; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+
+        .cause-tag { background: #A9D6E5; color: #233344; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 500; border: 1px solid #89C2D9; }
+
+        .downtime-timeline { display: flex; align-items: center; gap: 8px; }
+        .timeline-content  { display: flex; align-items: center; gap: 6px; flex: 1; }
+        .timeline-start, .timeline-end { font-size: 11px; font-weight: 500; color: var(--card-text-light); }
+        .dark-mode .timeline-start, .dark-mode .timeline-end { color: var(--card-text-dark); }
+        .timeline-arrow { color: #888; font-size: 10px; }
+        .dark-mode .timeline-arrow { color: #aaa; }
+
+        .no-downtime-container { display: flex; align-items: center; gap: 8px; padding: 10px; background: rgba(76,175,80,.08); border-radius: 6px; border-left: 3px solid var(--success-color); }
+        .no-downtime-text { color: var(--success-color); font-size: 12px; font-weight: 500; }
+
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 15px; text-align: center; }
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+            .data-table { font-size: 12px; }
+            .data-table th, .data-table td { padding: 10px 8px; }
+            .downtime-list { max-width: 250px; }
+            .downtime-header { flex-direction: column; align-items: flex-start; gap: 5px; }
+            .date-filter-bar { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── Header ──────────────────────────────────────────── -->
+    <div class="header">
+        <div>
+            <h2>Uptime Details for {{ state_name }}</h2>
+            {% if start_date or end_date %}
+                <small style="color:#888; font-size:12px;">
+                    Showing data from
+                    <strong>{{ start_date|default:"—" }}</strong>
+                    to
+                    <strong>{{ end_date|default:"now" }}</strong>
+                </small>
+            {% endif %}
+            <div class="filters" style="margin-top:12px;">
+                <button class="filter-btn active" onclick="filterTable('all', this)">All Sites</button>
+                <button class="filter-btn" onclick="filterTable('met', this)">SLA Met</button>
+                <button class="filter-btn" onclick="filterTable('not-met', this)">SLA Not Met</button>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌓 Toggle Theme</button>
+            <a href="{% url 'dashboard' %}" class="back-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- ── Date Range Filter ────────────────────────────────── -->
+    <div class="date-filter-bar">
+        <label for="startDate">📅 From</label>
+        <input type="date" id="startDate" value="{{ start_date }}" max="{{ today_str }}" />
+
+        <label for="endDate">To</label>
+        <input type="date" id="endDate" value="{{ end_date }}" max="{{ today_str }}" />
+
+        <button class="apply-btn" onclick="applyDateFilter()">Apply Filter</button>
+
+        {% if start_date or end_date %}
+            <button class="clear-btn" onclick="clearDateFilter()">✕ Clear</button>
+            <span class="active-range-badge">
+                {{ start_date|default:"—" }} → {{ end_date|default:"now" }}
+            </span>
+        {% endif %}
+    </div>
+
+    <!-- ── Stats (will be filled by JS) ─────────────────────── -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-value stat-avg" id="totalSites">-</div>
+            <div class="stat-label">Total Sites</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value stat-met" id="sitesMet">-</div>
+            <div class="stat-label">SLA Met Sites</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value stat-not-met" id="sitesNotMet">-</div>
+            <div class="stat-label">SLA Not Met Sites</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value stat-avg" id="avgUptime">-</div>
+            <div class="stat-label">Average Uptime</div>
+        </div>
+    </div>
+
+    <!-- ── Table (body will be filled by JS) ────────────────── -->
+    <div class="table-container">
+        <div class="table-header">
+            <h3>Site Details</h3>
+        </div>
+        <div class="table-scroll">
+            <table class="data-table" id="uptimeTable">
+                <thead>
+                    <tr>
+                        <th>Site ID</th>
+                        <th>IMEI</th>
+                        <th>SLA Target (%)</th>
+                        <th>Uptime (%)</th>
+                        <th>SLA Status</th>
+                        <th>Downtime Periods with Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="uptimeTableBody">
+                    <tr><td colspan="6" style="text-align:center;">Loading data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // ---------- Dark mode ----------
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Restore dark mode on load
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // ---------- SLA row filter (client-side) ----------
+        function filterTable(filter, btn) {
+            const rows    = document.querySelectorAll('#uptimeTable tbody tr');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            rows.forEach(row => {
+                const sla = row.getAttribute('data-sla');
+                row.style.display = (filter === 'all' || sla === filter) ? '' : 'none';
+            });
+        }
+
+        // ---------- Date filter navigation (reloads page) ----------
+        function buildUrl(startDate, endDate) {
+            const params = new URLSearchParams(window.location.search);
+            if (startDate) params.set('start_date', startDate);
+            else params.delete('start_date');
+            if (endDate) params.set('end_date', endDate);
+            else params.delete('end_date');
+            return window.location.pathname + '?' + params.toString();
+        }
+
+        function applyDateFilter() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate   = document.getElementById('endDate').value;
+            if (startDate && endDate && startDate > endDate) {
+                alert('Start date cannot be after end date.');
+                return;
+            }
+            window.location.href = buildUrl(startDate, endDate);
+        }
+
+        function clearDateFilter() {
+            window.location.href = buildUrl('', '');
+        }
+
+        document.getElementById('startDate').addEventListener('keydown', e => { if (e.key === 'Enter') applyDateFilter(); });
+        document.getElementById('endDate').addEventListener('keydown', e => { if (e.key === 'Enter') applyDateFilter(); });
+
+        // ---------- Fetch data from API ----------
+        async function loadUptimeData() {
+            const apiUrl = `/api/home-uptime-detail/${window.location.search}`;
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+
+                // Update stats
+                document.getElementById('totalSites').textContent = data.total_sites;
+                document.getElementById('sitesMet').textContent = data.sites_met;
+                document.getElementById('sitesNotMet').textContent = data.sites_not_met;
+                document.getElementById('avgUptime').textContent = data.avg_uptime + '%';
+
+                // Build table rows
+                const tbody = document.getElementById('uptimeTableBody');
+                if (Object.keys(data.sites_data).length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No sites found.</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                for (const [siteId, site] of Object.entries(data.sites_data)) {
+                    const slaMetClass = site.sla_met ? 'sla-met' : 'sla-not-met';
+                    const slaMetText = site.sla_met ? 'Met' : 'Not Met';
+                    
+                    // Build downtime periods HTML
+                    let downtimeHtml = '';
+                    if (site.downtime_periods && site.downtime_periods.length > 0) {
+                        downtimeHtml = '<div class="downtime-list">';
+                        site.downtime_periods.forEach(period => {
+                            downtimeHtml += `
+                                <div class="downtime-item">
+                                    <div class="downtime-header">
+                                        <span class="duration-badge">${period.minutes} min</span>
+                                        <span class="cause-tag">${period.cause_name}</span>
+                                    </div>
+                                    <div class="downtime-timeline">
+                                        <div class="timeline-content">
+                                            <div class="timeline-start">${period.start}</div>
+                                            <div class="timeline-arrow">→</div>
+                                            <div class="timeline-end">${period.end}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        downtimeHtml += '</div>';
+                    } else {
+                        downtimeHtml = `
+                            <div class="no-downtime-container">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM8 15L3 10L4.41 8.59L8 12.17L15.59 4.58L17 6L8 15Z" fill="#4caf50"/>
+                                </svg>
+                                <span class="no-downtime-text">No downtime recorded</span>
+                            </div>
+                        `;
+                    }
+
+                    // Determine uptime class
+                    let uptimeClass = 'uptime-low';
+                    if (site.uptime_percent >= 99.5) uptimeClass = 'uptime-high';
+                    else if (site.uptime_percent >= 95) uptimeClass = 'uptime-medium';
+
+                    html += `
+                        <tr data-sla="${site.sla_met ? 'met' : 'not-met'}">
+                            <td><strong>${siteId}</strong></td>
+                            <td>${site.imei}</td>
+                            <td>${site.sla_target}</td>
+                            <td><span class="uptime-value ${uptimeClass}">${site.uptime_percent}%</span></td>
+                            <td><span class="sla-badge ${slaMetClass}">${slaMetText}</span></td>
+                            <td>${downtimeHtml}</td>
+                        </tr>
+                    `;
+                }
+                tbody.innerHTML = html;
+
+                // Re-apply current filter if any
+                const activeFilter = document.querySelector('.filter-btn.active');
+                if (activeFilter) {
+                    const filter = activeFilter.textContent.trim().toLowerCase().replace(' ', '-');
+                    if (filter === 'all') filterTable('all', activeFilter);
+                    else if (filter === 'slamet') filterTable('met', activeFilter);
+                    else if (filter === 'slanotmet') filterTable('not-met', activeFilter);
+                }
+            } catch (error) {
+                document.getElementById('uptimeTableBody').innerHTML = 
+                    `<tr><td colspan="6" style="color:red; text-align:center;">Error loading data: ${error.message}</td></tr>`;
+            }
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', loadUptimeData);
+    </script>
+</body>
+</html>

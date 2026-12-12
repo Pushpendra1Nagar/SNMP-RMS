@@ -1,0 +1,887 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+:root {
+  --background-light: #e8eff8;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --card-light: #ffffff;
+  --card-dark: #1e2b45;
+  --text-light: #233344;
+  --text-dark: #d5d9e4;
+  --border-light: #e4e8ef;
+  --border-dark: #364665;
+  --shadow-light: 0 2px 12px rgba(22, 36, 59, 0.15);
+  --shadow-dark: 0 2px 12px rgba(10, 24, 48, 0.4);
+  --accent-color: #4f8cff;
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  background: var(--background-light);
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text-light);
+  transition: background 0.4s, color 0.4s;
+}
+body.dark-mode {
+  background: var(--background-dark);
+  color: var(--text-dark);
+}
+.dcem-detail {
+  margin-left: 72px;
+  margin-top: 1px;
+  padding: 20px;
+  width: calc(100vw - 72px);
+  transition: margin-left 0.3s ease;
+  min-height: calc(100vh - 56px);
+}
+.sidebar:hover ~ .dcem-detail {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+.dark-mode .dcem-detail {
+    background: var(--background-dark);
+}
+.header {
+    margin-bottom: 24px;
+}
+.header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: #1e40af;
+    margin-bottom: 16px;
+}
+.dark-mode .header h1 {
+    color: #60a5fa;
+}
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+}
+.chart-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.dark-mode .chart-card {
+    background: #1e293b;
+}
+.chart-card h3 {
+    margin-bottom: 16px;
+    color: #374151;
+    font-size: 18px;
+    font-weight: 600;
+}
+.dark-mode .chart-card h3 {
+    color: #f3f4f6;
+}
+.chart-container {
+    height: 300px;
+    position: relative;
+}
+.data-table {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+.dark-mode .data-table {
+    background: #1e293b;
+}
+.table-header {
+    padding: 16px;
+    margin: 0;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+.dark-mode .table-header {
+    background: #111827;
+    border-color: #374151;
+    color: #f3f4f6;
+}
+.table-wrapper {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+.dark-mode th,
+.dark-mode td {
+    border-color: #374151;
+    color: #f3f4f6;
+}
+th {
+    background: #f9fafb;
+    font-weight: 600;
+    color: #374151;
+    white-space: nowrap;
+}
+.dark-mode th {
+    background: #111827;
+    color: #f3f4f6;
+}
+tbody tr:hover {
+    background: #f9fafb;
+}
+.dark-mode tbody tr:hover {
+    background: #374151;
+}
+.channel-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+    white-space: nowrap;
+}
+.dark-mode .channel-badge {
+    background: #1e3a8a;
+    color: #dbeafe;
+}
+.operator-name {
+    display: block;
+    font-size: 10px;
+    color: #6b7280;
+    margin-top: 2px;
+}
+.dark-mode .operator-name {
+    color: #9ca3af;
+}
+.no-data {
+    text-align: center;
+    padding: 40px;
+    color: #6b7280;
+}
+.dark-mode .no-data {
+    color: #9ca3af;
+}
+@media (max-width: 1200px) {
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 768px) {
+    .dcem-detail {
+        margin-left: 0;
+        width: 100%;
+        padding: 16px;
+    }
+    .filters {
+        flex-direction: column;
+    }
+}
+.debug-info {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+    color: #856404;
+}
+.dark-mode .debug-info {
+    background: #332701;
+    border-color: #665c00;
+    color: #ffd54f;
+}
+.debug-info h4 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+.debug-info pre {
+    background: rgba(0,0,0,0.05);
+    padding: 12px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-size: 12px;
+    margin: 8px 0;
+}
+.dark-mode .debug-info pre {
+    background: rgba(255,255,255,0.05);
+}
+.channel-indicator {
+    font-size: 9px;
+    color: #6b7280;
+    margin-left: 4px;
+    font-style: italic;
+}
+.dark-mode .channel-indicator {
+    color: #9ca3af;
+}
+.percentage-badge {
+    font-size: 10px;
+    background: #10b981;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+}
+.tenant-row td {
+    padding: 0 !important;
+    border-bottom: 1px solid #e5e7eb;
+}
+.dark-mode .tenant-row td {
+    border-color: #374151;
+}
+.tenant-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 16px;
+    background: #f8fafc;
+}
+.dark-mode .tenant-grid {
+    background: #1e293b;
+}
+.tenant-card {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+.dark-mode .tenant-card {
+    background: #1e293b;
+    border-color: #374151;
+}
+.tenant-card h4 {
+    margin-bottom: 8px;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+}
+.dark-mode .tenant-card h4 {
+    color: #f3f4f6;
+}
+.tenant-kwh {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e40af;
+    margin-bottom: 4px;
+}
+.dark-mode .tenant-kwh {
+    color: #60a5fa;
+}
+.tenant-percentage {
+    font-size: 12px;
+    color: #6b7280;
+}
+.dark-mode .tenant-percentage {
+    color: #9ca3af;
+}
+/* Action Button Styles */
+.action-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #3b82f6;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+}
+.action-btn:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+.action-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+}
+.dark-mode .action-btn {
+    background: #60a5fa;
+    color: #1e293b;
+}
+.dark-mode .action-btn:hover {
+    background: #3b82f6;
+    color: white;
+}
+@media (max-width: 768px) {
+    .tenant-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Loading spinner */
+#loading-overlay {
+    text-align: center;
+    padding: 60px 40px;
+    color: #6b7280;
+}
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #e5e7eb;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+#content-section { display: none; }
+#no-data-section  { display: none; }
+#error-section    { display: none; }
+</style>
+
+<div class="dcem-detail">
+    {% include "filters/filters.html" %}
+
+    <!-- Loading state -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <p>Loading DCEM data…</p>
+    </div>
+
+    <!-- Error state -->
+    <div id="error-section">
+        <div class="debug-info">
+            <h4>⚠️ Error Details:</h4>
+            <pre id="error-message-text"></pre>
+        </div>
+    </div>
+
+    <!-- Main content (hidden until API responds) -->
+    <div id="content-section">
+        <div class="header">
+            <h1>DCEM Detailed Channel Analysis</h1>
+            <p>Date Range: <span id="hdr-from"></span> to <span id="hdr-to"></span> |
+               Total Energy: <span id="hdr-energy"></span> kWh</p>
+        </div>
+
+        <!-- Debug / no-data notice shown inline when records == 0 -->
+        <div id="no-data-notice" class="debug-info" style="display:none;">
+
+            <p>No data found. This could be due to:</p>
+            <!--<ul>-->
+            <!--    <li>No DCEM data in the selected date range</li>-->
+            <!--    <li>IMEI numbers don't match between tables</li>-->
+            <!--    <li>No sites with ptye = 4 for your account</li>-->
+            <!--    <li>Database connection issues</li>-->
+            <!--</ul>-->
+            <p><strong>Try:</strong>
+                <button onclick="resetFilters()"
+                    style="padding:6px 12px;background:#007bff;color:white;border:none;border-radius:4px;cursor:pointer;">
+                    Reset Filters
+                </button>
+                or select a different date range
+            </p>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-grid" id="charts-section">
+            <div class="chart-card">
+                <h3>Average Power</h3>
+                <div class="chart-container">
+                    <canvas id="avgLoadDonutChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Average Current</h3>
+                <div class="chart-container">
+                    <canvas id="avgCurrBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="data-table">
+            <button id="export-btn" class="action-btn" style="margin:10px;" onclick="exportExcel()">
+                Export Excel
+            </button>
+            <h3 class="table-header" id="table-header-text">Detailed Channel Readings</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date Range</th>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>IMEI</th>
+                            <th>Total kWh</th>
+                            <th>Operator Consumption</th>
+                            <th>Average Current</th>
+                            <th>Average Power</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- No-data state -->
+    <div id="no-data-section">
+        <div class="no-data">
+            <h3>No DCEM data available</h3>
+            <p>Try adjusting your filters or select a different date range.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ─── Chart instances ──────────────────────────────────────────────────────────
+let avgLoadChart = null;
+let avgCurrChart = null;
+
+// ─── Theme helper ─────────────────────────────────────────────────────────────
+function getThemeColors() {
+    const isDark = document.body.classList.contains('dark-mode');
+    return {
+        textColor: isDark ? '#fff' : '#1e293b',
+        gridColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)'
+    };
+}
+
+// ─── Chart builders ───────────────────────────────────────────────────────────
+function createAvgLoadChart(avgLoadValue) {
+    const ctx = document.getElementById('avgLoadDonutChart');
+    if (!ctx) return;
+    if (avgLoadChart) avgLoadChart.destroy();
+    const colors = getThemeColors();
+
+    avgLoadChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Average Power'],
+            datasets: [{
+                data: [avgLoadValue],
+                backgroundColor: ['#89C2D9'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: colors.textColor } },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => 'Average Power: ' + ctx.parsed.toFixed(2) + ' KW'
+                    }
+                }
+            },
+            cutout: '70%'
+        },
+        plugins: [{
+            id: 'centerText',
+            afterDraw(chart) {
+                const ctx2 = chart.ctx;
+                ctx2.save();
+                const cx = chart.width / 2, cy = chart.height / 2;
+                ctx2.font = 'bold 32px Arial';
+                ctx2.fillStyle = colors.textColor;
+                ctx2.textAlign = 'center';
+                ctx2.textBaseline = 'middle';
+                ctx2.fillText(avgLoadValue.toFixed(2), cx, cy - 10);
+                ctx2.font = '14px Arial';
+                ctx2.fillText('KW', cx, cy + 15);
+                ctx2.restore();
+            }
+        }]
+    });
+}
+
+function createAvgCurrChart(avgCurrValue) {
+    const ctx = document.getElementById('avgCurrBarChart');
+    if (!ctx) return;
+    if (avgCurrChart) avgCurrChart.destroy();
+    const colors = getThemeColors();
+
+    avgCurrChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: [''],
+            datasets: [{
+                data: [avgCurrValue],
+                backgroundColor: '#61A5C2',
+                borderRadius: 12,
+                barThickness: 120
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: () => 'Average Current',
+                        label: ctx => ctx.parsed.y.toFixed(2) + ' A'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: colors.gridColor },
+                    ticks: {
+                        callback: v => v + ' A',
+                        color: colors.textColor
+                    }
+                },
+                x: { display: false }
+            }
+        },
+        plugins: [{
+            id: 'valueLabel',
+            afterDatasetsDraw(chart) {
+                const ctx2 = chart.ctx;
+                chart.data.datasets.forEach((dataset, i) => {
+                    chart.getDatasetMeta(i).data.forEach((bar, idx) => {
+                        const val = dataset.data[idx];
+                        const barTop    = bar.y;
+                        const barBottom = bar.base;
+                        const labelY    = barTop + (barBottom - barTop) * 0.15;
+                        ctx2.fillStyle = '#FFFFFF';
+                        ctx2.font = 'bold 24px Arial';
+                        ctx2.textAlign = 'center';
+                        ctx2.textBaseline = 'middle';
+                        ctx2.fillText(val.toFixed(2) + ' A', bar.x, labelY);
+                    });
+                });
+            }
+        }]
+    });
+}
+
+// ─── Build table row HTML ─────────────────────────────────────────────────────
+function buildRow(item) {
+    // Operator consumption cell
+    const opHtml = (item.operator_consumptions || []).map(op => {
+        const chStr  = (op.channels || []).join(', ');
+        const multiCh = (op.channels || []).length > 1
+            ? `<span class="channel-indicator">(Ch ${chStr})</span>`
+            : '';
+        return `
+            <span class="operator-badge"
+                  title="${op.operator} - Channels: ${chStr} - Tech: ${op.technology}">
+                ${op.operator}: ${op.kwh} kWh
+                <span class="percentage-badge">${op.percentage}%</span>
+                ${multiCh}
+            </span>`;
+    }).join('');
+
+    // Detail URL — keep same pattern as original template
+    const effectiveParams = getEffectiveParams();
+    const ctmids = effectiveParams.get('ctmids') || '';
+    const detailUrl = `/dcem/monthly-report/?imei=${item.imei}${ctmids ? '&ctmids=' + encodeURIComponent(ctmids) : ''}`;
+
+    return `
+    <tr>
+        <td>${item.date_range || ''}</td>
+        <td>${item.site_id || ''}</td>
+        <td>${item.site_name || ''}</td>
+        <td style="font-family:monospace;font-size:0.85em;">${item.imei || ''}</td>
+        <td><strong>${item.total_kwh} kWh</strong></td>
+        <td>${opHtml}</td>
+        <td><div class="readings-info">${item.total_avgCurr || 0} A</div></td>
+        <td>${item.site_avg_power || 0} KW</td>
+        <td>
+            <a href="${detailUrl}" class="action-btn">Detail</a>
+        </td>
+    </tr>`;
+}
+
+// ─── URL helpers ──────────────────────────────────────────────────────────────
+// ─── Effective params: URL query params, falling back to localStorage ─────────
+function getEffectiveParams() {
+    const params = new URLSearchParams(window.location.search);
+    if (Array.from(params.keys()).length > 0) {
+        return params;
+    }
+    try {
+        const saved = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+        Object.keys(saved).forEach(key => {
+            if (saved[key]) params.set(key, saved[key]);
+        });
+        // The client-name field is saved under 'client_ctmids' but the API
+        // and the form's hidden input both expect 'ctmids'.
+        if (saved.client_ctmids && !params.get('ctmids')) {
+            params.set('ctmids', saved.client_ctmids);
+        }
+    } catch (e) {
+        console.warn('Could not parse persistentFilters from localStorage:', e);
+    }
+    return params;
+}
+
+function buildApiUrl() {
+    // Pass all current page query-string params through to the API
+    const params = getEffectiveParams();
+    return `/api/dcem/analytics/?${params.toString()}`;
+}
+function buildExportUrl() {
+    const params = getEffectiveParams();
+    params.set('export', 'excel');
+    return `/api/dcem/analytics/?${params.toString()}`;
+}
+
+// ─── Excel export ─────────────────────────────────────────────────────────────
+function exportExcel() {
+    window.location.href = buildExportUrl();
+}
+
+// ─── Show / hide UI states ────────────────────────────────────────────────────
+function showLoading()  {
+    document.getElementById('loading-overlay').style.display = 'block';
+    document.getElementById('content-section').style.display = 'none';
+    document.getElementById('no-data-section').style.display = 'none';
+    document.getElementById('error-section').style.display   = 'none';
+}
+function showContent()  {
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('content-section').style.display = 'block';
+    document.getElementById('no-data-section').style.display = 'none';
+    document.getElementById('error-section').style.display   = 'none';
+}
+function showNoData()   {
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('content-section').style.display = 'none';
+    document.getElementById('no-data-section').style.display = 'block';
+    document.getElementById('error-section').style.display   = 'none';
+}
+function showError(msg) {
+    document.getElementById('loading-overlay').style.display  = 'none';
+    document.getElementById('content-section').style.display  = 'none';
+    document.getElementById('no-data-section').style.display  = 'none';
+    document.getElementById('error-section').style.display    = 'block';
+    document.getElementById('error-message-text').textContent = msg;
+}
+
+// ─── Main data fetch ──────────────────────────────────────────────────────────
+async function fetchData() {
+    showLoading();
+
+    try {
+        const res = await fetch(buildApiUrl(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            showError(err.error || `HTTP ${res.status}`);
+            return;
+        }
+
+        const json = await res.json();
+
+        // ── Destructure response (same data, new envelope) ────────────────
+        const meta         = json.meta         || {};
+        const detailedData = json.sites         || [];
+        const totalRecords = meta.total_records || 0;
+
+        // These map 1-to-1 with the old context variables:
+        const fromDate         = meta.from_date           || '';
+        const toDate           = meta.to_date             || '';
+        const totalEnergy      = meta.total_energy_kwh    || 0;
+        const totalAvgCurrAll  = meta.total_avg_current_a || 0;  // was total_avgCurr_all
+        const totalAvgPowerAll = meta.total_avg_power_kw  || 0;  // was total_avg_power_all
+        // meta.total_avg_load_kw  → was total_avgload_all (not displayed in template, kept in meta)
+
+        if (totalRecords === 0) {
+            showContent();
+            // Fill header even with 0 records
+            document.getElementById('hdr-from').textContent   = fromDate;
+            document.getElementById('hdr-to').textContent     = toDate;
+            document.getElementById('hdr-energy').textContent = totalEnergy;
+            document.getElementById('no-data-notice').style.display = 'block';
+            document.getElementById('charts-section').style.display = 'none';
+            document.getElementById('data-tbody').innerHTML          = '';
+            document.getElementById('table-header-text').textContent = `Detailed Channel Readings (0 records)`;
+            return;
+        }
+
+        // ── Populate header ───────────────────────────────────────────────
+        document.getElementById('hdr-from').textContent   = fromDate;
+        document.getElementById('hdr-to').textContent     = toDate;
+        document.getElementById('hdr-energy').textContent = totalEnergy;
+        document.getElementById('table-header-text').textContent =
+            `Detailed Channel Readings (${totalRecords} records)`;
+        document.getElementById('no-data-notice').style.display = 'none';
+        document.getElementById('charts-section').style.display = '';
+
+        // ── Populate table ────────────────────────────────────────────────
+        document.getElementById('data-tbody').innerHTML =
+            detailedData.map(buildRow).join('');
+
+        // ── Draw charts (same values as before) ───────────────────────────
+        createAvgLoadChart(parseFloat(totalAvgPowerAll) || 0);
+        createAvgCurrChart(parseFloat(totalAvgCurrAll)  || 0);
+
+        showContent();
+
+    } catch (err) {
+        showError(err.message || 'Unknown error occurred.');
+    }
+}
+
+// ─── Theme change: redraw charts ──────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function () {
+    const themeToggle = document.querySelector('.dark-mode-toggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+            setTimeout(() => {
+                // Re-read the stored values from the existing chart data so we
+                // don't need to re-fetch; just recreate with new colours.
+                const loadVal = avgLoadChart
+                    ? avgLoadChart.data.datasets[0].data[0] : 0;
+                const currVal = avgCurrChart
+                    ? avgCurrChart.data.datasets[0].data[0] : 0;
+                createAvgLoadChart(loadVal);
+                createAvgCurrChart(currVal);
+            }, 100);
+        });
+    }
+});
+
+// MutationObserver fallback for theme detection
+const _themeObserver = new MutationObserver(mutations => {
+    mutations.forEach(m => {
+        if (m.type === 'attributes' && m.attributeName === 'class') {
+            setTimeout(() => {
+                const loadVal = avgLoadChart
+                    ? avgLoadChart.data.datasets[0].data[0] : 0;
+                const currVal = avgCurrChart
+                    ? avgCurrChart.data.datasets[0].data[0] : 0;
+                createAvgLoadChart(loadVal);
+                createAvgCurrChart(currVal);
+            }, 100);
+        }
+    });
+});
+_themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+// ─── Filter-change event (same as original) ───────────────────────────────────
+document.addEventListener('filtersChanged', function () {
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    const params = new URLSearchParams();
+    Object.keys(savedFilters).forEach(key => {
+        if (savedFilters[key]) params.append(key, savedFilters[key]);
+    });
+    window.location.href = `${window.location.pathname}?${params}`;
+});
+
+// ─── Reset filters (same as original) ────────────────────────────────────────
+function resetFilters() {
+    localStorage.removeItem('persistentFilters');
+    const today    = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    const df = document.getElementById('filter-date-from');
+    const dt = document.getElementById('filter-date-to');
+    const ct = document.getElementById('filter-client-name');   // the visible select
+    const ctHidden = document.getElementById('client-ctmids-hidden'); // the actual submitted field
+    if (df) df.value = firstDay.toISOString().split('T')[0];
+    if (dt) dt.value = today.toISOString().split('T')[0];
+    if (ct) ct.value = '';
+    if (ctHidden) ctHidden.value = '';
+    const form = document.querySelector('form');
+    if (form) form.submit();
+}
+
+// ─── Restore / default filters on load (FIXED) ────────────────────────────────
+// Previously this block only ever wrote "first-of-month → today" defaults into
+// the date inputs whenever the URL had no query params, completely ignoring
+// any filters (dates, client) that had already been saved to
+// localStorage.persistentFilters. That meant saved filters were never actually
+// restored into the UI/form — they were silently overwritten every time you
+// landed on the page without a query string. Now we restore from localStorage
+// first, and only fall back to computed defaults for whatever wasn't saved.
+document.addEventListener('DOMContentLoaded', function () {
+    const df       = document.getElementById('filter-date-from');
+    const dt       = document.getElementById('filter-date-to');
+    const ct       = document.getElementById('filter-client-name');
+    const ctHidden = document.getElementById('client-ctmids-hidden');
+
+    const urlParams     = new URLSearchParams(window.location.search);
+    const urlHasFilters = Array.from(urlParams.keys()).length > 0;
+
+    // If the URL already carries filters, those are the source of truth —
+    // whatever rendered the inputs server-side (or filters.html) should have
+    // already applied them, so there's nothing to restore here.
+    if (urlHasFilters) {
+        return;
+    }
+
+    // No filters in the URL: try to restore previously saved ones.
+    let saved = {};
+    try {
+        saved = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    } catch (e) {
+        console.warn('Could not parse persistentFilters from localStorage:', e);
+        saved = {};
+    }
+
+    const hadSavedFilters = Object.keys(saved).length > 0;
+
+    if (df && saved.date_from) df.value = saved.date_from;
+    if (dt && saved.date_to)   dt.value = saved.date_to;
+    if (ct && saved.client_ctmids) {
+        ct.value = saved.client_ctmids;
+    }
+    if (ctHidden && saved.client_ctmids) {
+        ctHidden.value = saved.client_ctmids;
+    }
+
+    // Fill in sane defaults only for whatever wasn't restored from storage.
+    if (df && !df.value) {
+        const today    = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        df.value = firstDay.toISOString().split('T')[0];
+    }
+    if (dt && !dt.value) {
+        dt.value = new Date().toISOString().split('T')[0];
+    }
+
+    if (df && dt) {
+        const filters = {
+            ...saved,
+            date_from: df.value,
+            date_to:   dt.value,
+        };
+        if (ct && ct.value) filters.client_ctmids = ct.value;
+
+        localStorage.setItem('persistentFilters', JSON.stringify(filters));
+
+        // Push the restored (or defaulted) state into the URL via a form
+        // submit so fetchData()/getEffectiveParams() and the rest of the
+        // page behave exactly as if the user had picked these filters
+        // themselves. This preserves the original "auto-submit on first
+        // load" behaviour, but now it reflects saved filters instead of
+        // always resetting to the current month.
+        const form = document.querySelector('form');
+        if (form) form.submit();
+    }
+});
+
+// ─── Bust bfcache on back/forward navigation (scoped to this page only) ───────
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+fetchData();
+</script>
+{% endblock %}

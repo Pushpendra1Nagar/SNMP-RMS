@@ -1,0 +1,493 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --secondary-color: #3498db;
+    --secondary-color-dark: #5dade2;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--background-light); margin:20px; font-family: Arial, sans-serif; color: #333; }
+  body.dark-mode { background: var(--background-dark) !important; }
+  .main-content {
+    margin-left: 72px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+  }
+  .dark-mode .main-content { background: var(--background-dark); }
+  .sidebar:hover ~ .main-content { margin-left: 250px; width: calc(100vw - 250px); }
+  .alarm-container { max-width: 1400px; margin: 0 auto; }
+  .header {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+  }
+  .dark-mode .header { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 15px; }
+  .header-title-section { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .header h2 { color: var(--card-text-light); font-size: 24px; font-weight: 600; margin: 0; }
+  .dark-mode .header h2 { color: var(--card-text-dark); }
+  .live-indicator { display: inline-flex; align-items: center; font-size: 0.75rem; color: #28a745; font-weight: 500; background: rgba(40, 167, 69, 0.1); border-radius: 12px; gap: 5px; padding: 4px 10px; }
+  .live-dot { width: 8px; height: 8px; background: #28a745; border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+  @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+  .connection-status { font-size: 0.75rem; padding: 4px 10px; border-radius: 12px; font-weight: 500; }
+  .status-connected { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+  .status-disconnected { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+  .last-updated { font-size: 0.8rem; color: #666; margin-bottom: 15px; }
+  .dark-mode .last-updated { color: #999; }
+  .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+  .filter-btn { background: #A9D6E5; color: var(--card-text-light); border: none; padding: 8px 16px; border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.3s; font-weight: 500; }
+  .filter-btn:hover, .filter-btn.active { background: #89C2D9; color: white; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; }
+  .stat-card { background: var(--card-light); border-radius: 12px; padding: 20px; box-shadow: var(--box-shadow-light); border: 1px solid var(--card-border-light); text-align: center; cursor: pointer; transition: all 0.3s ease; }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(22, 36, 59, 0.3); }
+  .dark-mode .stat-card { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+  .stat-card.active { background: rgba(137, 194, 217, 0.2); border-color: #89C2D9; }
+  .stat-value { font-size: 28px; font-weight: bold; margin-bottom: 5px; transition: all 0.3s ease; }
+  .stat-value.updated { transform: scale(1.1); color: #007bff; }
+  .stat-label { font-size: 12px; color: #666; }
+  .dark-mode .stat-label { color: #e5e5e5; }
+  .stat-total { color: #5e7bfd; }
+  .stat-open { color: #ed4040; }
+  .stat-closed { color: #28a745; }
+
+  .table-container { background: var(--card-light); border-radius: 12px; box-shadow: var(--box-shadow-light); border: 1px solid var(--card-border-light); overflow: hidden; }
+  .dark-mode .table-container { background: var(--card-dark); box-shadow: var(--box-shadow-dark); border: 1px solid var(--card-border-dark); }
+  .table-header { padding: 20px 25px; border-bottom: 1px solid var(--card-border-light); display: flex; justify-content: space-between; align-items: center; }
+  .dark-mode .table-header { border-bottom: 1px solid var(--card-border-dark); }
+  .table-header h3 { font-size: 18px; font-weight: 600; color: var(--card-text-light); }
+  .dark-mode .table-header h3 { color: var(--card-text-dark); }
+
+  .source-badge { font-size: 11px; padding: 3px 10px; border-radius: 10px; font-weight: 600; margin-left: 8px; }
+  .source-snmp { background: rgba(249, 161, 32, 0.15); color: #f9a120; }
+
+  .table-scroll { max-height: 65vh; overflow-y: auto; overflow-x: auto; position: relative; }
+  .data-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--card-border-light); }
+  .dark-mode .data-table th, .dark-mode .data-table td { border-bottom: 1px solid var(--card-border-dark); }
+  .data-table thead th { position: sticky; top: 0; z-index: 50; background: #A9D6E5; font-weight: 600; color: var(--card-text-light); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: inset 0 -1px 0 var(--card-border-light); }
+  .dark-mode .data-table thead th { background: #364665; color: var(--card-text-dark); box-shadow: inset 0 -1px 0 var(--card-border-dark); }
+  .data-table tbody tr:hover { background: rgba(137, 194, 217, 0.1); }
+  .new-alarm { animation: highlightNew 3s ease-out; }
+  @keyframes highlightNew { 0% { background-color: rgba(0, 123, 255, 0.3); } 100% { background-color: transparent; } }
+
+  .status-badge { padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+  .badge-danger { background: rgba(237, 64, 64, 0.1); color: #ed4040; }
+  .badge-success { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+
+  .active-time { font-size: 12px; color: #666; font-weight: 500; }
+  .dark-mode .active-time { color: #999; }
+
+  .site-status-badge { padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; display: inline-block; }
+  .status-soeb { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+  .status-sodg { background: rgba(255, 193, 7, 0.1); color: #ffc107; }
+  .status-sobt { background: rgba(220, 53, 69, 0.1); color: #dc3545; }
+  .status-slreb { background: rgba(23, 162, 184, 0.12); color: #17a2b8; }
+  .status-slrbt { background: rgba(111, 66, 193, 0.12); color: #6f42c1; }
+  .status-slrdg { background: rgba(253, 126, 20, 0.12); color: #fd7e14; }
+  
+  .make-badge { padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; display: inline-block; }
+  .make-dg    { background: rgba(255, 193, 7, 0.15);  color: #d39e00; }
+  .make-smps  { background: rgba(52, 152, 219, 0.12); color: #3498db; }
+
+  .export-btn { background: #5B9BD5; color: white !important; border: none; padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: 0 2px 4px rgba(91,155,213,0.2); }
+  .export-btn:hover { background: #4A8BBE; transform: translateY(-1px); }
+  .export-btn svg { width: 18px; height: 18px; }
+  .export-dropdown { position: relative; display: inline-block; }
+  .export-dropdown-content { display: none; position: absolute; background-color: white; min-width: 200px; box-shadow: 0px 8px 20px rgba(0,0,0,0.15); border-radius: 8px; z-index: 1000; top: calc(100% + 8px); right: 0; overflow: hidden; border: 1px solid #e4e8ef; }
+  .dark-mode .export-dropdown-content { background-color: #1e2936; border: 1px solid #364665; }
+  .export-dropdown-content a { color: #233344; padding: 12px 16px; text-decoration: none; display: flex; align-items: center; gap: 10px; transition: background-color 0.2s; font-size: 0.9rem; border-bottom: 1px solid #f0f0f0; cursor: pointer; }
+  .export-dropdown-content a:last-child { border-bottom: none; }
+  .dark-mode .export-dropdown-content a { color: #d5d9e4; border-bottom: 1px solid #2a3a4e; }
+  .export-dropdown-content a:hover { background-color: #e8f4f8; color: #5B9BD5; }
+  .dark-mode .export-dropdown-content a:hover { background-color: #2a3a4e; color: #89C2D9; }
+  .export-dropdown.active .export-dropdown-content { display: block; }
+  .export-icon { width: 16px; height: 16px; stroke: currentColor; flex-shrink: 0; }
+
+  .btn-history { background: #61A5C2; color: white !important; border: none; padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .btn-history:hover { background: #4A8BBE; transform: translateY(-1px); }
+  .btn-history svg { width: 18px; height: 18px; }
+  .back-btn { background: var(--secondary-color); color: white !important; border: none; padding: 10px 20px; border-radius: 8px; font-size: 1rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .back-btn:hover { background: #2980b9; transform: translateY(-2px); }
+
+  @media (max-width: 768px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .header-actions { width: 100%; justify-content: flex-start; }
+    .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .data-table { font-size: 12px; }
+    .data-table th, .data-table td { padding: 10px 8px; }
+  }
+</style>
+
+<div class="main-content">
+<div class="alarm-container">
+  {% include "filters/filters.html" %}
+  <div class="header">
+    <div class="header-top">
+      <div class="header-title-section">
+        <h2>Live Alarm Dashboard</h2>
+        <span class="live-indicator"><div class="live-dot"></div>LIVE</span>
+        <span class="connection-status status-connected" id="connectionStatus">Connected</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn-history" onclick="goToHistoricalAlarms()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Historical Alarms
+        </button>
+        <div class="export-dropdown" id="exportDropdown">
+          <button class="export-btn" onclick="toggleExportDropdown()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Export Alarms
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="export-dropdown-content" id="exportDropdownContent">
+            <a onclick="exportAlarms(); return false;">
+              <svg class="export-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+              Export SNMP Alarms
+            </a>
+          </div>
+        </div>
+        <button onclick="goBack()" class="back-btn">← Back to Dashboard</button>
+      </div>
+    </div>
+
+    <div class="last-updated" id="lastUpdated">Last updated: Loading...</div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-status="all">All Alarms</button>
+      <button class="filter-btn" data-status="Open">Active Alarms</button>
+      <button class="filter-btn" data-status="Closed">Closed Today</button>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card" data-status="all">
+      <div class="stat-value stat-total" id="totalAlarmsCount">0</div>
+      <div class="stat-label">Total Alarms</div>
+    </div>
+    <div class="stat-card" data-status="Open">
+      <div class="stat-value stat-open" id="openAlarmsCount">0</div>
+      <div class="stat-label">Active Alarms</div>
+    </div>
+    <div class="stat-card" data-status="Closed">
+      <div class="stat-value stat-closed" id="closedAlarmsCount">0</div>
+      <div class="stat-label">Closed Today</div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header">
+      <h3>Alarm Details <span class="source-badge source-snmp">SNMP</span></h3>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table" id="alarmsTable">
+        <thead>
+          <tr>
+            <th>Global ID</th>
+            <th>Site Name</th>
+            <th>Active Alarms</th>
+            <th>Status</th>
+            <th>Make</th>
+            <th>Site Status</th>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Start Volt</th>
+            <th>End Volt</th>
+          </tr>
+        </thead>
+        <tbody id="alarmsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+
+function goBack() {
+  if (window.history.length > 1) window.history.back();
+  else window.location.href = '/site-running-status-dashboard/';
+}
+
+function goToHistoricalAlarms() {
+  window.open('/historical-alarms/', '_blank');
+}
+
+document.body.classList.add('no-sidebar');
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+
+  // ---- DOM refs ----
+  const filterBtns      = document.querySelectorAll(".filter-btn");
+  const statCards       = document.querySelectorAll(".stat-card");
+  const tableBody       = document.getElementById("alarmsTableBody");
+  const totalCountElem  = document.getElementById("totalAlarmsCount");
+  const openCountElem   = document.getElementById("openAlarmsCount");
+  const closedCountElem = document.getElementById("closedAlarmsCount");
+  const lastUpdatedElem = document.getElementById("lastUpdated");
+  const connStatusElem  = document.getElementById("connectionStatus");
+
+  // ---- State ----
+  let allAlarmData  = [];
+  let currentFilter = "all";
+  let previousCount = 0;
+  let updateInterval;
+
+  // ---- Helpers ----
+  function formatTimestamp(ts) {
+    if (!ts) return 'N/A';
+    const d = new Date(ts);
+    return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatVolt(v) {
+    if (v === undefined || v === null || v === '') return 'N/A';
+    return parseFloat(v).toFixed(2) + 'V';
+  }
+
+  function alarmStatus(alarm) {
+    return alarm.status === 'ACTIVE' ? 'Open' : 'Closed';
+  }
+
+  function getAlarmLabel(alarm) {
+    if (alarm.alarm_name === 'blvd') return 'B LVD Cut';
+    if (alarm.alarm_name === 'lvd')  return 'LVD Cut';
+    return alarm.alarm_name || 'N/A';
+  }
+  
+  function getMake(alarm) {
+  // Prefer backend value if present
+  if (alarm.make) return alarm.make;
+
+  const t = (alarm.table_name || '').trim().toLowerCase();
+  if (!t) return 'N/A';
+  return t === 'ranext_modbus_data' ? 'Modbus (DG)' : 'SMPS';
+}
+
+  // ---- Filtering ----
+  function filteredData() {
+    return allAlarmData.filter(alarm => {
+      const st = alarmStatus(alarm);
+      if (currentFilter === 'Open'   && st !== 'Open')   return false;
+      if (currentFilter === 'Closed' && st !== 'Closed') return false;
+      return true;
+    });
+  }
+
+  // ---- KPI ----
+  function updateKpiCounts(animate) {
+    const total  = allAlarmData.length;
+    const open   = allAlarmData.filter(a => alarmStatus(a) === 'Open').length;
+    const closed = allAlarmData.filter(a => alarmStatus(a) === 'Closed').length;
+
+    if (animate && total !== previousCount) {
+      [totalCountElem, openCountElem].forEach(el => {
+        el.classList.add('updated');
+        setTimeout(() => el.classList.remove('updated'), 600);
+      });
+    }
+    totalCountElem.textContent  = total;
+    openCountElem.textContent   = open;
+    closedCountElem.textContent = closed;
+    previousCount = total;
+  }
+
+  // ---- Render table ----
+  function renderTable() {
+    tableBody.innerHTML = '';
+    const data = filteredData();
+
+    if (!data.length) {
+      tableBody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:#999;">No alarms found</td></tr>`;
+      return;
+    }
+
+    data.forEach(alarm => {
+      const st        = alarmStatus(alarm);
+      const statusCls = st === 'Open' ? 'badge-danger' : 'badge-success';
+      const statusLbl = st === 'Open' ? 'ACTIVE' : 'CLOSED';
+
+      const make = getMake(alarm);
+        let makeCls = 'make-badge';
+        if (make === 'Modbus (DG)') makeCls += ' make-dg';
+        else if (make === 'SMPS')   makeCls += ' make-smps';
+        
+        const siteRunStatus = (alarm.site_running_status || 'N/A').toUpperCase();
+        const siteStCls = 'site-status-badge' +
+          (siteRunStatus !== 'N/A' ? ' status-' + siteRunStatus.toLowerCase() : '');
+  
+      const startTime = formatTimestamp(alarm.start_time || alarm.created_dt || alarm.create_dt);
+      const endTime   = alarm.end_time ? formatTimestamp(alarm.end_time) : '<span style="color:#999;">—</span>';
+      const startVolt = formatVolt(alarm.start_volt !== undefined ? alarm.start_volt : alarm.volt);
+      const endVolt   = formatVolt(alarm.end_volt);
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><strong>${alarm.global_id || alarm.site_id || 'N/A'}</strong></td>
+        <td>${alarm.site_name || 'N/A'}</td>
+        <td>${getAlarmLabel(alarm)}</td>
+        <td><span class="status-badge ${statusCls}">${statusLbl}</span></td>
+        <td><span class="${makeCls}">${make}</span></td>
+        <td><span class="${siteStCls}">${siteRunStatus}</span></td>
+        <td>${startTime}</td>
+        <td>${endTime}</td>
+        <td>${startVolt}</td>
+        <td>${endVolt}</td>
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+
+  // ---- Fetch (SNMP only) ----
+  // ---- Fetch (SNMP only) ----
+  async function fetchAlarms() {
+    const savedFilters = JSON.parse(localStorage.getItem('persistentFilters')) || {};
+    const queryParams  = new URLSearchParams();
+    Object.keys(savedFilters).forEach(k => {
+      if (savedFilters[k] && k !== 'alarm_t') {
+        const paramKey = k === 'client_ctmids' ? 'ctmids' : k;
+        queryParams.append(paramKey, savedFilters[k]);
+      }
+    });
+    const qs = queryParams.toString();
+
+    try {
+      const response = await fetch(qs ? `/api/live-alarms-snmp/?${qs}` : '/api/live-alarms-snmp/');
+
+      if (!response.ok) throw new Error('Network response not ok');
+
+      const data = await response.json();
+
+      let list = Array.isArray(data.data) ? data.data
+               : Array.isArray(data)      ? data
+               : [];
+
+      // Deduplicate by key
+      const seen = new Map();
+      list.forEach(alarm => {
+        const key = (alarm.id || alarm.alarm_id || alarm.event_id || '') + '-'
+                  + (alarm.site_id || '') + '-'
+                  + (alarm.alarm_name || alarm.alarm_field || '');
+        if (!seen.has(key)) seen.set(key, alarm);
+      });
+
+      // Sort newest first
+      allAlarmData = Array.from(seen.values()).sort((a, b) => {
+        const tA = new Date(a.start_time || a.created_dt || a.create_dt || 0).getTime();
+        const tB = new Date(b.start_time || b.created_dt || b.create_dt || 0).getTime();
+        return tB - tA;
+      });
+
+      updateKpiCounts(true);
+      renderTable();
+      lastUpdatedElem.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+      connStatusElem.textContent  = 'Connected';
+      connStatusElem.className    = 'connection-status status-connected';
+
+    } catch (err) {
+      console.error('fetchAlarms error:', err);
+      connStatusElem.textContent = 'Disconnected';
+      connStatusElem.className   = 'connection-status status-disconnected';
+      if (!allAlarmData.length) {
+        tableBody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:#dc3545;">Error loading alarms. Please refresh.</td></tr>`;
+      }
+    }
+  }
+
+  // ---- Event listeners ----
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentFilter = btn.dataset.status;
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      statCards.forEach(c => { c.classList.toggle('active', c.dataset.status === currentFilter); });
+      renderTable();
+    });
+  });
+
+  statCards.forEach(card => {
+    card.addEventListener('click', () => {
+      if (card.dataset.status) {
+        currentFilter = card.dataset.status;
+        statCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        filterBtns.forEach(b => { b.classList.toggle('active', b.dataset.status === currentFilter); });
+        renderTable();
+      }
+    });
+  });
+
+  if (window.GlobalFilterManager) {
+    window.GlobalFilterManager.addFilterListener(fetchAlarms);
+  }
+
+  fetchAlarms();
+  updateInterval = setInterval(fetchAlarms, 30000);
+  window.addEventListener('beforeunload', () => clearInterval(updateInterval));
+});
+
+// ---- Export dropdown ----
+function toggleExportDropdown() {
+  document.getElementById('exportDropdown').classList.toggle('active');
+}
+
+document.addEventListener('click', function (e) {
+  const dd = document.getElementById('exportDropdown');
+  if (!dd.contains(e.target)) dd.classList.remove('active');
+});
+
+// ---- Export ----
+function extractText(cell) {
+  const badge = cell.querySelector('.status-badge,.site-status-badge,.make-badge,.source-badge');
+  if (badge) return badge.textContent.trim();
+  const em = cell.querySelector('em');
+  if (em) return '';
+  return cell.textContent.trim();
+}
+
+function exportAlarms() {
+  document.getElementById('exportDropdown').classList.remove('active');
+  const rows = document.querySelectorAll('#alarmsTable tbody tr');
+  if (!rows.length || (rows.length === 1 && rows[0].cells.length === 1)) {
+    alert('No data to export'); return;
+  }
+
+  const headers = ['Global ID', 'Site Name', 'Active Alarms', 'Status', 'Make', 'Site Status', 'Start Time', 'End Time', 'Start Volt', 'End Volt'];
+  const exportData = [headers];
+
+  rows.forEach(row => {
+    if (row.cells.length < 10) return;
+    exportData.push(Array.from(row.cells).map(extractText));
+  });
+
+  if (exportData.length <= 1) { alert('No data to export'); return; }
+
+  const wb  = XLSX.utils.book_new();
+  const ws  = XLSX.utils.aoa_to_sheet(exportData);
+  ws['!cols'] = headers.map(() => ({ wch: 20 }));
+  XLSX.utils.book_append_sheet(wb, ws, 'SNMP Alarms');
+
+  const ts = new Date().toISOString().split('T')[0];
+  XLSX.writeFile(wb, `Live_Alarms_SNMP_${ts}.xlsx`);
+}
+</script>
+
+</div>
+{% endblock %}

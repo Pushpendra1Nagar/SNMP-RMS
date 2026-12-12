@@ -1,0 +1,2290 @@
+{% extends "base.html" %}
+{% block body %}
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+:root {
+  --background-light: #f8f9fa;
+  --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+  --primary-color-light: #2c3e50;
+  --primary-color-dark: #e8edf5;
+  --secondary-color: #3498db;
+  --secondary-color-dark: #5dade2;
+  --success-color: #27ae60;
+  --warning-color: #f39c12;
+  --danger-color: #e74c3c;
+  --info-color: #17a2b8;
+  --card-light: #ffffff;
+  --card-dark: #1a2332;
+  --card-shadow-light: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+  --card-shadow-dark: 0 4px 6px rgba(10, 24, 48, 0.5), 0 1px 3px rgba(10, 24, 48, 0.3);
+  --text-primary-light: #2c3e50;
+  --text-primary-dark: #e8edf5;
+  --text-secondary-light: #7f8c8d;
+  --text-secondary-dark: #9da8b8;
+  --text-muted-light: #95a5a6;
+  --text-muted-dark: #7a8699;
+  --border-light: #e9ecef;
+  --border-dark: #2d3e56;
+  --hover-bg-light: #f8f9fa;
+  --hover-bg-dark: #232f42;
+  --input-bg-light: #fff;
+  --input-bg-dark: #1f2937;
+  --input-border-light: #ddd;
+  --input-border-dark: #3d4d65;
+  --table-header-light: #3498db;
+  --table-header-dark: #2874a6;
+  --highlight-bg-light: #e3f2fd;
+  --highlight-bg-dark: #1a3a52;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+  background: var(--background-light); 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+  color: #333; 
+  line-height: 1.6;
+}
+body.dark-mode { 
+  background: var(--background-dark);
+  color: var(--text-primary-dark);
+}
+
+.main-content {
+  margin-left: 72px;
+  width: 100%;
+  max-width: calc(100vw - 72px);
+  transition: margin-left 0.3s;
+  min-height: calc(100vh - 56px);
+  background: var(--background-light);
+  padding: 20px 30px;
+}
+.sidebar:hover ~ .main-content { margin-left: 260px; max-width: calc(100vw - 260px); }
+.dark-mode .main-content { background: var(--background-dark); }
+
+.page-header {
+    background: var(--card-light);
+    padding: 24px 32px;
+    border-radius: 12px;
+    box-shadow: var(--card-shadow-light);
+    margin-top: 60px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 6px solid var(--secondary-color);
+}
+
+.dark-mode .page-header {
+    background: var(--card-dark);
+    box-shadow: var(--card-shadow-dark);
+}
+
+.page-header h1 {
+    color: var(--text-primary-light);
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dark-mode .page-header h1 {
+    color: var(--text-primary-dark);
+}
+
+.back-btn {
+    background: var(--secondary-color);
+    color: white !important;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(52, 152, 219, 0.3);
+}
+
+.back-btn:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(52, 152, 219, 0.4);
+}
+
+.dark-mode .back-btn {
+    background: var(--secondary-color-dark);
+}
+
+.dark-mode .back-btn:hover {
+    background: #3498db;
+}
+
+.site-info-card {
+    background: var(--card-light);
+    padding: 28px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: var(--card-shadow-light);
+    border-top: 4px solid var(--secondary-color);
+}
+
+.dark-mode .site-info-card {
+    background: var(--card-dark);
+    box-shadow: var(--card-shadow-dark);
+}
+
+.site-info-card h2 {
+    margin: 0 0 24px 0;
+    color: var(--text-primary-light);
+    font-size: 24px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dark-mode .site-info-card h2 {
+    color: var(--text-primary-dark);
+}
+
+.site-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.detail-card {
+    background: var(--hover-bg-light);
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--secondary-color);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dark-mode .detail-card {
+    background: var(--hover-bg-dark);
+}
+
+.detail-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.dark-mode .detail-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+}
+
+.detail-card h4 {
+    margin: 0 0 10px 0;
+    color: var(--text-secondary-light);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.dark-mode .detail-card h4 {
+    color: var(--text-secondary-dark);
+}
+
+.detail-card .value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary-light);
+}
+
+.dark-mode .detail-card .value {
+    color: var(--text-primary-dark);
+}
+
+.run-hours-section {
+    background: var(--card-light);
+    padding: 28px;
+    border-radius: 12px;
+    box-shadow: var(--card-shadow-light);
+    margin-bottom: 24px;
+}
+
+.dark-mode .run-hours-section {
+    background: var(--card-dark);
+    box-shadow: var(--card-shadow-dark);
+}
+
+.run-hours-section h3 {
+    margin: 0 0 24px 0;
+    color: var(--text-primary-light);
+    font-size: 22px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dark-mode .run-hours-section h3 {
+    color: var(--text-primary-dark);
+}
+
+.run-hours-section h3::before {
+    content: "⏱️";
+    font-size: 18px;
+}
+
+.run-hours-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.dark-mode .run-hours-table {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.run-hours-table th {
+    background: var(--table-header-light);
+    color: white;
+    padding: 16px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode .run-hours-table th {
+    background: var(--table-header-dark);
+}
+
+.run-hours-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 14px;
+    vertical-align: top;
+    color: var(--text-primary-light);
+}
+
+.dark-mode .run-hours-table td {
+    border-bottom-color: var(--border-dark);
+    color: var(--text-primary-dark);
+}
+
+.run-hours-table tr:nth-child(even) {
+    background: var(--hover-bg-light);
+}
+
+.dark-mode .run-hours-table tr:nth-child(even) {
+    background: var(--hover-bg-dark);
+}
+
+.run-hours-table tr:hover {
+    background: var(--highlight-bg-light);
+}
+
+.dark-mode .run-hours-table tr:hover {
+    background: var(--highlight-bg-dark);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-mains {
+    background: #d5f4e6;
+    color: #27ae60;
+}
+
+.badge-battery {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.badge-dg {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.badge-non-comm {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.badge-total-running {
+    background: #e8f4fd;
+    color: #2980b9;
+}
+
+.mains-fail-badge {
+    color: #721c24;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.dark-mode .mains-fail-badge {
+    color: #f8d7da;
+}
+
+.non-comm-badge {
+    background: #f8d7da;
+    color: #721c24;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.total-running-badge {
+    background: #e8f4fd;
+    color: #2980b9;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.session-toggle {
+    background: var(--hover-bg-light);
+    border: 1px solid var(--border-light);
+    color: var(--secondary-color);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 120px;
+    justify-content: center;
+}
+
+.dark-mode .session-toggle {
+    background: var(--hover-bg-dark);
+    border-color: var(--border-dark);
+    color: var(--secondary-color-dark);
+}
+
+.session-toggle:hover {
+    background: var(--secondary-color);
+    color: white;
+    border-color: var(--secondary-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(52, 152, 219, 0.3);
+}
+
+.dark-mode .session-toggle:hover {
+    background: var(--secondary-color-dark);
+    border-color: var(--secondary-color-dark);
+}
+
+.session-toggle[data-expanded="true"] {
+    background: var(--secondary-color);
+    color: white;
+    border-color: var(--secondary-color);
+}
+
+.dark-mode .session-toggle[data-expanded="true"] {
+    background: var(--secondary-color-dark);
+    border-color: var(--secondary-color-dark);
+}
+
+.session-toggle[data-expanded="true"]:hover {
+    background: #2980b9;
+    border-color: #2980b9;
+}
+
+.dark-mode .session-toggle[data-expanded="true"]:hover {
+    background: #3498db;
+    border-color: #3498db;
+}
+
+.session-toggle-icon {
+    transition: transform 0.3s ease;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.session-toggle-icon.rotated {
+    transform: rotate(180deg);
+}
+
+.session-container {
+    margin-top: 8px;
+}
+
+.session-type {
+    font-weight: 600;
+    color: var(--text-primary-light);
+    margin-bottom: 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode .session-type {
+    color: var(--text-primary-dark);
+}
+
+.session-type.mains {
+    color: #27ae60;
+}
+
+.session-type.battery {
+    color: #856404;
+}
+
+.dark-mode .session-type.battery {
+    color: #f39c12;
+}
+
+.session-type.dg {
+    color: #0c5460;
+}
+
+.dark-mode .session-type.dg {
+    color: #17a2b8;
+}
+
+.session-type.non-comm {
+    color: #721c24;
+}
+
+.dark-mode .session-type.non-comm {
+    color: #e74c3c;
+}
+
+.session-type.total-running {
+    color: #2980b9;
+}
+
+.no-sessions {
+    color: var(--text-muted-light);
+    font-style: italic;
+    font-size: 11px;
+    padding: 8px;
+    text-align: center;
+}
+
+.dark-mode .no-sessions {
+    color: var(--text-muted-dark);
+}
+
+.loading, .no-data {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary-light);
+    font-size: 16px;
+}
+
+.dark-mode .loading, .dark-mode .no-data {
+    color: var(--text-secondary-dark);
+}
+
+.loading::before {
+    content: "⏳";
+    display: block;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.no-data::before {
+    content: "📭";
+    display: block;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.stats-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--card-light);
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: var(--card-shadow-light);
+    border-top: 4px solid var(--secondary-color);
+}
+
+.dark-mode .stat-card {
+    background: var(--card-dark);
+    box-shadow: var(--card-shadow-dark);
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary-light);
+    margin-bottom: 8px;
+}
+
+.dark-mode .stat-value {
+    color: var(--text-primary-dark);
+}
+
+.stat-label {
+    font-size: 14px;
+    color: var(--text-secondary-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.dark-mode .stat-label {
+    color: var(--text-secondary-dark);
+}
+
+.date-filter {
+    background: var(--card-light);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: var(--card-shadow-light);
+    margin-bottom: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dark-mode .date-filter {
+    background: var(--card-dark);
+    box-shadow: var(--card-shadow-dark);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary-light);
+}
+
+.dark-mode .filter-label {
+    color: var(--text-primary-dark);
+}
+
+.filter-input {
+    padding: 10px 12px;
+    border: 1px solid var(--input-border-light);
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 180px;
+    background: var(--input-bg-light);
+    color: var(--text-primary-light);
+    transition: all 0.3s ease;
+}
+
+.dark-mode .filter-input {
+    background: var(--input-bg-dark);
+    border-color: var(--input-border-dark);
+    color: var(--text-primary-dark);
+}
+
+.filter-input:focus {
+    outline: none;
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.dark-mode .filter-input:focus {
+    border-color: var(--secondary-color-dark);
+    box-shadow: 0 0 0 3px rgba(93, 173, 226, 0.15);
+}
+
+.filter-btn {
+    background: var(--secondary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    align-self: flex-end;
+}
+
+.filter-btn:hover {
+    background: #2980b9;
+    transform: translateY(-1px);
+}
+
+.dark-mode .filter-btn {
+    background: var(--secondary-color-dark);
+}
+
+.dark-mode .filter-btn:hover {
+    background: #3498db;
+}
+
+.export-btn {
+    background: #5B9BD5;
+    color: white !important;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(91, 155, 213, 0.2);
+    height: 44px;
+}
+
+.export-btn:hover {
+    background: #4A8BBE;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(91, 155, 213, 0.3);
+}
+
+.export-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.dark-mode .export-btn {
+    background: #4A8BBE;
+    box-shadow: 0 2px 4px rgba(74, 139, 190, 0.3);
+}
+
+.dark-mode .export-btn:hover {
+    background: #3d78a3;
+    box-shadow: 0 4px 8px rgba(74, 139, 190, 0.5);
+}
+
+.export-sessions-btn {
+    background: #27ae60 !important;
+    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.25) !important;
+}
+
+.export-sessions-btn:hover {
+    background: #219653 !important;
+    box-shadow: 0 4px 8px rgba(39, 174, 96, 0.35) !important;
+}
+
+.dark-mode .export-sessions-btn {
+    background: #27ae60 !important;
+    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3) !important;
+}
+
+.dark-mode .export-sessions-btn:hover {
+    background: #1e824c !important;
+    box-shadow: 0 4px 8px rgba(39, 174, 96, 0.5) !important;
+}
+
+.session-summary {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.session-summary-badge {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.session-summary-badge.mains {
+    background: #d5f4e6;
+    color: #27ae60;
+}
+
+.session-summary-badge.battery {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.session-summary-badge.dg {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.session-summary-badge.non-comm {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.session-summary-badge.total-running {
+    background: #e8f4fd;
+    color: #2980b9;
+}
+
+.expanded-sessions {
+    background: var(--hover-bg-light);
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid var(--border-light);
+}
+
+.dark-mode .expanded-sessions {
+    background: var(--hover-bg-dark);
+    border-color: var(--border-dark);
+}
+
+.expanded-sessions h5 {
+    margin: 0 0 8px 0;
+    color: var(--text-primary-light);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode .expanded-sessions h5 {
+    color: var(--text-primary-dark);
+}
+
+.session-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.session-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    background: var(--card-light);
+    border-radius: 4px;
+    border-left: 3px solid var(--secondary-color);
+    font-size: 11px;
+}
+
+.dark-mode .session-list-item {
+    background: var(--card-dark);
+}
+
+.session-list-item.non-comm {
+    border-left-color: #e74c3c;
+}
+
+.session-list-item.total-running {
+    border-left-color: #2980b9;
+}
+
+.session-times {
+    font-weight: 600;
+    color: var(--text-primary-light);
+}
+
+.dark-mode .session-times {
+    color: var(--text-primary-dark);
+}
+
+.session-duration-badge {
+    background: var(--secondary-color);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.dark-mode .session-duration-badge {
+    background: var(--secondary-color-dark);
+}
+
+.session-duration-badge.non-comm {
+    background: #e74c3c;
+}
+
+.session-duration-badge.total-running {
+    background: #2980b9;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+    }
+    
+    .site-details-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-summary {
+        grid-template-columns: 1fr;
+    }
+    
+    .date-filter {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        width: 100%;
+    }
+    
+    .filter-input {
+        min-width: auto;
+    }
+    
+    .main-content {
+        padding: 15px;
+    }
+    
+    .run-hours-table {
+        font-size: 12px;
+    }
+    
+    .run-hours-table th,
+    .run-hours-table td {
+        padding: 8px 6px;
+    }
+    
+    .session-toggle {
+        min-width: 100px;
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.loading-pulse {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+.error-message {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #e74c3c;
+    margin-bottom: 20px;
+}
+
+.dark-mode .error-message {
+    background: rgba(231, 76, 60, 0.2);
+    color: #f8d7da;
+    border-left-color: #e74c3c;
+}
+
+.duration-highlight {
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+
+
+.badge-slreb {
+    background: #e8daff;
+    color: #6f42c1;
+}
+
+.badge-slrbt {
+    background: #fff0c2;
+    color: #9a6700;
+}
+
+.badge-slrdg {
+    background: #d8f3dc;
+    color: #1b7f3a;
+}
+
+
+
+</style>
+
+<main class="main-content">
+    <div class="page-header">
+        <h1>Site Run Hours Analytics</h1>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <button class="export-btn" onclick="exportRunHoursData()" title="Export summary report to Excel">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export Summary
+            </button>
+            <button class="export-btn export-sessions-btn" onclick="exportFullSessionData()" title="Download full detailed session-by-session timeline to Excel">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Export Full Sessions
+            </button>
+            <button onclick="goBack()" class="back-btn">
+                ← Back to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Date Filter Section -->
+    <div class="date-filter">
+        <div class="filter-group">
+            <label class="filter-label">Start Date</label>
+            <input type="date" id="startDate" class="filter-input">
+        </div>
+        <div class="filter-group">
+            <label class="filter-label">End Date</label>
+            <input type="date" id="endDate" class="filter-input">
+        </div>
+        <button onclick="loadSiteDurations()" class="filter-btn">
+            Apply Filter
+        </button>
+        <button onclick="resetFilters()" class="filter-btn" style="background: #95a5a6;">
+            Reset
+        </button>
+    </div>
+
+    <!-- Stats Summary -->
+    <div class="stats-summary" id="statsSummary">
+        <div class="stat-card loading-pulse">
+            <div class="stat-value">--:--:--</div>
+            <div class="stat-label">Average Mains</div>
+        </div>
+        <div class="stat-card loading-pulse">
+            <div class="stat-value">--:--:--</div>
+            <div class="stat-label">Average Battery</div>
+        </div>
+        <div class="stat-card loading-pulse">
+            <div class="stat-value">--:--:--</div>
+            <div class="stat-label">Average DG</div>
+        </div>
+        <div class="stat-card loading-pulse">
+            <div class="stat-value">--:--:--</div>
+            <div class="stat-label">Average Non-Comm</div>
+        </div>
+        <div class="stat-card loading-pulse">
+            <div class="stat-value">--:--:--</div>
+            <div class="stat-label">Average Total Running</div>
+        </div>
+        <div class="stat-card loading-pulse">
+            <div class="stat-value">--</div>
+            <div class="stat-label">Days Analyzed</div>
+        </div>
+    </div>
+
+    <div class="site-info-card">
+        <h2 id="siteName">Loading Site Information...</h2>
+        <div class="site-details-grid" id="siteDetailsGrid">
+            <div class="loading">Loading site information...</div>
+        </div>
+    </div>
+
+    <div class="run-hours-section">
+        <h3>Run Hours Analysis</h3>
+        <div style="overflow-x: auto;">
+            <table class="run-hours-table">
+                <thead>
+    <tr>
+        <th>Date</th>
+        <th>Mains Duration (SOEB)</th>
+        <th>Battery Duration (SOBT)</th>
+        <th>DG Duration (SODG)</th>
+        <th>SLREB Duration</th>
+        <th>SLRBT Duration</th>
+        <th>SLRDG Duration</th>
+        <th>Total Running Duration</th>
+        <th>Non-Comm Duration</th>
+        <th>Primary Source</th>
+        <th>Sessions</th>
+    </tr>
+</thead>
+                <tbody id="runHoursTableBody">
+                    <tr>
+                        <td colspan="11" class="loading">Loading run hours data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<!-- Sticky Summary Footer -->
+<div class="summary-footer">
+    <div class="summary-content">
+        <div class="summary-item">
+            <span class="label">Total Mains</span>
+            <span class="value" id="totalMains">--:--:--</span>
+        </div>
+        <div class="summary-item">
+            <span class="label">Total Battery</span>
+            <span class="value" id="totalBattery">--:--:--</span>
+        </div>
+        <div class="summary-item">
+            <span class="label">Total DG</span>
+            <span class="value" id="totalDG">--:--:--</span>
+        </div>
+        <div class="summary-item">
+            <span class="label">Total SLREB</span>
+            <span class="value" id="totalSlreb">--:--:--</span>
+        </div>
+        <div class="summary-item">
+            <span class="label">Total SLRBT</span>
+            <span class="value" id="totalSlrbt">--:--:--</span>
+        </div>
+        <div class="summary-item">
+            <span class="label">Total SLRDG</span>
+            <span class="value" id="totalSlrdg">--:--:--</span>
+        </div>
+        <div class="summary-item">
+            <span class="label">Total Non-Comm</span>
+            <span class="value" id="totalNonComm">--:--:--</span>
+        </div>
+        <div class="summary-item highlight">
+            <span class="label">Total Running</span>
+            <span class="value" id="totalRunning">--:--:--</span>
+        </div>
+        <div class="summary-item date-range">
+            <span class="label">Date Range</span>
+            <span class="value" id="dateRange">--</span>
+        </div>
+    </div>
+</div>
+<style>
+    /* Sticky Overlay Footer */
+/* Floating Sticky Footer */
+.summary-footer {
+    position: fixed;
+    bottom: 14px;                 /* ⬅ gap from bottom */
+    left: calc(72px + 28px);      /* ⬅ gap from sidebar */
+    width: calc(100% - 72px - 56px); /* ⬅ left+right spacing */
+    background: var(--card-light);
+    border-top: 4px solid var(--secondary-color);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    border-radius: 14px;          /* ⬅ rounded corners */
+    z-index: 999;
+    transition: left 0.3s ease, width 0.3s ease;
+    backdrop-filter: blur(6px);   /* optional glass feel */
+}
+
+.dark-mode .summary-footer {
+    background: var(--card-dark);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+}
+
+
+/* Resize when sidebar expands */
+.sidebar:hover ~ .summary-footer {
+    left: calc(260px + 28px);
+    width: calc(100% - 260px - 56px);
+}
+
+
+.summary-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 14px 22px 14px 0px;  /* ⬅ more breathing space */
+    gap: 18px;
+}
+
+
+/* Layout like 2nd image */
+.summary-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+}
+
+/* Each block */
+.summary-item {
+    flex: 1;
+    text-align: center;
+    position: relative;
+}
+
+/* Vertical separator */
+.summary-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 20%;
+    height: 60%;
+    width: 1px;
+    background: rgba(0,0,0,0.15);
+}
+
+.dark-mode .summary-item:not(:last-child)::after {
+    background: rgba(255,255,255,0.15);
+}
+.summary-item .label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+
+    /* Gradient text */
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.summary-item .value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary-light);
+}
+
+.dark-mode .summary-item .value {
+    color: var(--text-primary-dark);
+}
+
+
+.summary-item .label {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+
+.summary-item .value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary-light);
+}
+
+.dark-mode .summary-item .label {
+    color: var(--text-secondary-dark);
+}
+
+.dark-mode .summary-item .value {
+    color: var(--text-primary-dark);
+}
+
+/* Highlight total running */
+.summary-item.highlight .value {
+    color: var(--secondary-color);
+}
+
+/* Date range style */
+.summary-item.date-range .value {
+    font-size: 13px;
+}
+
+/* Prevent content hidden behind footer */
+.main-content {
+    padding-bottom: 70px;
+}
+
+@media (max-width: 768px) {
+    .summary-footer {
+        left: 10px;
+        width: calc(100% - 20px);
+        bottom: 10px;
+        border-radius: 12px;
+    }
+
+    .summary-content {
+        justify-content: space-around;
+    }
+}
+
+
+</style>
+<script>
+function updateFooterSummary(records, startDate, endDate) {
+    const mainsEl = document.getElementById("totalMains");
+    const batteryEl = document.getElementById("totalBattery");
+    const dgEl = document.getElementById("totalDG");
+    const slrebEl = document.getElementById("totalSlreb");
+    const slrbtEl = document.getElementById("totalSlrbt");
+    const slrdgEl = document.getElementById("totalSlrdg");
+    const runningEl = document.getElementById("totalRunning");
+    const nonCommEl = document.getElementById("totalNonComm");
+    const dateRangeEl = document.getElementById("dateRange");
+
+    if (!records || records.length === 0) {
+        mainsEl.textContent = "00:00:00";
+        batteryEl.textContent = "00:00:00";
+        dgEl.textContent = "00:00:00";
+        slrebEl.textContent = "00:00:00";
+        slrbtEl.textContent = "00:00:00";
+        slrdgEl.textContent = "00:00:00";
+        runningEl.textContent = "00:00:00";
+        nonCommEl.textContent = "00:00:00";
+        dateRangeEl.textContent = "--";
+        return;
+    }
+
+    let totalMains = 0;
+    let totalBattery = 0;
+    let totalDG = 0;
+    let totalSlreb = 0;
+    let totalSlrbt = 0;
+    let totalSlrdg = 0;
+    let totalRunning = 0;
+    let totalNonComm = 0;
+
+    records.forEach(record => {
+
+        const mains = record.mains_duration;
+        const battery = record.battery_duration;
+        const dg = record.dg_duration;
+        const slreb = record.slreb_duration;
+        const slrbt = record.slrbt_duration;
+        const slrdg = record.slrdg_duration;
+        const nonComm = record.non_comm_duration;
+
+        totalMains += timeToSeconds(mains);
+        totalBattery += timeToSeconds(battery);
+        totalDG += timeToSeconds(dg);
+        totalSlreb += timeToSeconds(slreb);
+        totalSlrbt += timeToSeconds(slrbt);
+        totalSlrdg += timeToSeconds(slrdg);
+        totalNonComm += timeToSeconds(nonComm);
+
+        totalRunning += timeToSeconds(record.total_running_duration);
+    });
+
+    mainsEl.textContent = secondsToTime(totalMains);
+    batteryEl.textContent = secondsToTime(totalBattery);
+    dgEl.textContent = secondsToTime(totalDG);
+    slrebEl.textContent = secondsToTime(totalSlreb);
+    slrbtEl.textContent = secondsToTime(totalSlrbt);
+    slrdgEl.textContent = secondsToTime(totalSlrdg);
+    runningEl.textContent = secondsToTime(totalRunning);
+    nonCommEl.textContent = secondsToTime(totalNonComm);
+
+    dateRangeEl.textContent = `${startDate} → ${endDate}`;
+}
+
+</script>
+<script>
+    // Safe DOM element access
+    function getElementSafe(id) {
+        const element = document.getElementById(id);
+        if (!element) {
+            console.warn(`Element with id '${id}' not found`);
+        }
+        return element;
+    }
+
+    // Safe back navigation
+    function goBack() {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            window.location.href = '/site-running-status-dashboard/';
+        }
+    }
+
+    // Get IMEI from URL safely
+    function getImeiFromUrl() {
+        try {
+            const urlPath = window.location.pathname;
+            const pathParts = urlPath.split('/').filter(part => part.trim() !== '');
+            // The IMEI should be the last part of the path before the trailing slash
+            const imeiIndex = pathParts.indexOf('site-run-hours-detail') + 1;
+            return pathParts[imeiIndex] || 'unknown';
+        } catch (error) {
+            console.error('Error extracting IMEI:', error);
+            return 'unknown';
+        }
+    }
+
+    // Get site name from URL parameter safely
+    function getSiteNameFromUrl() {
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('site_name') || 'Unknown Site';
+        } catch (error) {
+            console.error('Error extracting site name:', error);
+            return 'Unknown Site';
+        }
+    }
+
+    // Initialize site info
+    const siteImei = decodeURIComponent(getImeiFromUrl());
+    const siteName = decodeURIComponent(getSiteNameFromUrl());
+    let siteId = null;
+    
+    console.log('IMEI from URL:', siteImei);
+    console.log('Site Name from URL:', siteName);
+    
+    // Safe DOM update
+    const siteNameElement = getElementSafe('siteName');
+    if (siteNameElement) {
+        siteNameElement.textContent = siteName;
+    }
+
+    // Set default date range (last 7 days)
+    function setDefaultDateRange() {
+        try {
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 6); // 7 days including today
+            
+            const startDateInput = getElementSafe('startDate');
+            const endDateInput = getElementSafe('endDate');
+            
+            if (startDateInput && endDateInput) {
+                startDateInput.value = startDate.toISOString().split('T')[0];
+                endDateInput.value = endDate.toISOString().split('T')[0];
+            }
+        } catch (error) {
+            console.error('Error setting default date range:', error);
+        }
+    }
+
+    // Reset filters to default
+    function resetFilters() {
+        setDefaultDateRange();
+        loadSiteDurations();
+    }
+
+    // Convert 23:59:59 to 24:00:00
+    function normalizeDuration(durationStr) {
+        if (!durationStr) return '00:00:00';
+        
+        // Check if duration is 23:59:59 and convert to 24:00:00
+        if (durationStr === '23:59:59' || durationStr === '23:59:60') {
+            return '24:00:00';
+        }
+        
+        return durationStr;
+    }
+
+    // Format duration for display
+    function formatDuration(durationStr) {
+        const normalized = normalizeDuration(durationStr);
+        
+        if (normalized === '00:00:00') return '00:00:00';
+        
+        // Handle both "HH:MM:SS" format and seconds
+        if (normalized.includes(':')) {
+            return normalized;
+        } else {
+            // Assume it's seconds
+            const totalSeconds = parseInt(normalized) || 0;
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+    }
+
+    function calculateTotalRunningDuration(mainsDuration, batteryDuration, dgDuration) {
+      const mainsSec = timeToSeconds(mainsDuration);
+      const batterySec = timeToSeconds(batteryDuration);
+      const dgSec = timeToSeconds(dgDuration);
+    
+      const totalRunningSec = mainsSec + batterySec + dgSec;
+      let totalTime = secondsToTime(totalRunningSec);
+    
+      // If total time is exactly 23:59:59, show 24:00:00
+      if (totalTime === "23:59:59") {
+        totalTime = "24:00:00";
+      }
+    
+      return totalTime;
+    }
+
+
+    // Calculate non-comm duration (24:00:00 - total running duration)
+    function calculateNonCommDuration(mainsDuration, batteryDuration, dgDuration, recordDate) {
+        const totalRunningSec = timeToSeconds(calculateTotalRunningDuration(mainsDuration, batteryDuration, dgDuration));
+        
+        // For past dates, total day is 24 hours
+        const today = new Date().toDateString();
+        const recordDateObj = new Date(recordDate).toDateString();
+        
+        let totalDaySeconds;
+        if (recordDateObj === today) {
+            // For today, calculate based on current time
+            const now = new Date();
+            const startOfDay = new Date(now);
+            startOfDay.setHours(0, 0, 0, 0);
+            totalDaySeconds = Math.floor((now - startOfDay) / 1000);
+        } else {
+            // For past dates, full 24 hours
+            totalDaySeconds = 24 * 3600;
+        }
+        
+        // Non-comm duration = total day - total running duration
+        const nonCommSec = totalDaySeconds - totalRunningSec;
+        
+        return secondsToTime(Math.max(0, nonCommSec));
+    }
+
+    // Calculate time statistics
+function calculateStats(records) {
+
+    if (!records || records.length === 0) {
+        return {
+            avgMains: '00:00:00',
+            avgBattery: '00:00:00',
+            avgDG: '00:00:00',
+            avgSlreb: '00:00:00',
+            avgSlrbt: '00:00:00',
+            avgSlrdg: '00:00:00',
+            avgNonComm: '00:00:00',
+            avgTotalRunning: '00:00:00',
+            days: 0
+        };
+    }
+
+    let totalMains = 0;
+    let totalBattery = 0;
+    let totalDG = 0;
+    let totalSlreb = 0;
+    let totalSlrbt = 0;
+    let totalSlrdg = 0;
+    let totalNonComm = 0;
+    let totalRunning = 0;
+
+    records.forEach(day => {
+
+        const mains = day.mains_duration;
+        const battery = day.battery_duration;
+        const dg = day.dg_duration;
+        const slreb = day.slreb_duration;
+        const slrbt = day.slrbt_duration;
+        const slrdg = day.slrdg_duration;
+        const nonComm = day.non_comm_duration;
+
+        totalMains += timeToSeconds(mains);
+        totalBattery += timeToSeconds(battery);
+        totalDG += timeToSeconds(dg);
+        totalSlreb += timeToSeconds(slreb);
+        totalSlrbt += timeToSeconds(slrbt);
+        totalSlrdg += timeToSeconds(slrdg);
+        totalNonComm += timeToSeconds(nonComm);
+
+        totalRunning += timeToSeconds(day.total_running_duration);
+    });
+
+    const days = records.length;
+
+    return {
+        avgMains: secondsToTime(totalMains / days),
+        avgBattery: secondsToTime(totalBattery / days),
+        avgDG: secondsToTime(totalDG / days),
+        avgSlreb: secondsToTime(totalSlreb / days),
+        avgSlrbt: secondsToTime(totalSlrbt / days),
+        avgSlrdg: secondsToTime(totalSlrdg / days),
+        avgNonComm: secondsToTime(totalNonComm / days),
+        avgTotalRunning: secondsToTime(totalRunning / days),
+        days: days
+    };
+}
+    // Convert time string to seconds
+    function timeToSeconds(timeStr) {
+        if (!timeStr) return 0;
+        const normalized = normalizeDuration(timeStr);
+        const parts = normalized.split(':');
+        if (parts.length !== 3) return 0;
+        
+        const hours = parseInt(parts[0]) || 0;
+        const minutes = parseInt(parts[1]) || 0;
+        const seconds = parseInt(parts[2]) || 0;
+        
+        return hours * 3600 + minutes * 60 + seconds;
+    }
+
+    // Convert seconds to time string
+    function secondsToTime(totalSeconds) {
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = Math.floor(totalSeconds % 60);
+        
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    // Determine primary status for the day
+    function getPrimaryStatus(mains, battery, dg, nonComm) {
+        const mainsSec = timeToSeconds(mains);
+        const batterySec = timeToSeconds(battery);
+        const dgSec = timeToSeconds(dg);
+        const nonCommSec = timeToSeconds(nonComm);
+        
+        // Find the maximum duration
+        const maxDuration = Math.max(mainsSec, batterySec, dgSec, nonCommSec);
+        
+        if (maxDuration === nonCommSec) return 'Non-Comm';
+        if (maxDuration === mainsSec) return 'Mains';
+        if (maxDuration === batterySec) return 'Battery';
+        return 'DG';
+    }
+
+    // Get status badge HTML
+function getStatusBadge(status) {
+    const badges = {
+        'Mains':
+            '<span class="status-badge badge-mains">SOEB</span>',
+
+        'Battery':
+            '<span class="status-badge badge-battery">SOBT</span>',
+
+        'DG':
+            '<span class="status-badge badge-dg">SODG</span>',
+
+        'SLREB':
+            '<span class="status-badge badge-slreb">SLREB</span>',
+
+        'SLRBT':
+            '<span class="status-badge badge-slrbt">SLRBT</span>',
+
+        'SLRDG':
+            '<span class="status-badge badge-slrdg">SLRDG</span>',
+
+        'Non-Comm':
+            '<span class="status-badge badge-non-comm">NON-COMM</span>'
+    };
+
+    return badges[status] || '<span class="status-badge">Unknown</span>';
+}
+
+    // Create session toggle button with improved text
+    function createSessionToggle(recordId, sessions) {
+
+        if (!sessions || sessions.length === 0) {
+            return '<div class="no-sessions">No sessions</div>';
+        }
+    
+        return `
+            <button class="session-toggle"
+                    onclick="toggleSessions('${recordId}')"
+                    data-expanded="false">
+                <span class="session-toggle-icon">▼</span>
+                Show Sessions (${sessions.length})
+            </button>
+        `;
+    }
+
+    // Toggle session display with improved text
+    function toggleSessions(recordId) {
+    
+        const button = document.querySelector(
+            `button[onclick="toggleSessions('${recordId}')"]`
+        );
+    
+        const isExpanded = button.getAttribute('data-expanded') === 'true';
+        const row = button.closest('tr');
+    
+        if (isExpanded) {
+            const existing = document.getElementById(`sessions-${recordId}`);
+            if (existing) existing.remove();
+            button.setAttribute('data-expanded', 'false');
+            button.innerHTML = `<span class="session-toggle-icon">▼</span> Show Sessions`;
+            return;
+        }
+    
+        const record = window.sessionData[recordId];
+    
+        const sessionHTML = `
+            <div class="expanded-sessions">
+                <h5>Session Details</h5>
+                <div class="session-list">
+                    ${record.sessions.map(s => `
+                        <div class="session-list-item ${s.source === 'Non Comm' ? 'non-comm' : ''}">
+                            <span>
+                                ${s.source}
+                                (${formatTime(s.start_time)} - ${formatTime(s.end_time)})
+                            </span>
+                            <span class="session-duration-badge">
+                                ${formatDuration(s.duration)}
+                            </span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    
+        const newRow = document.createElement('tr');
+        newRow.id = `sessions-${recordId}`;
+        newRow.innerHTML = `<td colspan="11">${sessionHTML}</td>`;
+    
+        row.parentNode.insertBefore(newRow, row.nextSibling);
+    
+        button.setAttribute('data-expanded', 'true');
+        button.innerHTML = `<span class="session-toggle-icon">▲</span> Hide Sessions`;
+    }
+
+    // Create detailed session view
+    function createSessionDetails(recordId, record) {
+        if (!record) return '<div class="no-sessions">No session data available</div>';
+
+        const { 
+            battery_sessions = [], 
+            dg_sessions = [], 
+            mains_sessions = [],
+            non_comm_sessions = [] 
+        } = record;
+
+        return `
+            <div class="expanded-sessions">
+                <h5>Detailed Session Information</h5>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px;">
+                    <!-- Mains Sessions -->
+                    <div>
+                        <div class="session-type mains">Mains Sessions (${mains_sessions.length})</div>
+                        <div class="session-list">
+                            ${mains_sessions.length > 0 ? 
+                                mains_sessions.map(session => `
+                                    <div class="session-list-item">
+                                        <span class="session-times">${formatTime(session.start_time)} - ${formatTime(session.end_time)}</span>
+                                        <span class="session-duration-badge">${formatDuration(session.duration) || '00:00:00'}</span>
+                                    </div>
+                                `).join('') : 
+                                '<div class="no-sessions">No mains sessions</div>'
+                            }
+                        </div>
+                    </div>
+                    
+                    <!-- Battery Sessions -->
+                    <div>
+                        <div class="session-type battery">Battery Sessions (${battery_sessions.length})</div>
+                        <div class="session-list">
+                            ${battery_sessions.length > 0 ? 
+                                battery_sessions.map(session => `
+                                    <div class="session-list-item">
+                                        <span class="session-times">${formatTime(session.start_time)} - ${formatTime(session.end_time)}</span>
+                                        <span class="session-duration-badge">${formatDuration(session.duration) || '00:00:00'}</span>
+                                    </div>
+                                `).join('') : 
+                                '<div class="no-sessions">No battery sessions</div>'
+                            }
+                        </div>
+                    </div>
+                    
+                    <!-- DG Sessions -->
+                    <div>
+                        <div class="session-type dg">DG Sessions (${dg_sessions.length})</div>
+                        <div class="session-list">
+                            ${dg_sessions.length > 0 ? 
+                                dg_sessions.map(session => `
+                                    <div class="session-list-item">
+                                        <span class="session-times">${formatTime(session.start_time)} - ${formatTime(session.end_time)}</span>
+                                        <span class="session-duration-badge">${formatDuration(session.duration) || '00:00:00'}</span>
+                                    </div>
+                                `).join('') : 
+                                '<div class="no-sessions">No DG sessions</div>'
+                            }
+                        </div>
+                    </div>
+                    
+                    <!-- Non-Comm Sessions -->
+                    <div>
+                        <div class="session-type non-comm">Non-Comm Sessions (${non_comm_sessions.length})</div>
+                        <div class="session-list">
+                            ${non_comm_sessions.length > 0 ? 
+                                non_comm_sessions.map(session => `
+                                    <div class="session-list-item non-comm">
+                                        <span class="session-times">${formatTime(session.start_time)} - ${formatTime(session.end_time)}</span>
+                                        <span class="session-duration-badge non-comm">${formatDuration(session.duration) || '00:00:00'}</span>
+                                    </div>
+                                `).join('') : 
+                                '<div class="no-sessions">No non-comm sessions</div>'
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Format time for display (remove date part if present)
+    function formatTime(timeStr) {
+        if (!timeStr) return 'N/A';
+        // If it's a full datetime, extract just the time part
+        if (timeStr.includes('T')) {
+            return timeStr.split('T')[1].split('.')[0].substring(0, 8);
+        }
+        // If it's already just time, return as is
+        return timeStr.length > 8 ? timeStr.substring(0, 8) : timeStr;
+    }
+
+    // Enhanced fetch with better error handling
+    async function fetchWithAuth(url, options = {}) {
+        try {
+            const response = await fetch(url, {
+                ...options,
+                credentials: 'include',
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options.headers,
+                }
+            });
+
+            if (response.redirected && (response.url.includes('/login') || response.url.includes('/index'))) {
+                throw new Error('Authentication required. Please login again.');
+            }
+
+            if (!response.ok) {
+                let errorMessage = `HTTP error! status: ${response.status}`;
+                try {
+                    const errorData = await response.json();
+                    if (errorData.error) {
+                        errorMessage = errorData.error;
+                    }
+                } catch (e) {
+                    errorMessage = response.statusText || errorMessage;
+                }
+                throw new Error(errorMessage);
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('Fetch error:', error);
+            throw error;
+        }
+    }
+
+    // Fetch site details from IMEI
+    async function fetchSiteDetails() {
+        try {
+            const encodedImei = encodeURIComponent(siteImei);
+            const url = `/api/site-details-by-imei/${encodedImei}/`;
+            console.log('Fetching site details from IMEI:', url);
+            
+            const data = await fetchWithAuth(url);
+            if (data.site_id && data.site_name) {
+                siteId = data.site_id;
+                console.log('Found Site ID:', siteId);
+                
+                // Update site name if available from API
+                if (data.site_name && siteName === 'Unknown Site') {
+                    const siteNameElement = getElementSafe('siteName');
+                    if (siteNameElement) {
+                        siteNameElement.textContent = data.site_name;
+                    }
+                }
+                return data;
+            } else {
+                throw new Error('Site details not found for this IMEI');
+            }
+        } catch (error) {
+            console.error('Error fetching site details:', error);
+            throw error;
+        }
+    }
+
+    // Global variable to store session data
+    window.sessionData = {};
+
+    // Fetch and display site durations data using IMEI
+    async function loadSiteDurations() {
+        try {
+            const startDate = document.getElementById("startDate").value;
+            const endDate = document.getElementById("endDate").value;
+    
+            if (!startDate || !endDate) {
+                alert("Please select start and end date");
+                return;
+            }
+    
+            const encodedImei = encodeURIComponent(siteImei);
+            const url = `/api/get-datewise-running-duration/?imei=${encodedImei}&start_date=${startDate}&end_date=${endDate}`;
+    
+            const response = await fetch(url, {
+                credentials: "include"
+            });
+    
+            if (!response.ok) {
+                throw new Error("Failed to fetch data");
+            }
+    
+            let responseData = await response.json();
+
+            // Extract actual records array
+            let data = responseData.data || [];
+            
+            // Update Site Info Section
+            displaySiteInfo({
+                site_id: responseData.site_id,
+                site_name: responseData.site_name,
+                imei: responseData.imei,
+                records: data,
+                total_records: responseData.records_found
+            });
+            
+            // Filter between selected dates
+            data = data.filter(record =>
+                record.date >= startDate && record.date <= endDate
+            );
+    
+            if (!data.length) {
+                document.getElementById("runHoursTableBody").innerHTML =
+                    `<tr><td colspan="11" class="no-data">No data found</td></tr>`;
+                return;
+            }
+    
+            // Store session data correctly
+            window.sessionData = {};
+    
+            data.forEach(record => {
+                const recordId = `record-${record.date.replace(/-/g, '')}`;
+                window.sessionData[recordId] = record;
+            });
+    
+            displayDurationsData(data);
+            updateStatsSummary(data);
+            updateFooterSummary(data, startDate, endDate);
+    
+        } catch (error) {
+            console.error(error);
+            document.getElementById("runHoursTableBody").innerHTML =
+                `<tr><td colspan="11" class="no-data">Error loading data</td></tr>`;
+        }
+    }
+
+    function displaySiteInfo(data) {
+        const grid = getElementSafe('siteDetailsGrid');
+        if (!grid) return;
+        
+        if (data.records && data.records.length > 0) {
+            const firstRecord = data.records[0] || {};
+            grid.innerHTML = `
+                <div class="detail-card">
+                    <h4>Site ID</h4>
+                    <div class="value">${data.site_id || siteId || 'N/A'}</div>
+                </div>
+                <div class="detail-card">
+                    <h4>Site Name</h4>
+                    <div class="value">${firstRecord.site_name || siteName}</div>
+                </div>
+                <div class="detail-card">
+                    <h4>IMEI</h4>
+                    <div class="value">${siteImei || firstRecord.imei || 'N/A'}</div>
+                </div>
+                <div class="detail-card">
+                    <h4>Records Found</h4>
+                    <div class="value">${data.total_records || data.records.length}</div>
+                </div>
+            `;
+        } else {
+            grid.innerHTML = `
+                <div class="detail-card">
+                    <h4>Site ID</h4>
+                    <div class="value">${siteId || 'N/A'}</div>
+                </div>
+                <div class="detail-card">
+                    <h4>Site Name</h4>
+                    <div class="value">${siteName}</div>
+                </div>
+                <div class="detail-card">
+                    <h4>IMEI</h4>
+                    <div class="value">${siteImei}</div>
+                </div>
+                <div class="detail-card">
+                    <h4>Data Status</h4>
+                    <div class="value" style="color: #e74c3c;">No Records</div>
+                </div>
+            `;
+        }
+    }
+
+    function displayDurationsData(records) {
+        const tbody = getElementSafe('runHoursTableBody');
+        if (!tbody) return;
+        
+        if (!records || records.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="11" class="no-data">No duration data available for the selected period</td></tr>';
+            return;
+        }
+
+        // Sort records by date (newest first)
+        records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        tbody.innerHTML = records.map(record => {
+            const recordDate = new Date(record.date);
+            const formattedDate = recordDate.toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            
+            const recordId = `record-${record.date.replace(/-/g, '')}`;
+            const mainsDuration = formatDuration(record.mains_duration);
+            const batteryDuration = formatDuration(record.battery_duration);
+            const dgDuration = formatDuration(record.dg_duration);
+            const slrebDuration = formatDuration(record.slreb_duration);
+            const slrbtDuration = formatDuration(record.slrbt_duration);
+            const slrdgDuration = formatDuration(record.slrdg_duration);
+            const totalRunningDuration = formatDuration(record.total_running_duration);
+            const nonCommDuration = formatDuration(record.non_comm_duration);
+                        
+            const primaryStatus = record.primary_source;
+            
+            let badgeType = "Non-Comm";
+            
+            if (primaryStatus === "SOEB") {
+    badgeType = "Mains";
+} else if (primaryStatus === "SOBT") {
+    badgeType = "Battery";
+} else if (primaryStatus === "SODG") {
+    badgeType = "DG";
+} else if (primaryStatus === "SLREB") {
+    badgeType = "SLREB";
+} else if (primaryStatus === "SLRBT") {
+    badgeType = "SLRBT";
+} else if (primaryStatus === "SLRDG") {
+    badgeType = "SLRDG";
+}
+            
+            const statusBadge = getStatusBadge(badgeType);
+            
+            // Highlight durations that are 24:00:00
+            const highlightClass = mainsDuration === '24:00:00' ? 'duration-highlight' : '';
+            
+            return `
+    <tr>
+        <td><strong>${formattedDate}</strong></td>
+        <td class="${highlightClass}">${mainsDuration}</td>
+        <td>${batteryDuration}</td>
+        <td>${dgDuration}</td>
+        <td>${slrebDuration}</td>
+        <td>${slrbtDuration}</td>
+        <td>${slrdgDuration}</td>
+        <td><span class="total-running-badge">${totalRunningDuration}</span></td>
+        <td><span class="non-comm-badge">${nonCommDuration}</span></td>
+        <td>${statusBadge}</td>
+        <td>
+            ${createSessionToggle(recordId, record.sessions || [])}
+        </td>
+    </tr>
+`;
+        }).join('');
+    }
+
+    function updateStatsSummary(records) {
+        const statsSummary = getElementSafe('statsSummary');
+        if (!statsSummary) return;
+        
+        if (!records || records.length === 0) {
+            statsSummary.innerHTML = `
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average Mains</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average Battery</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average DG</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average SLREB</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average SLRBT</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average SLRDG</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average Non-Comm</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">00:00:00</div>
+        <div class="stat-label">Average Total Running</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Days Analyzed</div>
+    </div>
+`;
+            return;
+        }
+
+        const stats = calculateStats(records);
+        
+        statsSummary.innerHTML = `
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgMains}</div>
+        <div class="stat-label">Average Mains</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgBattery}</div>
+        <div class="stat-label">Average Battery</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgDG}</div>
+        <div class="stat-label">Average DG</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgSlreb}</div>
+        <div class="stat-label">Average SLREB</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgSlrbt}</div>
+        <div class="stat-label">Average SLRBT</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgSlrdg}</div>
+        <div class="stat-label">Average SLRDG</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgNonComm}</div>
+        <div class="stat-label">Average Non-Comm</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.avgTotalRunning}</div>
+        <div class="stat-label">Average Total Running</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">${stats.days}</div>
+        <div class="stat-label">Days Analyzed</div>
+    </div>
+`;
+    }
+
+function exportRunHoursData() {
+    try {
+        if (!window.sessionData || Object.keys(window.sessionData).length === 0) {
+            alert("No data available to export");
+            return;
+        }
+        const records = Object.values(window.sessionData);
+        if (!records.length) {
+            alert("No records to export");
+            return;
+        }
+        const rows = records.map((record, index) => {
+    const mains = formatDuration(record.mains_duration);
+    const battery = formatDuration(record.battery_duration);
+    const dg = formatDuration(record.dg_duration);
+    const slreb = formatDuration(record.slreb_duration);
+    const slrbt = formatDuration(record.slrbt_duration);
+    const slrdg = formatDuration(record.slrdg_duration);
+    const totalRunning = formatDuration(record.total_running_duration);
+    const nonComm = formatDuration(record.non_comm_duration);
+    const primarySource = record.primary_source || 'N/A';
+
+    // Real source codes match primary_source: SOEB / SOBT / SODG.
+    // Anything else (no confirmed sample yet) is treated as non-comm.
+    const sessions = record.sessions || [];
+    const mainsSessionCount = sessions.filter(s => s.source === 'SOEB').length;
+    const batterySessionCount = sessions.filter(s => s.source === 'SOBT').length;
+    const dgSessionCount = sessions.filter(s => s.source === 'SODG').length;
+    const nonCommSessionCount = sessions.filter(
+        s => !['SOEB', 'SOBT', 'SODG'].includes(s.source)
+    ).length;
+
+    return {
+        "S.No": index + 1,
+        "Date": new Date(record.date).toLocaleDateString("en-GB"),
+        "Mains Duration (SOEB)": mains,
+        "Battery Duration (SOBT)": battery,
+        "DG Duration (SODG)": dg,
+        "SLREB Duration": slreb,
+        "SLRBT Duration": slrbt,
+        "SLRDG Duration": slrdg,
+        "Total Running Duration": totalRunning,
+        "Non-Comm Duration": nonComm,
+        "Primary Source": primarySource,
+        "Mains Sessions": mainsSessionCount,
+        "Battery Sessions": batterySessionCount,
+        "DG Sessions": dgSessionCount,
+        "Non-Comm Sessions": nonCommSessionCount
+    };
+});
+
+        const startDateVal = document.getElementById("startDate").value;
+        const endDateVal = document.getElementById("endDate").value;
+
+        // ── Build worksheet with a one-time site info header above the table ──
+        const workbook = XLSX.utils.book_new();
+        const worksheet = XLSX.utils.aoa_to_sheet([]); // start empty
+
+        // Site info block (appears once, at the top)
+        XLSX.utils.sheet_add_aoa(worksheet, [
+            ["Site Name", siteName],
+            ["Site ID", siteId || 'N/A'],
+            ["IMEI", siteImei],
+            ["Date Range", `${startDateVal} to ${endDateVal}`],
+            [] // blank spacer row
+        ], { origin: "A1" });
+
+        // Data table starts a few rows down, right after the info block
+        const dataStartRow = 6; // row 6 = after 5 info rows (1-indexed)
+        XLSX.utils.sheet_add_json(worksheet, rows, {
+            origin: `A${dataStartRow}`
+        });
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Run Hours");
+
+        // Auto column width
+        worksheet["!cols"] = Object.keys(rows[0]).map(k => ({
+            wch: Math.max(k.length, 22)
+        }));
+
+        const filename = `Run_Hours_${siteName}_${siteImei}_${startDateVal}_to_${endDateVal}.xlsx`;
+        XLSX.writeFile(workbook, filename);
+    } catch (error) {
+        console.error("Export failed:", error);
+        alert("Export failed. Please check console.");
+    }
+}
+
+function exportFullSessionData() {
+    try {
+        if (!window.sessionData || Object.keys(window.sessionData).length === 0) {
+            alert("No data available to export");
+            return;
+        }
+        const records = Object.values(window.sessionData);
+        if (!records.length) {
+            alert("No records to export");
+            return;
+        }
+
+        const sessionRows = [];
+        let globalIndex = 0;
+
+        records.forEach(record => {
+            const dateStr = record.date ? new Date(record.date).toLocaleDateString("en-GB") : 'N/A';
+            const sessions = record.sessions || [];
+
+            if (sessions.length === 0) {
+                globalIndex++;
+                sessionRows.push({
+                    "S.No": globalIndex,
+                    "Date": dateStr,
+                    "Session #": 1,
+                    "Source / Status": record.primary_source || "No Sessions Recorded",
+                    "Start Time": "—",
+                    "End Time": "—",
+                    "Session Duration": formatDuration(record.total_running_duration || 0),
+                    "Day Primary Source": record.primary_source || "N/A",
+                    "Day Mains (SOEB)": formatDuration(record.mains_duration || 0),
+                    "Day Battery (SOBT)": formatDuration(record.battery_duration || 0),
+                    "Day DG (SODG)": formatDuration(record.dg_duration || 0),
+                    "Day SLREB": formatDuration(record.slreb_duration || 0),
+                    "Day SLRBT": formatDuration(record.slrbt_duration || 0),
+                    "Day SLRDG": formatDuration(record.slrdg_duration || 0),
+                    "Day Total Running": formatDuration(record.total_running_duration || 0),
+                    "Day Non-Comm": formatDuration(record.non_comm_duration || 0)
+                });
+            } else {
+                sessions.forEach((s, sIdx) => {
+                    globalIndex++;
+                    sessionRows.push({
+                        "S.No": globalIndex,
+                        "Date": dateStr,
+                        "Session #": sIdx + 1,
+                        "Source / Status": s.source || "Unknown",
+                        "Start Time": formatTime(s.start_time),
+                        "End Time": formatTime(s.end_time),
+                        "Session Duration": formatDuration(s.duration),
+                        "Day Primary Source": record.primary_source || "N/A",
+                        "Day Mains (SOEB)": formatDuration(record.mains_duration || 0),
+                        "Day Battery (SOBT)": formatDuration(record.battery_duration || 0),
+                        "Day DG (SODG)": formatDuration(record.dg_duration || 0),
+                        "Day SLREB": formatDuration(record.slreb_duration || 0),
+                        "Day SLRBT": formatDuration(record.slrbt_duration || 0),
+                        "Day SLRDG": formatDuration(record.slrdg_duration || 0),
+                        "Day Total Running": formatDuration(record.total_running_duration || 0),
+                        "Day Non-Comm": formatDuration(record.non_comm_duration || 0)
+                    });
+                });
+            }
+        });
+
+        if (sessionRows.length === 0) {
+            alert("No session details found to export");
+            return;
+        }
+
+        const startDateVal = document.getElementById("startDate").value;
+        const endDateVal = document.getElementById("endDate").value;
+
+        const workbook = XLSX.utils.book_new();
+        const worksheet = XLSX.utils.aoa_to_sheet([]);
+
+        // Site info block at top
+        XLSX.utils.sheet_add_aoa(worksheet, [
+            ["Site Name", siteName],
+            ["Site ID", siteId || 'N/A'],
+            ["IMEI", siteImei],
+            ["Date Range", `${startDateVal} to ${endDateVal}`],
+            ["Total Sessions", sessionRows.length],
+            [] // blank spacer row
+        ], { origin: "A1" });
+
+        const dataStartRow = 7;
+        XLSX.utils.sheet_add_json(worksheet, sessionRows, {
+            origin: `A${dataStartRow}`
+        });
+
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Session Details");
+
+        worksheet["!cols"] = Object.keys(sessionRows[0]).map(k => ({
+            wch: Math.max(k.length, 18)
+        }));
+
+        const filename = `Full_Sessions_${siteName}_${siteImei}_${startDateVal}_to_${endDateVal}.xlsx`;
+        XLSX.writeFile(workbook, filename);
+    } catch (error) {
+        console.error("Export sessions failed:", error);
+        alert("Export sessions failed: " + error.message);
+    }
+}
+
+    // Initialize page safely
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM Content Loaded - Initializing page');
+        
+        // Wait a bit for all DOM elements to be ready
+        setTimeout(() => {
+            setDefaultDateRange();
+            loadSiteDurations();
+        }, 100);
+    });
+
+    // Fallback initialization
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                setDefaultDateRange();
+                loadSiteDurations();
+            }, 100);
+        });
+    } else {
+        setTimeout(() => {
+            setDefaultDateRange();
+            loadSiteDurations();
+        }, 100);
+    }
+</script>
+{% endblock body %}

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMF Run Hours Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .filters {
+            background: #f8f9fa;
+            padding: 25px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .icon-mains { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .icon-dg { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .icon-solar { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .icon-bts { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        
+        .card-title {
+            font-size: 14px;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 5px;
+        }
+        
+        .card-subtitle {
+            font-size: 13px;
+            color: #6c757d;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #212529;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 16px;
+        }
+        
+        @media print {
+            .filters, .btn { display: none; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .summary-cards { grid-template-columns: 1fr; }
+            .filter-row { flex-direction: column; }
+            .filter-group { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ AMF Run Hours Report</h1>
+            <p>Energy Management System - Real-time Monitoring Dashboard</p>
+        </div>
+        
+        <div class="filters">
+            <form method="GET" class="filter-row">
+                <div class="filter-group">
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ filters.start_date }}">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="end_date">End Date</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ filters.end_date }}">
+                </div>
+                
+                <div class="filter-group">
+                    <label for="site_id">Site</label>
+                    <select id="site_id" name="site_id">
+                        <option value="">All Sites</option>
+                        {% for site in sites %}
+                        <option value="{{ site.site_id }}" {% if filters.site_id == site.site_id %}selected{% endif %}>
+                            {{ site.site_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                </div>
+                
+                <div class="filter-group">
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">Print Report</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="summary-cards">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-mains">🔌</div>
+                    <div class="card-title">Total Mains Hours</div>
+                </div>
+                <div class="card-value">{{ summary.total_mains_hours|floatformat:2|default:"0.00" }}</div>
+                <div class="card-subtitle">Avg: {{ summary.avg_mains_hours|floatformat:2|default:"0.00" }} hrs</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-dg">⚙️</div>
+                    <div class="card-title">Total DG Hours</div>
+                </div>
+                <div class="card-value">{{ summary.total_dg_hours|floatformat:2|default:"0.00" }}</div>
+                <div class="card-subtitle">Avg: {{ summary.avg_dg_hours|floatformat:2|default:"0.00" }} hrs</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-solar">☀️</div>
+                    <div class="card-title">Total Solar Hours</div>
+                </div>
+                <div class="card-value">{{ summary.total_solar_hours|floatformat:2|default:"0.00" }}</div>
+                <div class="card-subtitle">Energy: {{ summary.total_solar_energy|floatformat:2|default:"0.00" }} kWh</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-bts">📡</div>
+                    <div class="card-title">Total BTS Hours</div>
+                </div>
+                <div class="card-value">{{ summary.total_bts_hours|floatformat:2|default:"0.00" }}</div>
+                <div class="card-subtitle">Sites: {{ summary.total_sites|default:"0" }}</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <h2 class="section-title">Site-wise Summary</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Site ID</th>
+                            <th>Site Name</th>
+                            <th>Mains Hours</th>
+                            <th>DG Hours</th>
+                            <th>Solar Hours</th>
+                            <th>BTS Hours</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for site in site_summary %}
+                        <tr>
+                            <td><span class="badge badge-info">{{ site.site_id }}</span></td>
+                            <td><strong>{{ site.site_name }}</strong></td>
+                            <td>{{ site.total_mains|floatformat:2|default:"0.00" }}</td>
+                            <td>{{ site.total_dg|floatformat:2|default:"0.00" }}</td>
+                            <td>{{ site.total_solar|floatformat:2|default:"0.00" }}</td>
+                            <td>{{ site.total_bts|floatformat:2|default:"0.00" }}</td>
+                            <td>{{ site.last_updated|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="no-data">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <h2 class="section-title">Detailed Energy Logs</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Site</th>
+                            <th>IMEI</th>
+                            <th>Mains Total</th>
+                            <th>1-Phase</th>
+                            <th>2-Phase</th>
+                            <th>3-Phase</th>
+                            <th>DG</th>
+                            <th>Solar</th>
+                            <th>BTS</th>
+                            <th>Source</th>
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in energy_logs %}
+                        <tr>
+                            <td><strong>{{ log.site_name }}</strong></td>
+                            <td>{{ log.imei }}</td>
+                            <td>{{ log.mains_total_run_hours|floatformat:2|default:"-" }}</td>
+                            <td>{{ log.mains_1_phase_hours|floatformat:2|default:"-" }}</td>
+                            <td>{{ log.mains_2_phase_hours|floatformat:2|default:"-" }}</td>
+                            <td>{{ log.mains_3_phase_hours|floatformat:2|default:"-" }}</td>
+                            <td>{{ log.dg_run_hours|floatformat:2|default:"-" }}</td>
+                            <td>{{ log.solar_run_hours|floatformat:2|default:"-" }}</td>
+                            <td>{{ log.bts_total_run_hours|floatformat:2|default:"-" }}</td>
+                            <td><span class="badge badge-success">{{ log.source_detail|default:"-" }}</span></td>
+                            <td>{{ log.updated_dt|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="no-data">No energy logs found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

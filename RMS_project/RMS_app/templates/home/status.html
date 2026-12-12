@@ -1,0 +1,1186 @@
+{% extends "base.html" %}
+{% block div_class %}no-sidebar{% endblock %}
+{% block body %}
+
+<script>
+  /* Apply dark-mode before render to avoid flash */
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.documentElement.classList.add('dark-mode');
+    document.body.classList.add('dark-mode');
+  }
+</script>
+
+<style>
+  /* =====================================================
+     THEME VARIABLES
+  ===================================================== */
+  :root {
+    --background-light: #c5d4eeff;
+    --background-dark:  linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --card-light:       #fff;
+    --card-dark:        #141f34;
+    --card-text-light:  #233344;
+    --card-text-dark:   #d5d9e4;
+    --card-border-light:#e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22,36,59,.2);
+    --box-shadow-dark:  0 2px 8px rgba(10,24,48,.12);
+  }
+
+  div.no-sidebar .sidebar       { display:none!important; }
+  div.no-sidebar .main-content  { display:flex; }
+
+  body {
+    background: var(--background-light)!important;
+    color: var(--card-text-light);
+    min-height:100vh; margin-right:10px; width:100vw!important;
+  }
+  body.dark-mode { background:var(--background-dark)!important; color:var(--card-text-dark); }
+
+  /* =====================================================
+     LOADING OVERLAY
+  ===================================================== */
+  .loading-overlay {
+    position:fixed; inset:0;
+    background:rgba(255,255,255,.95);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    z-index:9999; transition:opacity .3s ease;
+  }
+  .dark-mode .loading-overlay { background:rgba(20,31,52,.95); }
+  .loading-overlay.hidden { opacity:0; pointer-events:none; display:none; }
+
+  .loading-spinner {
+    width:50px; height:50px;
+    border:4px solid #e4e8ef;
+    border-top-color:#89C2D9;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+  }
+  .dark-mode .loading-spinner { border-color:#364665; border-top-color:#89C2D9; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .loading-text {
+    margin-top:20px; font-size:16px; font-weight:500;
+    color:var(--card-text-light);
+  }
+  .dark-mode .loading-text { color:var(--card-text-dark); }
+
+  /* =====================================================
+     LAYOUT
+  ===================================================== */
+  .main-content,
+  .flex-column,
+  .results-table-wrapper,
+  .table-responsive {
+    width:100%!important; max-width:100%!important;
+    padding:0 15px 0 10px!important; margin:0!important;
+  }
+  .main-content { padding:10px!important; transition:opacity .3s ease; }
+  .main-content.loading { opacity:0; }
+  .flex { display:flex; justify-content:space-between; }
+
+  /* =====================================================
+     HEADER
+  ===================================================== */
+  .header {
+    background:var(--card-light);
+    border:1px solid var(--card-border-light);
+    border-radius:12px; padding:25px 30px;
+    margin-bottom:25px; box-shadow:var(--box-shadow-light);
+    display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:20px;
+  }
+  .dark-mode .header {
+    background:var(--card-dark);
+    border-color:var(--card-border-dark);
+    box-shadow:var(--box-shadow-dark);
+  }
+  .header h2 { font-size:24px; font-weight:600; margin:0 0 15px; color:var(--card-text-light); }
+  .dark-mode .header h2 { color:var(--card-text-dark); }
+
+  /* =====================================================
+     KPI BUTTONS
+  ===================================================== */
+  .kpi-filters { display:flex; gap:15px; flex-wrap:wrap; }
+  .kpi-btn {
+    background:#A9D6E5; color:var(--card-text-light);
+    border:none; padding:3px 8px; border-radius:20px;
+    font-size:.7rem; font-weight:500; cursor:pointer;
+    transition:all .3s; display:flex; align-items:center; gap:8px;
+  }
+  .kpi-btn:hover, .kpi-btn.active { background:#89C2D9; color:#fff; }
+  .dark-mode .kpi-btn { background:#364665; color:var(--card-text-dark); }
+  .dark-mode .kpi-btn:hover, .dark-mode .kpi-btn.active { background:#89C2D9; color:#fff; }
+
+  /* =====================================================
+     FILTER BAR
+  ===================================================== */
+  .filter-bar {
+    background:var(--card-light); border:1px solid var(--card-border-light);
+    border-radius:12px; padding:20px; display:flex;
+    flex-wrap:wrap; gap:15px; margin-bottom:25px;
+    box-shadow:var(--box-shadow-light);
+  }
+  body.dark-mode .filter-bar {
+    background:var(--card-dark); border-color:var(--card-border-dark);
+    box-shadow:var(--box-shadow-dark);
+  }
+  .filter-group { display:flex; flex-direction:column; flex:1; }
+  .filter-label {
+    font-weight:500; font-size:12px; margin-bottom:8px;
+    color:#666; text-transform:uppercase; letter-spacing:.5px;
+  }
+  body.dark-mode .filter-label { color:#e5e5e5; }
+  .filter-select, .filter-input {
+    background:#f1f5f9; color:var(--card-text-light);
+    border:1px solid var(--card-border-light);
+    border-radius:8px; padding:10px 12px; font-size:14px; width:100%;
+  }
+  body.dark-mode .filter-select, body.dark-mode .filter-input {
+    background:#364665; color:var(--card-text-dark);
+    border:1px solid var(--card-border-dark);
+  }
+  .filter-select:focus, .filter-input:focus { outline:2px solid #89C2D9; border-color:transparent; }
+  .search-button {
+    background:#89C2D9; color:#fff; font-weight:600;
+    border:none; border-radius:8px; padding:10px 20px;
+    cursor:pointer; height:fit-content; align-self:flex-end; transition:background .2s;
+  }
+  .search-button:hover { background:#61A5C2; }
+
+  /* =====================================================
+     TABLE
+  ===================================================== */
+  .results-table-wrapper {
+    background:var(--card-light); border:1px solid var(--card-border-light);
+    border-radius:12px; padding:0; overflow:hidden;
+    box-shadow:var(--box-shadow-light);
+  }
+  body.dark-mode .results-table-wrapper {
+    background:var(--card-dark); border-color:var(--card-border-dark);
+    box-shadow:var(--box-shadow-dark);
+  }
+  .table-header { padding:20px 25px; border-bottom:1px solid var(--card-border-light); }
+  .dark-mode .table-header { border-bottom-color:var(--card-border-dark); }
+  .table-header h3 { font-size:18px; font-weight:600; margin:0; color:var(--card-text-light); }
+  .dark-mode .table-header h3 { color:var(--card-text-dark); }
+
+  .table-responsive { max-height:65vh; overflow-y:auto; overflow-x:auto; position:relative; }
+  .results-table { width:100%!important; table-layout:auto; border-collapse:separate; border-spacing:0; }
+  .results-table th, .results-table td {
+    padding:15px; text-align:left;
+    border-bottom:1px solid var(--card-border-light);
+  }
+  body.dark-mode .results-table th,
+  body.dark-mode .results-table td { border-bottom-color:var(--card-border-dark); }
+  .results-table thead th {
+    position:sticky; top:0; z-index:20;
+    font-weight:600; font-size:12px; text-transform:uppercase;
+    letter-spacing:.5px; background:#A9D6E5;
+    color:var(--card-text-light);
+    box-shadow:inset 0 -1px 0 var(--card-border-light);
+  }
+  body.dark-mode .results-table thead th {
+    background:#364665; color:var(--card-text-dark);
+    box-shadow:inset 0 -1px 0 var(--card-border-dark);
+  }
+  .results-table tbody tr:last-child td { border-bottom:none; }
+  .results-table tbody tr:hover { background:rgba(137,194,217,.1); }
+
+  /* =====================================================
+     PAGINATION
+  ===================================================== */
+  .pagination-controls {
+    display:flex; justify-content:space-between;
+    align-items:center; padding:20px 25px;
+  }
+  .pagination-info { font-size:12px; color:#666; }
+  body.dark-mode .pagination-info { color:#e5e5e5; }
+  .pagination-links a, .pagination-links span {
+    padding:8px 16px; margin:0 4px;
+    border:1px solid var(--card-border-light);
+    border-radius:8px; text-decoration:none;
+    color:var(--card-text-light); background:var(--card-light);
+    transition:background .2s; font-size:12px; cursor:pointer;
+    display:inline-block;
+  }
+  body.dark-mode .pagination-links a,
+  body.dark-mode .pagination-links span {
+    border-color:var(--card-border-dark);
+    color:var(--card-text-dark); background:var(--card-dark);
+  }
+  .pagination-links a:hover { background:rgba(137,194,217,.1); }
+  .pagination-links .current-page { background:#89C2D9; color:#fff; border-color:#89C2D9; }
+  .pagination-links .disabled { color:#9ca3af; background:#f3f4f6; cursor:not-allowed; }
+  body.dark-mode .pagination-links .disabled { color:#4b5563; background:#374151; }
+
+  /* =====================================================
+     BUTTONS
+  ===================================================== */
+  .back-link {
+    display:inline-flex; align-items:center;
+    background:#89C2D9; color:#fff!important;
+    padding:10px 20px; border:none; font-size:1rem;
+    font-weight:500; border-radius:6px; text-decoration:none;
+    cursor:pointer; transition:background .3s; margin-bottom:25px;
+  }
+  .back-link:hover { background:#61A5C2; }
+
+  .export-btn {
+    background:#5B9BD5; color:#fff!important; border:none;
+    padding:10px 20px; border-radius:8px; font-size:.9rem;
+    font-weight:500; cursor:pointer; transition:all .3s;
+    display:inline-flex; align-items:center; gap:8px;
+    text-decoration:none; box-shadow:0 2px 4px rgba(91,155,213,.2);
+    margin-bottom:22px;
+  }
+  .export-btn:hover { background:#4A8BBE; transform:translateY(-1px); }
+
+  .history-logs-btn {
+    background:#61A5C2; color:#fff!important; border:none;
+    padding:10px 20px; border-radius:8px; font-size:.9rem;
+    font-weight:500; cursor:pointer; transition:all .3s;
+    display:inline-flex; align-items:center; gap:8px;
+    text-decoration:none; box-shadow:0 2px 4px rgba(97,165,194,.2);
+    margin-bottom:22px;
+  }
+  .history-logs-btn:hover { background:#4A8BBE; transform:translateY(-1px); }
+
+  /* =====================================================
+     EXPORT DROPDOWN
+  ===================================================== */
+  .export-dropdown { position:relative; display:inline-block; }
+  .export-dropdown-content {
+    display:none; position:absolute;
+    background:#fff; min-width:200px;
+    box-shadow:0 8px 20px rgba(0,0,0,.15);
+    border-radius:8px; z-index:1000;
+    top:calc(100% + 8px); right:0; overflow:hidden;
+    border:1px solid #e4e8ef;
+  }
+  .dark-mode .export-dropdown-content {
+    background:#1e2936; border:1px solid #364665;
+    box-shadow:0 8px 20px rgba(0,0,0,.4);
+  }
+  .export-dropdown-content a {
+    color:#233344; padding:12px 16px; text-decoration:none;
+    display:flex; align-items:center; gap:10px;
+    transition:background .2s; font-size:.9rem;
+    border-bottom:1px solid #f0f0f0;
+  }
+  .export-dropdown-content a:last-child { border-bottom:none; }
+  .dark-mode .export-dropdown-content a { color:#d5d9e4; border-bottom-color:#2a3a4e; }
+  .export-dropdown-content a:hover { background:#e8f4f8; color:#5B9BD5; }
+  .dark-mode .export-dropdown-content a:hover { background:#2a3a4e; color:#89C2D9; }
+  .export-dropdown.active .export-dropdown-content { display:block; animation:fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+  .export-icon { width:16px; height:16px; stroke:currentColor; flex-shrink:0; }
+
+  /* =====================================================
+     EXPANDABLE ROWS
+  ===================================================== */
+  .exp-row { background:#f8fafc; }
+  .dark-mode .exp-row { background:#1a2332; }
+
+  .exp-card {
+    background:#fff; padding:25px; border-radius:12px;
+    box-shadow:0 2px 12px rgba(0,0,0,.08); margin:10px;
+  }
+  .dark-mode .exp-card { background:#18243a; color:#d5d9e4; box-shadow:0 2px 12px rgba(0,0,0,.3); }
+
+  .exp-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px; margin-bottom:20px;
+  }
+  .exp-box {
+    padding:20px; border-radius:10px;
+    border:1px solid #e2e8f0;
+    background:linear-gradient(135deg,#f8fafc 0%,#fff 100%);
+    transition:all .3s;
+  }
+  .exp-box:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(137,194,217,.2); }
+  .dark-mode .exp-box {
+    background:linear-gradient(135deg,#22303f 0%,#1e2936 100%);
+    border-color:#364665;
+  }
+  .exp-box-header {
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:15px; padding-bottom:10px;
+    border-bottom:2px solid #e2e8f0;
+  }
+  .dark-mode .exp-box-header { border-bottom-color:#364665; }
+  .exp-box-icon {
+    width:40px; height:40px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; font-weight:700;
+  }
+  .exp-box-icon.smps { background:linear-gradient(135deg,#A9D6E5 0%,#89C2D9 100%); color:#fff; }
+  .exp-box-icon.amf  { background:linear-gradient(135deg,#61A5C2 0%,#4A8BBE 100%); color:#fff; }
+  .exp-box-icon.dcem { background:linear-gradient(135deg,#5B9BD5 0%,#4A7DB8 100%); color:#fff; }
+  .exp-box-icon.router { background:linear-gradient(135deg,#F4A261 0%,#E76F51 100%); color:#fff; }
+  .exp-box h4 { margin:0; font-size:18px; font-weight:600; color:#233344; }
+  .dark-mode .exp-box h4 { color:#d5d9e4; }
+
+  .exp-box-content { display:flex; flex-direction:column; gap:12px; }
+  .exp-info-row {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px; background:#f8fafc; border-radius:6px;
+  }
+  .dark-mode .exp-info-row { background:#1a2332; }
+  .exp-label { font-size:13px; color:#666; font-weight:500; text-transform:uppercase; letter-spacing:.5px; }
+  .dark-mode .exp-label { color:#9ca3af; }
+  .exp-value { font-size:14px; font-weight:600; color:#233344; }
+  .dark-mode .exp-value { color:#d5d9e4; }
+
+  .remarks-section {
+    margin-top:20px; padding:15px;
+    background:#f1f5f9; border-left:4px solid #89C2D9; border-radius:6px;
+  }
+  .dark-mode .remarks-section { background:#1e2936; border-left-color:#61A5C2; }
+  .remarks-section strong { font-size:14px; color:#233344; display:block; margin-bottom:8px; }
+  .dark-mode .remarks-section strong { color:#d5d9e4; }
+  .remarks-section p { margin:0; font-size:14px; color:#666; line-height:1.6; }
+  .dark-mode .remarks-section p { color:#9ca3af; }
+
+  .no-data-message { text-align:center; padding:40px 20px; color:#ef4444; font-size:16px; font-weight:500; }
+  .dark-mode .no-data-message { color:#f87171; }
+
+  .details-btn {
+    padding:8px 16px; background:#89C2D9;
+    border:none; color:#fff; border-radius:6px;
+    cursor:pointer; font-size:13px; font-weight:500; transition:all .3s;
+  }
+  .details-btn:hover { background:#61A5C2; transform:translateY(-1px); box-shadow:0 2px 8px rgba(137,194,217,.3); }
+
+  .clickable-site-id { cursor:pointer; color:#89C2D9; }
+
+  /* Error banner */
+  .api-error-banner {
+    background:#fee2e2; border:1px solid #fca5a5;
+    color:#991b1b; border-radius:8px; padding:14px 20px;
+    margin-bottom:20px; display:none; font-weight:500;
+  }
+  .dark-mode .api-error-banner { background:#7f1d1d; border-color:#f87171; color:#fca5a5; }
+</style>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Loading data...</div>
+</div>
+
+<main class="main-content loading" id="mainContent">
+  <div class="flex-column">
+
+    <!-- Shared filter bar (kept as-is — it just builds URL params for the API) -->
+    {% include "filters/filters.html" %}
+
+    <!-- Error banner -->
+    <div class="api-error-banner" id="apiErrorBanner"></div>
+
+    <!-- Header -->
+    <div class="top-header-section">
+      <div class="header flex">
+        <div>
+          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
+            <h2 style="margin:0;">Site Status Overview</h2>
+            <span id="statusLastUpdated" style="font-size:12px;color:var(--text-muted-light, #6c757d);font-weight:normal;">Last updated: Loading...</span>
+          </div>
+          <div class="kpi-filters">
+            <button class="kpi-btn active" id="btnAll"    onclick="applyStatusFilter('')">
+              All Sites (<span id="totalCount">—</span>)
+            </button>
+            <button class="kpi-btn" id="btnActive" onclick="applyStatusFilter('active')">
+              Active (<span id="activeCount">—</span>)
+            </button>
+            <button class="kpi-btn" id="btnDown"   onclick="applyStatusFilter('down')">
+              Non Active (<span id="nonActiveCount">—</span>)
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:15px;align-items:center;flex-wrap:wrap;">
+          <!-- AJAX Auto/Manual Refresh -->
+          <button type="button" class="history-logs-btn" id="btnStatusRefresh" onclick="fetchStatus(false, true)" style="background:#27ae60;border-color:#27ae60;cursor:pointer;color:#fff;" title="Refresh data via AJAX without reloading page">
+            <svg id="statusRefreshSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M23 4v6h-6"></path>
+              <path d="M1 20v-6h6"></path>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="statusRefreshText">Refresh</span>
+          </button>
+
+          <!-- History Logs -->
+          <a href="/site-logs/" class="history-logs-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            History Logs
+          </a>
+
+          <!-- Export Dropdown -->
+          <div class="export-dropdown" id="exportDropdown">
+            <button class="export-btn" onclick="toggleExportDropdown()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export to Excel
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="export-dropdown-content" id="exportDropdownContent">
+              <a href="#" onclick="exportSites('all');return false;">
+                <svg class="export-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                Export All Sites
+              </a>
+              <a href="#" onclick="exportSites('active');return false;">
+                <svg class="export-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Export Active Sites
+              </a>
+              <a href="#" onclick="exportSites('non-active');return false;">
+                <svg class="export-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                Export Non-Active Sites
+              </a>
+            </div>
+          </div>
+
+          <!-- Back to Dashboard -->
+          <a href="#" class="back-link" id="backToDashboard">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 18 18" style="margin-right:7px">
+              <path d="M12 15l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sites Table -->
+    <div class="results-table-wrapper">
+      <div class="table-header"><h3>Site Details</h3></div>
+      <div class="table-responsive">
+        <table class="results-table" id="siteTable">
+          <thead>
+            <tr>
+              <th>Site ID</th><th>IMEI</th><th>Site Name</th>
+              <th>Global ID</th><th>Battery (V)</th>
+              <th>Last Communication</th><th>Aging</th>
+              <th>Site Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="siteTableBody">
+            <tr><td colspan="9" style="text-align:center;padding:40px;color:#9ca3af;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-controls" id="paginationControls" style="display:none;">
+        <div class="pagination-info" id="paginationInfo"></div>
+        <div class="pagination-links" id="paginationLinks"></div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+/* ==========================================================
+   STATE
+========================================================== */
+const PAGE_SIZE   = 10;
+let allSites      = [];   // full list from API (after status filter)
+let filteredSites = [];   // after client-side status filter
+let commData      = [];   // communication table rows
+let currentPage   = 1;
+let currentStatus = '';   // '' | 'active' | 'down'
+let unfilteredKpi = { total_sites:0, active_sites:0, non_active_sites:0 };
+
+/* ==========================================================
+   UTILITIES
+========================================================== */
+function getFilterParams() {
+  const p = new URLSearchParams();
+  const g = id => document.getElementById(id);
+
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+  } catch {}
+
+  const addWithFallback = (key, el, savedKey) => {
+    const val = (el && el.value) || (saved && saved[savedKey]) || '';
+    if (val) p.set(key, val);
+  };
+
+  addWithFallback('site_id',     g('filter-site-id'),       'site_id');
+  addWithFallback('site_name',   g('filter-site-name'),     'site_name');
+  addWithFallback('imei',        g('filter-imei'),          'imei');
+  addWithFallback('global_id',   g('filter-global-id'),     'global_id');
+  addWithFallback('state_id',    g('filter-state'),         'state_id');
+  addWithFallback('district_id', g('filter-district'),      'district_id');
+  addWithFallback('cluster_id',  g('filter-cluster'),       'cluster_id');
+  addWithFallback('ctmids',      g('client-ctmids-hidden'), 'client_ctmids');
+
+  if (currentStatus) p.set('status', currentStatus);
+  return p;
+}
+function agingText(lastComm) {
+  if (!lastComm) return '-';
+  const diff = Date.now() - new Date(lastComm).getTime();
+  if (diff < 0) return 'just now';
+  const mins  = Math.floor(diff / 60000);
+  const hours = Math.floor(mins / 60);
+  const days  = Math.floor(hours / 24);
+  if (days  > 0) return `${days} day${days>1?'s':''} ago`;
+  if (hours > 0) return `${hours} hour${hours>1?'s':''} ago`;
+  if (mins  > 0) return `${mins} min${mins>1?'s':''} ago`;
+  return 'just now';
+}
+
+function showError(msg) {
+  const el = document.getElementById('apiErrorBanner');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideError() {
+  document.getElementById('apiErrorBanner').style.display = 'none';
+}
+
+function showLoading() {
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+  document.getElementById('mainContent').classList.add('loading');
+}
+
+function hideLoading() {
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').classList.add('hidden');
+    document.getElementById('mainContent').classList.remove('loading');
+  }, 300);
+}
+
+/* ==========================================================
+   API CALL (AJAX auto-refresh & manual refresh)
+========================================================== */
+let isStatusFetching = false;
+let lastStatusFetchTime = 0;
+
+async function fetchStatus(isInitial = false, isManual = false) {
+  if (isStatusFetching) return;
+  isStatusFetching = true;
+
+  const refreshBtn  = document.getElementById('btnStatusRefresh');
+  const refreshText = document.getElementById('statusRefreshText');
+  const refreshSvg  = document.getElementById('statusRefreshSvg');
+
+  if (isManual && refreshText) {
+    refreshText.textContent = 'Refreshing...';
+    if (refreshSvg) refreshSvg.style.animation = 'spin 1s linear infinite';
+  }
+
+  // Only show the full-screen overlay when explicitly requested on initial load
+  if (isInitial) {
+    showLoading();
+  }
+  hideError();
+
+  // Remember which detail rows are expanded before updating
+  const openExpandedImeis = new Set();
+  document.querySelectorAll('.exp-row').forEach(row => {
+    if (row.style.display !== 'none') {
+      const imei = row.id.replace('expand-row-', '');
+      openExpandedImeis.add(imei);
+    }
+  });
+
+  const params = getFilterParams();
+  const url    = `/api/status/?${params.toString()}`;
+
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+
+    if (res.status === 401) {
+      window.location.href = '/';   // redirect to login
+      return;
+    }
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+
+    const data = await res.json();
+
+    /* Store globally */
+    allSites      = data.sites        || [];
+    commData      = data.communication|| [];
+    unfilteredKpi = data.unfiltered_kpi || { total_sites:0, active_sites:0, non_active_sites:0 };
+
+    /* Populate state dropdown from API */
+    populateStateDropdown(data.states || []);
+
+    /* Render KPI */
+    renderKpi(unfilteredKpi);
+
+    /* Render table smoothly without page jumping */
+    const total = allSites.length;
+    const numPages = Math.ceil(total / PAGE_SIZE) || 1;
+    if (currentPage > numPages) currentPage = numPages;
+    renderPage();
+
+    /* Restore open expanded detail rows */
+    openExpandedImeis.forEach(imei => {
+      const row = document.getElementById(`expand-row-${imei}`);
+      const btn = document.querySelector(`button[onclick*="${imei}"]`);
+      if (row && btn) {
+        const commItem = commData.find(c => String(c.imei) === String(imei));
+        if (commItem) {
+          const box = document.getElementById(`expand-box-${imei}`);
+          if (box) box.innerHTML = renderExpandBox(commItem);
+          row.style.display = 'table-row';
+          btn.textContent = 'View Details ▲';
+          btn.classList.add('expanded');
+        }
+      }
+    });
+
+    lastStatusFetchTime = Date.now();
+    const updatedEl = document.getElementById('statusLastUpdated');
+    if (updatedEl) {
+      const now = new Date();
+      updatedEl.textContent = `Last updated: ${now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}`;
+    }
+
+  } catch (err) {
+    if (isInitial) {
+      showError(`Failed to load data: ${err.message}`);
+    } else {
+      console.warn('Silent refresh error:', err.message);
+    }
+  } finally {
+    isStatusFetching = false;
+    if (isInitial) {
+      hideLoading();
+    }
+    if (refreshText) refreshText.textContent = 'Refresh';
+    if (refreshSvg) refreshSvg.style.animation = 'none';
+  }
+}
+
+/* ==========================================================
+   STATE DROPDOWN
+========================================================== */
+function populateStateDropdown(states) {
+  const sel = document.getElementById('filter-state');
+  if (!sel) return;
+
+  const current = sel.value;
+  /* Keep first "All" option, replace rest */
+  while (sel.options.length > 1) sel.remove(1);
+
+  states.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value       = s.state_id;
+    opt.textContent = s.state_name;
+    sel.appendChild(opt);
+  });
+
+  // Prefer the live DOM value; if it's empty (first load, before
+  // options existed), fall back to what's saved in localStorage so
+  // the dropdown visually shows the correct selected state too.
+  let restoreVal = current;
+  if (!restoreVal) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+      if (saved && saved.state_id) restoreVal = saved.state_id;
+    } catch {}
+  }
+
+  if (restoreVal && Array.from(sel.options).some(o => o.value == restoreVal)) {
+    sel.value = restoreVal;
+  }
+}
+/* ==========================================================
+   KPI
+========================================================== */
+function renderKpi(kpi) {
+  document.getElementById('totalCount').textContent    = kpi.total_sites;
+  document.getElementById('activeCount').textContent   = kpi.active_sites;
+  document.getElementById('nonActiveCount').textContent= kpi.non_active_sites;
+
+  /* Active button highlight */
+  ['btnAll','btnActive','btnDown'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  const map = { '':'btnAll', 'active':'btnActive', 'down':'btnDown' };
+  document.getElementById(map[currentStatus]).classList.add('active');
+}
+
+/* ==========================================================
+   TABLE RENDER
+========================================================== */
+function renderTable() {
+  currentPage = 1;   // reset to first page on every fresh render
+  renderPage();
+}
+
+function renderPage() {
+  const tbody    = document.getElementById('siteTableBody');
+  const total    = allSites.length;
+  const numPages = Math.ceil(total / PAGE_SIZE);
+  const start    = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = allSites.slice(start, start + PAGE_SIZE);
+
+  if (total === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:40px;color:#9ca3af;">No results found.</td></tr>`;
+    document.getElementById('paginationControls').style.display = 'none';
+    return;
+  }
+
+  tbody.innerHTML = pageRows.map(site => {
+    const statusColor = site.site_status === 'Active' ? '#10b981' : '#ef4444';
+    return `
+      <tr>
+        <td class="clickable-site-id" data-imei="${esc(site.imei)}" style="cursor:pointer;color:#89C2D9;">
+          <strong>${esc(site.site_id)}</strong>
+        </td>
+        <td>${esc(site.imei)}</td>
+        <td>${esc(site.site_name)}</td>
+        <td>${esc(site.global_id)}</td>
+        <td>${site.battery_v !== null ? site.battery_v : '-'}</td>
+        <td>${site.last_communication || '-'}</td>
+        <td>${agingText(site.last_communication)}</td>
+        <td><span style="color:${statusColor};font-weight:600;">${esc(site.site_status)}</span></td>
+        <td>
+          <button class="details-btn" onclick="toggleExpandRow('${esc(site.imei)}', this)">
+            View Details ▼
+          </button>
+        </td>
+      </tr>
+      <tr id="expand-row-${esc(site.imei)}" class="exp-row" style="display:none;">
+        <td colspan="9"><div id="expand-box-${esc(site.imei)}"></div></td>
+      </tr>
+    `;
+  }).join('');
+
+  /* Pagination UI */
+  renderPagination(total, numPages);
+}
+
+function renderPagination(total, numPages) {
+  const ctrl  = document.getElementById('paginationControls');
+  const info  = document.getElementById('paginationInfo');
+  const links = document.getElementById('paginationLinks');
+
+  if (numPages <= 1) { ctrl.style.display = 'none'; return; }
+
+  ctrl.style.display = 'flex';
+  info.textContent   = `Showing page ${currentPage} of ${numPages}`;
+
+  let html = '';
+
+  const navBtn = (label, page, disabled) =>
+    disabled
+      ? `<span class="disabled">${label}</span>`
+      : `<a onclick="goToPage(${page})">${label}</a>`;
+
+  html += navBtn('« First',    1,               currentPage === 1);
+  html += navBtn('Previous',   currentPage - 1, currentPage === 1);
+  html += `<span class="current-page">${currentPage}</span>`;
+  html += navBtn('Next',       currentPage + 1, currentPage === numPages);
+  html += navBtn('Last »',     numPages,        currentPage === numPages);
+
+  links.innerHTML = html;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderPage();
+  /* Scroll table back to top */
+  document.querySelector('.table-responsive')?.scrollTo({ top:0, behavior:'smooth' });
+}
+
+/* ==========================================================
+   ESCAPE HELPER (XSS prevention)
+========================================================== */
+function esc(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+/* ==========================================================
+   EXPANDABLE DETAIL ROWS  (uses commData cached from API)
+========================================================== */
+function toggleExpandRow(imei, btn) {
+  const row = document.getElementById(`expand-row-${imei}`);
+  const box = document.getElementById(`expand-box-${imei}`);
+
+  if (row.style.display === 'none') {
+    row.style.display = 'table-row';
+    btn.innerHTML = 'Hide Details ▲';
+  } else {
+    row.style.display = 'none';
+    btn.innerHTML = 'View Details ▼';
+    return;
+  }
+
+  const data = commData.find(i => String(i.imei) === String(imei));
+
+  if (!data) {
+    box.innerHTML = `<p class="no-data-message">No communication data found for this site.</p>`;
+    return;
+  }
+
+box.innerHTML = `
+    <div class="exp-card">
+      <div class="exp-grid">
+        <div class="exp-box">
+          <div class="exp-box-header">
+            <div class="exp-box-icon smps">S</div><h4>SMPS</h4>
+          </div>
+          <div class="exp-box-content">
+            <div class="exp-info-row">
+              <span class="exp-label">Make</span>
+              <span class="exp-value">${esc(data.SMPS_Make) || '-'}</span>
+            </div>
+            <div class="exp-info-row">
+              <span class="exp-label">Last COM</span>
+              <span class="exp-value">${esc(data.SMPS_LAST_COM) || '-'}</span>
+            </div>
+          </div>
+        </div>
+        <div class="exp-box">
+          <div class="exp-box-header">
+            <div class="exp-box-icon amf">A</div><h4>AMF</h4>
+          </div>
+          <div class="exp-box-content">
+            <div class="exp-info-row">
+              <span class="exp-label">Make</span>
+              <span class="exp-value">${esc(data.AMF_Make) || '-'}</span>
+            </div>
+            <div class="exp-info-row">
+              <span class="exp-label">Last COM</span>
+              <span class="exp-value">${esc(data.AMF_LAST_COM) || '-'}</span>
+            </div>
+          </div>
+        </div>
+        <div class="exp-box">
+          <div class="exp-box-header">
+            <div class="exp-box-icon dcem">D</div><h4>DCEM</h4>
+          </div>
+          <div class="exp-box-content">
+            <div class="exp-info-row">
+              <span class="exp-label">Make</span>
+              <span class="exp-value">${esc(data.DCEM_Make) || '-'}</span>
+            </div>
+            <div class="exp-info-row">
+              <span class="exp-label">Last COM</span>
+              <span class="exp-value">${esc(data.DCEM_Last_Com) || '-'}</span>
+            </div>
+          </div>
+        </div>
+        <div class="exp-box">
+          <div class="exp-box-header">
+            <div class="exp-box-icon router">R</div><h4>RMS</h4>
+          </div>
+          <div class="exp-box-content">
+            <div class="exp-info-row">
+              <span class="exp-label">IP Address</span>
+              <span class="exp-value">${esc(data.router_ip) || '-'}</span>
+            </div>
+            <div class="exp-info-row">
+              <span class="exp-label">Last COM</span>
+              <span class="exp-value">${esc(data.router_LAST_COM) || '-'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="remarks-section">
+        <strong>Remarks:</strong>
+        <p>${esc(data.Remarks) || '-'}</p>
+      </div>
+    </div>
+  `;
+}
+/* ==========================================================
+   STATUS FILTER (KPI buttons)
+========================================================== */
+function applyStatusFilter(status) {
+  currentStatus = status;
+  currentPage = 1;
+  fetchStatus(false, true);   // smooth AJAX refresh without full-page blanking
+}
+
+/* ==========================================================
+   FILTER FORM  (Search / Reset)
+========================================================== */
+function setupFilterForm() {
+  const filterForm = document.getElementById('filterForm');
+  const searchBtn  = document.querySelector('.btn-search');
+  const resetBtn   = document.querySelector('.btn-reset');
+  const stateSelect    = document.getElementById('filter-state');
+  const districtSelect = document.getElementById('filter-district');
+  const clusterSelect  = document.getElementById('filter-cluster');
+
+  // filters.html's own Search handler calls filterForm.submit(), which
+  // triggers a full page reload and cancels our AJAX fetchStatus() call.
+  // We can't edit filters.html, so disable submit() on this form instance.
+  if (filterForm) {
+    filterForm.submit = function () {};
+  }
+
+  /* Cascade: state → districts */
+//   stateSelect?.addEventListener('change', function () {
+//     if (!this.value) {
+//       districtSelect && (districtSelect.innerHTML = '<option value="">Select a state first</option>');
+//       clusterSelect  && (clusterSelect.innerHTML  = '<option value="">Select a district first</option>');
+//       return;
+//     }
+//     fetch(`/get_districts_for_filter/${this.value}/`)
+//       .then(r => r.json())
+//       .then(data => {
+//         districtSelect.innerHTML = '<option value="">All</option>';
+//         data.districts.sort((a,b) => a.name.localeCompare(b.name)).forEach(d => {
+//           const o = document.createElement('option');
+//           o.value = d.id; o.textContent = d.name;
+//           districtSelect.appendChild(o);
+//         });
+//         clusterSelect.innerHTML = '<option value="">Select a district first</option>';
+//       });
+//   });
+
+//   /* Cascade: district → clusters */
+//   districtSelect?.addEventListener('change', function () {
+//     if (!this.value) {
+//       clusterSelect && (clusterSelect.innerHTML = '<option value="">Select a district first</option>');
+//       return;
+//     }
+//     fetch(`/get_clusters_for_filter/${this.value}/`)
+//       .then(r => r.json())
+//       .then(data => {
+//         clusterSelect.innerHTML = '<option value="">All</option>';
+//         data.clusters.sort((a,b) => a.name.localeCompare(b.name)).forEach(c => {
+//           const o = document.createElement('option');
+//           o.value = c.id; o.textContent = c.name;
+//           clusterSelect.appendChild(o);
+//         });
+//       });
+//   });
+
+  /* Search */
+  searchBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    currentStatus = '';     // reset status filter on new search
+    currentPage   = 1;
+    fetchStatus(false, true); // smooth AJAX update without full reload
+    // NOTE: saveFiltersToStorage() intentionally NOT called here.
+    // filters.html's own click handler (also bound to this same button)
+    // already saves the full filter object to localStorage. Calling our
+    // smaller version here would overwrite it and wipe out state_name/
+    // district_name/cluster_name and every other field filters.html tracks.
+  });
+
+  /* Reset */
+  resetBtn?.addEventListener('click', e => {
+    e.preventDefault();
+    filterForm?.reset();
+    if (stateSelect)    stateSelect.value = '';
+    if (districtSelect) districtSelect.innerHTML = '<option value="">Select a state first</option>';
+    if (clusterSelect)  clusterSelect.innerHTML  = '<option value="">Select a district first</option>';
+    currentStatus = '';
+    currentPage   = 1;
+    localStorage.removeItem('persistentFilters');
+    fetchStatus(false, true); // smooth AJAX update
+  });
+}
+/* ==========================================================
+   PERSISTENT FILTERS  (localStorage)
+// ========================================================== */
+// function saveFiltersToStorage() {
+//   const g = id => document.getElementById(id);
+//   const filters = {
+//     site_id:     g('filter-site-id')?.value    || '',
+//     site_name:   g('filter-site-name')?.value  || '',
+//     imei:        g('filter-imei')?.value        || '',
+//     global_id:   g('filter-global-id')?.value  || '',
+//     state_id:    g('filter-state')?.value       || '',
+//     district_id: g('filter-district')?.value    || '',
+//     cluster_id:  g('filter-cluster')?.value     || '',
+//   };
+//   localStorage.setItem('persistentFilters', JSON.stringify(filters));
+// }
+
+// function restoreFiltersFromStorage() {
+//   const saved = JSON.parse(localStorage.getItem('persistentFilters') || '{}');
+//   const g = id => document.getElementById(id);
+
+//   if (saved.site_id)   { const el = g('filter-site-id');   if (el) el.value = saved.site_id;   }
+//   if (saved.site_name) { const el = g('filter-site-name'); if (el) el.value = saved.site_name; }
+//   if (saved.imei)      { const el = g('filter-imei');       if (el) el.value = saved.imei;      }
+//   if (saved.global_id) { const el = g('filter-global-id'); if (el) el.value = saved.global_id; }
+
+//   /* State needs to be set before cascade can work; district/cluster
+//      will be populated once the API returns the state list */
+//   if (saved.state_id) {
+//     const stateEl = g('filter-state');
+//     if (stateEl) stateEl.value = saved.state_id;
+
+//     if (saved.district_id) {
+//       fetch(`/get_districts_for_filter/${saved.state_id}/`)
+//         .then(r => r.json())
+//         .then(data => {
+//           const distEl = g('filter-district');
+//           if (!distEl) return;
+//           distEl.innerHTML = '<option value="">All</option>';
+//           data.districts.sort((a,b)=>a.name.localeCompare(b.name)).forEach(d => {
+//             const o = document.createElement('option');
+//             o.value=d.id; o.textContent=d.name; distEl.appendChild(o);
+//           });
+//           distEl.value = saved.district_id;
+
+//           if (saved.cluster_id) {
+//             fetch(`/get_clusters_for_filter/${saved.district_id}/`)
+//               .then(r => r.json())
+//               .then(data2 => {
+//                 const clustEl = g('filter-cluster');
+//                 if (!clustEl) return;
+//                 clustEl.innerHTML = '<option value="">All</option>';
+//                 data2.clusters.sort((a,b)=>a.name.localeCompare(b.name)).forEach(c => {
+//                   const o = document.createElement('option');
+//                   o.value=c.id; o.textContent=c.name; clustEl.appendChild(o);
+//                 });
+//                 clustEl.value = saved.cluster_id;
+//               });
+//           }
+//         });
+//     }
+//   }
+// }
+
+/* ==========================================================
+   EXPORT  (unchanged — hits existing export endpoint)
+========================================================== */
+function toggleExportDropdown() {
+  document.getElementById('exportDropdown').classList.toggle('active');
+}
+
+document.addEventListener('click', e => {
+  const dd = document.getElementById('exportDropdown');
+  if (dd && !dd.contains(e.target)) dd.classList.remove('active');
+});
+
+function exportSites(exportType) {
+  document.getElementById('exportDropdown').classList.remove('active');
+
+  const p = getFilterParams();
+  p.set('export_type', exportType);
+  // Remove the status param — let export_type control what gets exported
+  if (exportType === 'active')      p.set('status', 'active');
+  else if (exportType === 'non-active') p.set('status', 'down');
+  else                              p.delete('status');
+
+  window.location.href = `/export_sites_excel/?${p.toString()}`;
+}
+
+/* ==========================================================
+   CLICKABLE SITE IDs  (delegation — works after dynamic render)
+========================================================== */
+document.getElementById('siteTableBody').addEventListener('click', e => {
+  const cell = e.target.closest('.clickable-site-id');
+  if (cell) window.location.href = `/single_site_detail/${cell.dataset.imei}/`;
+});
+
+/* ==========================================================
+   BACK TO DASHBOARD
+========================================================== */
+document.getElementById('backToDashboard')?.addEventListener('click', e => {
+  e.preventDefault();
+  const qs = localStorage.getItem('filterQueryString') || '';
+  window.location.href = `/index/${qs ? '?' + qs : ''}`;
+});
+
+/* ==========================================================
+   BOOTSTRAP
+========================================================== */
+/* ==========================================================
+   WAIT FOR filters.html'S ASYNC RESTORE TO FINISH
+   (state/district/cluster selects are populated asynchronously
+   by filters.html; poll until they catch up, or time out)
+========================================================== */
+function waitForFiltersRestored(maxWaitMs = 2000) {
+  return new Promise(resolve => {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem('persistentFilters') || 'null');
+    } catch {
+      saved = null;
+    }
+    if (!saved || (!saved.state_id && !saved.client_ctmids)) {
+      resolve();
+      return;
+    }
+    const start = Date.now();
+    (function check() {
+      const stateEl  = document.getElementById('filter-state');
+      const distEl   = document.getElementById('filter-district');
+      const clustEl  = document.getElementById('filter-cluster');
+      const clientEl = document.getElementById('client-ctmids-hidden');
+      const stateOk  = !saved.state_id      || (stateEl  && stateEl.value === saved.state_id);
+      const distOk   = !saved.district_id   || (distEl   && distEl.value === saved.district_id);
+      const clustOk  = !saved.cluster_id    || (clustEl  && clustEl.value === saved.cluster_id);
+      const clientOk = !saved.client_ctmids || (clientEl && clientEl.value === saved.client_ctmids);
+      if ((stateOk && distOk && clustOk && clientOk) || (Date.now() - start > maxWaitMs)) {
+        resolve();
+      } else {
+        setTimeout(check, 100);
+      }
+    })();
+  });
+}
+/* ==========================================================
+   AUTO-REFRESH (Timer & Visibility Guard)
+========================================================== */
+let statusAutoRefreshTimer = null;
+const STATUS_REFRESH_INTERVAL_MS = 60000; // 60 seconds - keeps data fresh without overloading server
+
+function startStatusAutoRefresh() {
+  if (statusAutoRefreshTimer) clearInterval(statusAutoRefreshTimer);
+  statusAutoRefreshTimer = setInterval(() => {
+    // Only refresh when tab is visible to prevent unnecessary server load
+    if (!document.hidden) {
+      fetchStatus(false, false);
+    }
+  }, STATUS_REFRESH_INTERVAL_MS);
+}
+
+// When returning to tab, refresh if data is older than interval
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && (Date.now() - lastStatusFetchTime > STATUS_REFRESH_INTERVAL_MS)) {
+    fetchStatus(false, false);
+  }
+});
+
+/* ==========================================================
+   BOOTSTRAP
+========================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  setupFilterForm();
+//   restoreFiltersFromStorage();
+  waitForFiltersRestored().then(() => {
+    fetchStatus(true, false);   // Initial load with overlay
+    startStatusAutoRefresh();
+  });
+});
+</script>
+
+{% endblock body %}

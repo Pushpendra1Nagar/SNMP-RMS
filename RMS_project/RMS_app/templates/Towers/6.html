@@ -1,0 +1,1098 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+:root {
+    --background-light: #c5d4ee;
+    --background-dark: #141f34;
+    --card-light: #fff;
+    --card-dark: #141f34;
+    --card-text-light: #233344;
+    --card-text-dark: #d5d9e4;
+    --card-border-light: #e4e8ef;
+    --card-border-dark: #364665;
+    --box-shadow-light: 0 2px 8px rgba(22, 36, 59, 0.2);
+    --box-shadow-dark: 0 2px 8px rgba(10, 24, 48, 0.12);
+    --accent-blue: #01497C;
+    --accent-light-blue: #61A5C2;
+    --accent-medium-blue: #2A6F97;
+    --accent-dark-blue: #013A63;
+    --accent-very-light-blue: #89C2D9;
+    --accent-very-dark-blue: #012A4A;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+.main-content {
+    margin-left: 72px;
+    margin-top: 56px;
+    padding: 24px;
+    width: calc(100vw - 72px);
+    transition: margin-left 0.3s ease, width 0.3s ease;
+    min-height: calc(100vh - 56px);
+    background: var(--background-light);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: var(--card-text-light);
+}
+
+.dark-mode .main-content {
+    background: var(--background-dark);
+    color: var(--card-text-dark);
+}
+
+.sidebar:hover ~ .main-content {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+}
+
+.header {
+    background: var(--card-light);
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 25px;
+    box-shadow: var(--box-shadow-light);
+    border: 1px solid var(--card-border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.dark-mode .header {
+    background: var(--card-dark);
+    box-shadow: var(--box-shadow-dark);
+    border: 1px solid var(--card-border-dark);
+}
+
+.header h1 {
+    color: var(--accent-blue);
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dark-mode .header h1 { 
+    color: var(--accent-light-blue); 
+}
+
+.header p { 
+    font-size: 14px; 
+    color: #666; 
+}
+
+.dark-mode .header p { 
+    color: #e5e5e5; 
+}
+
+.theme-toggle {
+    background: var(--accent-very-light-blue);
+    border: 2px solid var(--card-border-light);
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--accent-blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.dark-mode .theme-toggle {
+    background: var(--accent-medium-blue);
+    border-color: var(--card-border-dark);
+    color: var(--accent-light-blue);
+}
+
+.theme-toggle:hover {
+    background: var(--accent-light-blue);
+    color: white;
+    transform: translateY(-1px);
+}
+
+/* KPI strip */
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 0 0 25px 0;
+}
+
+.kpi {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--box-shadow-light);
+    transition: transform 0.2s;
+    border-left: 5px solid var(--accent-medium-blue);
+}
+
+.dark-mode .kpi {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.kpi:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(22, 36, 59, 0.3);
+}
+
+.kpi .val {
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--accent-blue);
+    margin-bottom: 8px;
+}
+
+.dark-mode .kpi .val {
+    color: var(--accent-light-blue);
+}
+
+.kpi .lbl {
+    font-size: 14px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .kpi .lbl {
+    color: var(--card-text-dark);
+}
+
+.kpi.alert .val {
+    color: #e36a5d;
+}
+
+/* Grid Layout */
+.grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.9fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.card {
+    background: var(--card-light);
+    border: 1px solid var(--card-border-light);
+    border-radius: 12px;
+    box-shadow: var(--box-shadow-light);
+    padding: 24px;
+    transition: transform 0.2s;
+}
+
+.dark-mode .card {
+    background: var(--card-dark);
+    border-color: var(--card-border-dark);
+    box-shadow: var(--box-shadow-dark);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    color: var(--accent-blue);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dark-mode .card h3 {
+    color: var(--accent-light-blue);
+}
+
+.chart-container {
+    height: 260px;
+    position: relative;
+    margin-bottom: 15px;
+}
+
+/* Slider */
+.slider-container {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.slider-container input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent-blue);
+}
+
+.dark-mode .slider-container input[type="range"] {
+    accent-color: var(--accent-light-blue);
+}
+
+.slider-value {
+    font-weight: 600;
+    color: var(--accent-blue);
+    min-width: 30px;
+}
+
+.dark-mode .slider-value {
+    color: var(--accent-light-blue);
+}
+
+/* Heatmap */
+.heatmap {
+    height: 260px;
+    position: relative;
+    background: var(--accent-very-light-blue);
+    border: 1px solid var(--card-border-light);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.dark-mode .heatmap {
+    background: var(--accent-medium-blue);
+    border-color: var(--card-border-dark);
+}
+
+.heatmap svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.8;
+}
+
+.bubble {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: rgba(1, 73, 124, 0.3);
+    border: 2px solid rgba(1, 73, 124, 0.5);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.dark-mode .bubble {
+    background: rgba(97, 165, 194, 0.4);
+    border: 2px solid rgba(97, 165, 194, 0.6);
+}
+
+.bubble:hover {
+    box-shadow: 0 8px 16px rgba(1, 73, 124, 0.3);
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+.dark-mode .bubble:hover {
+    box-shadow: 0 8px 16px rgba(97, 165, 194, 0.3);
+}
+
+.bubble.active {
+    box-shadow: 0 0 0 3px rgba(1, 73, 124, 0.5);
+    z-index: 10;
+}
+
+.dark-mode .bubble.active {
+    box-shadow: 0 0 0 3px rgba(97, 165, 194, 0.5);
+}
+
+.legend {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--card-text-light);
+    margin-top: 10px;
+}
+
+.dark-mode .legend {
+    color: var(--card-text-dark);
+}
+
+.legend span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(1, 73, 124, 0.3);
+    border: 1px solid rgba(1, 73, 124, 0.5);
+}
+
+.dark-mode .legend span {
+    background: rgba(97, 165, 194, 0.4);
+    border: 1px solid rgba(97, 165, 194, 0.6);
+}
+
+/* Kanban */
+.tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.tab {
+    border: 2px solid var(--card-border-light);
+    background: transparent;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    color: var(--card-text-light);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.dark-mode .tab {
+    border-color: var(--card-border-dark);
+    color: var(--card-text-dark);
+}
+
+.tab.active {
+    background: var(--accent-medium-blue);
+    border-color: var(--accent-medium-blue);
+    color: white;
+}
+
+.kanban {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+}
+
+.kanban-col {
+    background: var(--accent-very-light-blue);
+    border: 1px solid var(--card-border-light);
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 120px;
+}
+
+.dark-mode .kanban-col {
+    background: var(--accent-medium-blue);
+    border-color: var(--card-border-dark);
+}
+
+.kanban-col h4 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    color: var(--accent-blue);
+    font-weight: 600;
+}
+
+.dark-mode .kanban-col h4 {
+    color: var(--accent-light-blue);
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--accent-light-blue);
+    background: var(--card-light);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--box-shadow-light);
+    margin: 0 8px 8px 0;
+    color: var(--card-text-light);
+}
+
+.dark-mode .pill {
+    background: var(--card-dark);
+    border-color: var(--accent-medium-blue);
+    box-shadow: var(--box-shadow-dark);
+    color: var(--card-text-dark);
+}
+
+/* Alerts */
+.alert-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--card-border-light);
+}
+
+.dark-mode .alert-item {
+    border-bottom: 1px solid var(--card-border-dark);
+}
+
+.alert-item:last-child {
+    border-bottom: none;
+}
+
+.alert-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(227, 106, 93, 0.2);
+    border: 1px solid rgba(227, 106, 93, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e36a5d;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.alert-content {
+    flex: 1;
+}
+
+.alert-content .time {
+    font-size: 12px;
+    color: #666;
+    margin-top: 2px;
+}
+
+.dark-mode .alert-content .time {
+    color: #e5e5e5;
+}
+
+/* Table */
+.table-container {
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--card-border-light);
+    text-align: left;
+    font-size: 14px;
+}
+
+.dark-mode .data-table th,
+.dark-mode .data-table td {
+    border-bottom: 1px solid var(--card-border-dark);
+}
+
+.data-table th {
+    background: var(--accent-very-light-blue);
+    font-weight: 600;
+    color: var(--card-text-light);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dark-mode .data-table th {
+    background: var(--accent-medium-blue);
+    color: white;
+}
+
+.data-table tbody tr:hover {
+    background: rgba(137, 194, 217, 0.1);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.chip.ok {
+    background: rgba(137, 194, 217, 0.2);
+    color: var(--accent-very-light-blue);
+}
+
+.chip.warn {
+    background: rgba(97, 165, 194, 0.2);
+    color: var(--accent-light-blue);
+}
+
+.chip.danger {
+    background: rgba(1, 58, 99, 0.2);
+    color: var(--accent-dark-blue);
+}
+
+.dark-mode .chip.danger {
+    color: #e36a5d;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.main-content {
+    animation: fadeIn 0.5s ease-in;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .row {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        width: 100vw;
+        padding: 16px;
+        margin-top: 56px;
+    }
+
+    .sidebar:hover ~ .main-content {
+        margin-left: 0;
+        width: 100vw;
+    }
+
+    .header {
+        padding: 20px;
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    .header h1 {
+        font-size: 24px;
+    }
+
+    .kpis {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .chart-container {
+        height: 220px;
+    }
+
+    .heatmap {
+        height: 220px;
+    }
+
+    .kanban {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .kanban-col {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 12px;
+    }
+
+    .header {
+        padding: 16px;
+    }
+
+    .kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .chart-container {
+        height: 200px;
+    }
+
+    .heatmap {
+        height: 200px;
+    }
+
+    .tabs {
+        justify-content: center;
+    }
+
+    .tab {
+        flex: 1;
+        min-width: 100px;
+        text-align: center;
+    }
+
+    .data-table {
+        font-size: 12px;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 8px 6px;
+    }
+}
+
+/* Loading state */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--card-text-light);
+}
+
+.dark-mode .loading {
+    color: var(--card-text-dark);
+}
+</style>
+
+<main class="main-content">
+    <div class="header">
+        <div>
+            <h1><i class="ri-bar-chart-2-line"></i> High Load Towers</h1>
+            <p>Monitor and manage towers with critical load conditions</p>
+        </div>
+        <button class="theme-toggle" id="themeBtn">
+            <i class="ri-contrast-2-line"></i> <span id="themeText">Light Mode</span>
+        </button>
+    </div>
+
+    <div class="container">
+        <!-- KPI Strip -->
+        <section class="kpis">
+            <div class="kpi">
+                <div class="val" id="kpiHigh">45</div>
+                <div class="lbl">High Load Towers</div>
+            </div>
+            <div class="kpi alert">
+                <div class="val" id="kpiCritical">12</div>
+                <div class="lbl">Critical Alerts</div>
+            </div>
+            <div class="kpi">
+                <div class="val" id="kpiLimit">53%</div>
+                <div class="lbl">Load Limit Utilization</div>
+            </div>
+            <div class="kpi">
+                <div class="val" id="kpiPending">18</div>
+                <div class="lbl">Pending Issues</div>
+            </div>
+        </section>
+
+        <section class="grid">
+            <!-- Scatter + Slider -->
+            <div class="card">
+                <h3><i class="ri-scatter-chart-line"></i> Load vs. Risk Analysis</h3>
+                <div class="chart-container">
+                    <canvas id="scatterChart"></canvas>
+                </div>
+                <div class="slider-container">
+                    <input id="thresholdSlider" type="range" min="0" max="40" value="12" step="1">
+                    <span class="slider-value"><span id="thresholdValue">12</span> kN</span>
+                </div>
+            </div>
+            
+            <!-- Heatmap -->
+            <div class="card">
+                <h3><i class="ri-map-pin-heat-line"></i> Regional Heatmap</h3>
+                <div class="heatmap" id="heatmap">
+                    <svg viewBox="0 0 400 420" aria-hidden="true">
+                        <path d="M90 120 L140 90 L210 110 L260 80 L320 120 L300 170 L350 210 L300 240 L260 280 L210 260 L180 300 L150 280 L120 240 L90 250 L80 200 L100 160 Z"
+                            fill="rgba(137, 194, 217, 0.3)" stroke="rgba(97, 165, 194, 0.5)" />
+                    </svg>
+                    <div class="bubble" data-region="NCR" style="left:55%; top:42%; width:46px; height:46px" title="Delhi NCR"></div>
+                    <div class="bubble" data-region="Mumbai" style="left:35%; top:62%; width:38px; height:38px" title="Mumbai"></div>
+                    <div class="bubble" data-region="Kolkata" style="left:70%; top:60%; width:32px; height:32px" title="Kolkata"></div>
+                    <div class="bubble" data-region="Bengaluru" style="left:45%; top:78%; width:34px; height:34px" title="Bengaluru"></div>
+                    <div class="bubble" data-region="Hyderabad" style="left:50%; top:68%; width:28px; height:28px" title="Hyderabad"></div>
+                </div>
+                <div class="legend">
+                    <span></span> Bubble size = count of high-load towers (click to filter)
+                </div>
+            </div>
+        </section>
+
+        <section class="row">
+            <div class="card">
+                <h3><i class="ri-progress-3-line"></i> Tag & Track Closure</h3>
+                <div class="tabs" id="trackingTabs">
+                    <button class="tab active" data-tab="open">Open Issues</button>
+                    <button class="tab" data-tab="progress">In Progress</button>
+                    <button class="tab" data-tab="closed">Closed</button>
+                </div>
+                <div class="kanban" id="trackingBoard">
+                    <div class="kanban-col" data-col="open">
+                        <h4>Open Issues</h4>
+                        <div class="pill">TWR-9674 · Tagging</div>
+                        <div class="pill">TWR-8811 · Review</div>
+                        <div class="pill">TWR-7742 · Validation</div>
+                    </div>
+                    <div class="kanban-col" data-col="progress" style="display: none;">
+                        <h4>In Progress</h4>
+                        <div class="pill">TWR-4975 · Reinforce</div>
+                        <div class="pill">TWR-43BG · Inspection</div>
+                    </div>
+                    <div class="kanban-col" data-col="closed" style="display: none;">
+                        <h4>Closed</h4>
+                        <div class="pill">TWR-3201 · Resolved</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="ri-alarm-warning-line"></i> Critical Alerts</h3>
+                <div class="alert-item">
+                    <div class="alert-dot">!</div>
+                    <div class="alert-content">
+                        <div>Tower experiencing high load — <strong>#9978</strong></div>
+                        <div class="time">5 minutes ago</div>
+                    </div>
+                </div>
+                <div class="alert-item">
+                    <div class="alert-dot">!</div>
+                    <div class="alert-content">
+                        <div>Tower experiencing high load — <strong>#9678</strong></div>
+                        <div class="time">1 hour ago</div>
+                    </div>
+                </div>
+                <div class="alert-item">
+                    <div class="alert-dot">!</div>
+                    <div class="alert-content">
+                        <div>Wind gusts exceed design — <strong>#9911</strong></div>
+                        <div class="time">1 hour ago</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3><i class="ri-table-line"></i> Tower Summary</h3>
+            <div class="table-container">
+                <table class="data-table" id="towersTable">
+                    <thead>
+                        <tr>
+                            <th>Tower ID</th>
+                            <th>Region</th>
+                            <th>Load</th>
+                            <th>Risk Level</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="towersTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // Theme toggle functionality
+    const themeBtn = document.getElementById('themeBtn');
+    const themeText = document.getElementById('themeText');
+    
+    function updateThemeButton() {
+        const isDark = document.body.classList.contains('dark-mode');
+        themeText.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    }
+    
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        updateThemeButton();
+        rebuildCharts();
+    });
+
+    // Initialize theme
+    updateThemeButton();
+
+    // Sample data
+    const regions = ['NCR', 'Mumbai', 'Kolkata', 'Bengaluru', 'Hyderabad'];
+    const points = Array.from({ length: 60 }, (_, i) => ({
+        x: Math.round(Math.random() * 40),
+        y: Math.round(Math.random() * 24),
+        region: regions[i % regions.length]
+    }));
+
+    // Vertical threshold plugin
+    const vlinePlugin = {
+        id: 'vline',
+        afterDatasetsDraw(chart, args, opts) {
+            const th = Number(opts.threshold ?? 0);
+            const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+            const xPos = x.getPixelForValue(th);
+            ctx.save();
+            ctx.strokeStyle = '#e36a5d';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(xPos, bottom);
+            ctx.lineTo(xPos, top);
+            ctx.stroke();
+            ctx.restore();
+        }
+    };
+    
+    Chart.register(vlinePlugin);
+
+    // Chart instances
+    let scatterChart;
+    let activeRegion = null;
+
+    // Theme colors
+    function getThemeColors() {
+        const dark = document.body.classList.contains('dark-mode');
+        return dark ? {
+            grid: 'rgba(213, 217, 228, 0.15)',
+            tick: '#d5d9e4',
+            point: '#89C2D9',
+            background: '#141f34'
+        } : {
+            grid: 'rgba(35, 51, 68, 0.12)',
+            tick: '#233344',
+            point: '#01497C',
+            background: '#c5d4ee'
+        };
+    }
+
+    // Filter points by active region
+    function getFilteredPoints() {
+        return points.filter(p => !activeRegion || p.region === activeRegion);
+    }
+
+    // Build scatter chart
+    function buildScatterChart() {
+        const theme = getThemeColors();
+        const ctx = document.getElementById('scatterChart').getContext('2d');
+        
+        if (scatterChart) {
+            scatterChart.destroy();
+        }
+
+        scatterChart = new Chart(ctx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Towers',
+                    data: getFilteredPoints(),
+                    pointRadius: 6,
+                    pointBackgroundColor: (ctx) => {
+                        const th = ctx.chart.options.plugins.vline.threshold;
+                        return ctx.raw.x >= th ? '#e36a5d' : theme.point;
+                    },
+                    pointBorderColor: theme.background,
+                    pointBorderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => {
+                                const point = context.raw;
+                                return `Load: ${point.x} kN, Risk: ${point.y} m/s, Region: ${point.region}`;
+                            }
+                        }
+                    },
+                    vline: { threshold: Number(document.getElementById('thresholdSlider').value) }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Load (kN)',
+                            color: theme.tick
+                        },
+                        ticks: { color: theme.tick },
+                        grid: { color: theme.grid },
+                        min: 0,
+                        max: 40
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Risk Level (m/s)',
+                            color: theme.tick
+                        },
+                        ticks: { color: theme.tick },
+                        grid: { color: theme.grid },
+                        min: 0,
+                        max: 26
+                    }
+                }
+            }
+        });
+    }
+
+    // Update threshold
+    function updateThreshold() {
+        const threshold = Number(document.getElementById('thresholdSlider').value);
+        document.getElementById('thresholdValue').textContent = threshold;
+        
+        if (scatterChart) {
+            scatterChart.options.plugins.vline.threshold = threshold;
+            scatterChart.update();
+        }
+        
+        const aboveThreshold = getFilteredPoints().filter(p => p.x >= threshold).length;
+        document.getElementById('kpiCritical').textContent = aboveThreshold;
+    }
+
+    // Rebuild charts on theme change
+    function rebuildCharts() {
+        buildScatterChart();
+        updateThreshold();
+    }
+
+    // Tab functionality
+    function initializeTabs() {
+        const tabs = document.querySelectorAll('#trackingTabs .tab');
+        const columns = document.querySelectorAll('#trackingBoard .kanban-col');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.dataset.tab;
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show/hide columns
+                columns.forEach(col => {
+                    col.style.display = col.dataset.col === targetTab ? 'block' : 'none';
+                });
+            });
+        });
+    }
+
+    // Table data and rendering
+    const towerData = [
+        { id: 'TWR-1234', region: 'NCR', load: '69 kN', risk: '42 m/s', status: 'Open' },
+        { id: 'TWR-1335', region: 'Mumbai', load: '79 kN', risk: '63 m/s', status: 'Alert' },
+        { id: 'TWR-1230', region: 'Kolkata', load: '65 kN', risk: '40 m/s', status: 'Alert' },
+        { id: 'TWR-1232', region: 'Bengaluru', load: '69 kN', risk: '58 m/s', status: 'Open' },
+        { id: 'TWR-1456', region: 'Hyderabad', load: '60 kN', risk: '58 m/s', status: 'Alert' }
+    ];
+
+    function getStatusChip(status) {
+        switch (status) {
+            case 'Open':
+                return '<span class="chip ok">Open</span>';
+            case 'Alert':
+                return '<span class="chip danger">Alert</span>';
+            default:
+                return '<span class="chip warn">Pending</span>';
+        }
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('towersTableBody');
+        tbody.innerHTML = '';
+        
+        const filteredData = activeRegion ? 
+            towerData.filter(row => row.region === activeRegion) : 
+            towerData;
+            
+        filteredData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${row.id}</strong></td>
+                <td>${row.region}</td>
+                <td>${row.load}</td>
+                <td>${row.risk}</td>
+                <td>${getStatusChip(row.status)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // Region bubble interactions
+    function initializeBubbles() {
+        const bubbles = document.querySelectorAll('.bubble');
+        
+        bubbles.forEach(bubble => {
+            bubble.addEventListener('click', () => {
+                const region = bubble.dataset.region;
+                
+                if (activeRegion === region) {
+                    // Clear filter if same region clicked again
+                    activeRegion = null;
+                    bubble.classList.remove('active');
+                } else {
+                    // Set new filter
+                    activeRegion = region;
+                    bubbles.forEach(b => b.classList.remove('active'));
+                    bubble.classList.add('active');
+                }
+                
+                rebuildCharts();
+                renderTable();
+            });
+        });
+    }
+
+    // Event listeners
+    document.getElementById('thresholdSlider').addEventListener('input', updateThreshold);
+
+    // Handle sidebar interactions
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebar = document.querySelector('.sidebar');
+        
+        if (sidebar) {
+            // Rebuild charts when sidebar state changes
+            const observer = new MutationObserver(() => {
+                setTimeout(rebuildCharts, 100);
+            });
+            
+            observer.observe(sidebar, {
+                attributes: true,
+                attributeFilter: ['class']
+            });
+        }
+    });
+
+    // Responsive adjustments
+    function handleResize() {
+        if (window.innerWidth <= 768) {
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.style.marginLeft = '0';
+                mainContent.style.width = '100vw';
+            }
+        }
+    }
+
+    window.addEventListener('resize', handleResize);
+    handleResize(); // Initial check
+
+    // Initialize everything
+    function initializePage() {
+        buildScatterChart();
+        updateThreshold();
+        initializeTabs();
+        initializeBubbles();
+        renderTable();
+    }
+
+    // Start the application
+    initializePage();
+</script>
+{% endblock body %}

@@ -1,0 +1,1859 @@
+{% extends "base.html" %}{% block div_class %}no-sidebar{% endblock %} {% block body %}
+<link
+  href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap"
+  rel="stylesheet"
+/>
+<!-- Font Awesome -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+/>
+<!-- Remixicon -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.min.css"
+/>
+
+<style>
+  :root {
+    --bg-card-border: #2189e5ff;
+    --background-light: #c5d4eeff;
+    --background-dark: linear-gradient(180deg, #141f34 0%, #101c2c 100%);
+    --color-light: #1e293b;
+    --black: #000;
+    --white: #fff;
+  }
+  div.no-sidebar .sidebar {
+    display: none !important;
+  }
+  div.no-sidebar .main-content {
+    margin-left: 0 !important;
+    display: flex;
+  }
+    a {
+    display: inline-flex;
+    align-items: center;
+    background-color: transparent;
+    color: #141f34;
+    margin-bottom: 1rem;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  .dark-mode a {
+    color: #fff;
+  }
+  body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    font-family: "Roboto", Arial, sans-serif;
+    background: var(--background-light);
+    color: #fff;
+  }
+  body.dark-mode {
+    background: var(--background-dark);
+  }
+  .min-h-screen {    
+    width: 100%;
+  }
+  .container {
+    max-width: 100%;
+    padding: 72px 16px 0px 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--bg-card-border);
+    padding: 16px;
+  }
+  .dark-mode .card {
+    background: #18243a;
+  }
+  hr {
+    border: none;
+    border-top: 1px solid #374151;
+    margin-bottom: 16px;
+  }
+
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card-color);
+    background: #fff;
+    padding: 24px;
+    border-radius: 10px;
+    border: 1px solid var(--bg-card-border);
+    margin-bottom: 16px;
+  }
+  .dark-mode .dashboard-header {
+    background: #18243a;
+  }
+  .dashboard-title {
+    font-size: 2rem;
+    margin: 0;
+    padding: 0;
+    font-weight: bold;
+    {% comment %} color: #1a70fcff; {% endcomment %}
+    color: #1a70fcff;
+    
+  }
+  .dark-mode .dashboard-title {
+    color: rgb(96 165 250);
+  }
+  .dashboard-subtitle {
+    color: #64666aff;
+    font-size: 0.9rem;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+  .dark-mode .dashboard-subtitle {
+    color: rgb(156 163 175);
+  }
+  .dashboard-status {
+    text-align: right;
+  }
+  .status-pill {
+    display: inline-block;
+    background: #468FAF;
+    border: 1px solid var(--black);
+    color: #fff;
+    padding: 3px 10px 3px 10px;
+    border-radius: 24px;
+    font-weight: 300;
+    font-size: 1rem;
+    margin-bottom: 4px;
+    animation: status-pill 2s infinite;
+  }
+  .dark-mode .status-pill {
+    border: 1px solid var(--white);
+  }
+  @keyframes status-pill {
+    0% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.3;
+    }
+  }
+  .status-pill i {
+    margin-right: 8px;
+  }
+  .last-updated {
+    color: #64666aff;
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  .dark-mode .last-updated {
+    color: rgb(156 163 175);
+  }
+  .card-title {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-top: 3px;
+    margin-bottom: 18px;
+    color : #1a70fcff;
+  }
+  .card-title i {
+    margin-right: 7px;
+    font-size: 1.2rem;
+  }
+  .card-title.blue {
+    color: #1a70fcff;
+  }
+  .dark-mode .card-title.blue {
+    color: rgb(96 165 250);
+  }
+  .card-title.purple {
+    color: #7c50ffff;
+  }
+  .dark-mode .card-title.purple {
+    color: #a78bfa;
+  }
+  .card-title.red {
+    color: #f92626ff; ;
+  }
+  .dark-mode .card-title.red {
+    color: rgb(248 113 113);
+  }
+  .card-title.cyan {
+    color: #00ddffff; ;
+  }
+  .dark-mode .card-title.cyan {
+    color: rgb(34 211 238);
+  }
+  .card-title.yellow {
+    color: #ffcc00ff; 
+  }
+  .dark-mode .card-title.yellow {
+    color: rgb(250 204 21);
+  }
+  .card-title.orange {
+    color: #fc780cff;
+  }
+  .dark-mode .card-title.orange {
+    color:  #fb923c;
+  }
+
+
+  .site-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+    gap: 10px;
+    margin-bottom: 0px;
+  }
+  .site-detail {
+    display: flex;
+    align-items: center;
+    background: #dae2ebff;
+    border-radius: 10px;
+    padding: 14px;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .dark-mode .site-detail {
+    background: #475569;
+  }
+  .site-detail:hover {
+    background: #e2e8f0; ;
+  }
+  .dark-mode .site-detail:hover {
+    background: #2c3e56ff;
+  }
+  .site-detail-icon {
+    display: flex;
+    width: 20px;
+    height: 20px;
+    background: #2563eb;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-right: 10px;
+  }
+  .site-detail-icon.blue {
+    background: transparent;
+    padding: 13px;
+    border: 1px solid #000;
+  }
+  .site-detail-label {
+    color: #64748b;
+    font-size: 0.8rem;
+    padding-bottom: 2px;
+    margin: 0;
+  }
+  .dark-mode .site-detail-label {
+    color: #94a3b8;
+  }
+  .site-detail-value {
+    color: #1e293b;
+    font-weight: 500;
+    padding: 0;
+    margin: 0;
+    font-size: 1rem;
+  }
+  .dark-mode .site-detail-value {
+    color: #fff;
+  }
+
+  .channel-config {
+    margin-top: 12px;
+    background: #dae2ebff;
+    border-radius: 10px;
+    padding: 14px;
+    color: #1a70fcff;
+  }
+  .dark-mode .channel-config {
+    background: #475569;
+    color: #fff;
+    border: 1px solid #000;
+  }
+  .channel-title {
+    color: #1a70fcff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+  .channel-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    {% comment %} border: 1px solid #000; {% endcomment %}
+  }
+  .channel-cell {
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+    {% comment %} color: #1e293b; {% endcomment %}
+    color: #2A6F97;
+    font-size: 0.97rem;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid #000;
+  }
+  .dark-mode .channel-cell {
+    background: #475569;
+    color: #fff;
+  }
+  .channel-cell span:first-child {
+    color: #5f6870ff ;
+    font-size: 0.7rem;
+  }
+  .dark-mode .channel-cell span:first-child {
+    color: #cbd5e1;
+  }`
+  .channel-cell span:last-child {
+    font-weight: 600;
+  }
+
+  .contact-list {
+    display: grid;
+  }
+  .contact-card {
+    background: #dae2ebff;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 6px;
+    transition: background 0.2s;
+  }
+  .dark-mode  .contact-card {
+    background: #475569;
+  }
+  .contact-card:hover {
+    background: #e2e8f0;
+  }
+  .dark-mode .contact-card:hover {
+    background: #475569;
+  }
+  .contact-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-light);
+  }
+  .dark-mode .header-3 {
+    color: #fff;
+  }
+  .site-contact {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #414953ff;
+  }
+  .dark-mode .site-contact {
+    color: #94a3b8;
+  }
+  .contact-photo {
+    width: 25px;
+    height: 25px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    padding: 3px;
+    margin-right: 8px;
+    font-size: 1.1rem;
+    border: 1px solid #000;
+  }
+  .dark-mode .contact-photo {
+    background: transparent;
+  }
+  .contact-phone {
+    display: flex;
+    align-items: center;
+    color: #16a34a;
+    margin-top: 8px;
+    font-size: 1rem;
+  }
+  .dark-mode .contact-phone {
+    color: #22c55e;
+  }
+  .contact-phone span {
+    margin-left: 6px;
+    color: #2f405bff;
+    font-size: 1rem;
+  }
+  .dark-mode .contact-phone span {
+    color: #94a3b8;
+  }
+  .flex {
+    display: flex;
+    align-items: center;
+  }
+
+  .contact-level {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.83rem;
+    font-weight: 600;
+  }
+  .contact-level.levelone {
+    font-size: 0.7rem;
+    padding: 5px 10px;
+    background: #2C7DA0;
+    color: #fee2e2;
+  }
+  .contact-level.leveltwo {
+    font-size: 0.7rem;
+    padding: 5px 10px;
+    background: #2C7DA0;
+    color: #fff;
+  }
+  .contact-level.levelthree {
+    font-size: 0.7rem;
+    padding: 5px 10px;
+    background: #2C7DA0;
+    color: #fff;
+  }
+  .contact-level.levelfour {
+    font-size: 0.7rem;
+    padding: 5px 10px;
+    background: #2C7DA0;
+    color: #fff;
+  }
+
+  .tech-card {
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .dark-mode .tech-card {
+    background: #475569;
+  }
+  .tech-card-header {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+    {% comment %} color: rgb(96 165 250); {% endcomment %}
+    color: #1a70fcff;
+    margin-bottom: 12px;
+  }
+  .tech-header {
+    display: flex;
+    align-items: center;
+  }
+  .tech-icon {
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+    font-size: 1.1rem;
+    border: 1px solid #000;
+    padding: 10px;
+  }
+
+  .escalation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .escalation-card {
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .dark-mode .escalation-card {
+    background: #475569;
+  }
+  .escalation-card:hover {
+    background: #ced6dfff;
+  }
+  .dark-mode .escalation-card:hover {
+    background:  #475569;
+  }
+  .escalation-level {
+    display: inline-block;
+    padding: 5px;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .escalation-level.l1 {
+    background: #2C7DA0;
+    color: #fff;
+  }
+  .escalation-level.l2 {
+    background: #2C7DA0;
+    color: #fff;
+  }
+  .escalation-level.l3 {
+    background: #2C7DA0;
+    color: #fff;
+  }
+  .escalation-level.l4 {
+    background: #2C7DA0;
+    color: #fff;
+  }
+  .escalation-level.l5 {
+    background: #2C7DA0;
+    color: #fff;channel-config
+  }
+  .escalation-user h3 {
+    color: var(--color-light);
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  .dark-mode .escalation-user h3 {
+    color: #fff;
+  }
+  .escalation-photo {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px auto;
+    font-size: 1rem;
+  }
+  .dark-mode .escalation-photo {
+    background: #475569;
+  }
+  .escalation-photo i {
+    color: black;
+  }
+  .escalation-phone {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #16a34a;
+    font-size: 0.8rem;
+  }
+  .dark-mode .escalation-phone {
+    color: #22c55e;
+  }
+  .escalation-phone span {
+    color: #2f405bff;
+    margin-left: 4px;
+    font-size: 0.7rem;
+  }
+  .dark-mode .escalation-phone span {
+    color: #cfd1d4;
+  }
+  .escalation-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color:var(--color-light);
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.85rem;
+    margin-top: 12px;
+  }
+  .dark-mode .escalation-info {
+    background: #475569;
+    color:#d1d5db;
+  }
+  .escalation-info i {
+    margin-right: 7px;
+    color: #22c55e;
+  }
+
+  .inc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    {% comment %} background: #475569; {% endcomment %}
+  }
+  @media (min-width: 768px) {
+    .inc-grid {
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 20px;
+    }
+  }
+  .inc-card {
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 1rem;
+    background: #dae2ebff;
+  }
+
+  .dark-mode .inc-card {
+    background: #475569;
+  }
+  .inc-card.green {
+    background: #00ff6633;
+    border: 1px solid #fff;
+  }
+  .inc-card.yellow {
+    background: #ff770033;
+    border: 1px solid #fff;
+  }
+  .inc-card i {
+    font-size: 1.1rem;
+    margin-right: 12px;
+  }
+
+  .inc-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 0.91rem;
+    margin-top: 13px;
+  }
+  .dark-mode .inc-footer {
+    background: #475569;
+  }
+  .realtime {
+    display: flex;
+    align-items: center;
+    color: #22c55e;
+    font-size: 0.91rem;
+  }
+  .warning {
+    color: rgb(250 204 21);
+  }
+  .pulse {
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: pulse 1.5s infinite;
+    display: inline-block;
+  }
+  @keyframes pulse {
+    0% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.3;
+    }
+  }
+
+  .battery-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (min-width: 700px) {
+    .battery-list {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+  .battery-card {
+    border-radius: 12px;
+    margin-bottom: 10px;
+    padding: 16px;
+    border: 1px solid #fff;
+    background: #e2e8f0;
+  }
+  .dark-mode .battery-card {
+    background: #475569;
+    border: 1px solid #000;
+  }
+  .battery-card.warn {
+    border: 1px solid #fff;
+    background: #ff770033;
+    color: #fde047;
+  }
+  .dark-mode .battery-card.warn {
+    background: #78350f33;
+    border: 1px solid #000;
+    color: #fde047;
+  }
+  .progress-container {
+    width: 100%;
+    background-color: #707070ff;
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .dark-mode .progress-container {
+    background-color: #f3f3f3;
+  }
+
+  .progress-bar-a {
+    height: 100%;
+    background-color: #13c419ff;
+    text-align: center;
+    color: white;
+    line-height: 10px;
+    border-radius: 10px;
+    width: 85%;
+    transition: width 0.5s ease-in-out;
+  }
+  .dark-mode .progress-bar-a {
+    background-color: #4caf50;
+  }
+  .progress-bar-b {
+    height: 100%;
+    background-color: #13c419ff;
+    text-align: center;
+    color: white;
+    line-height: 10px;
+    border-radius: 10px;
+    width: 78%;
+    transition: width 0.5s ease-in-out;
+  }
+  .dark-mode .progress-bar-b {
+    background-color: #4caf50;
+  }
+  .progress-bar-c {
+    height: 100%;
+    background-color: #ffa200ff;
+    text-align: center;
+    color: white;
+    line-height: 10px;
+    border-radius: 10px;
+    width: 65%;
+    transition: width 0.5s ease-in-out;
+  }
+  .dark-mode .progress-bar-c {
+    background-color: #f59e0b;
+  }
+  .battery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .battery-header h3 {
+    color: var(--color-light);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0;
+    margin: 0;
+  }
+  .dark-mode .battery-header h3 {
+    color: #fff;
+  }
+  .battery-header span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #22c55e;
+    color: #bbf7d0;
+    margin: 0;
+    padding: 3px 16px;
+    border-radius: 8px;
+  }
+  .dark-mode .battery-header span {
+    background: #16a34a;
+    color: #bbf7d0;
+  }
+  .battery-card.warn .battery-header span {
+    background: #facc15;
+    color: #000000ff;
+  }
+  .dark-mode .battery-card.warn .battery-header span {
+    background: #fde047;
+    color: #ff0000ff;
+  }
+
+  .battery-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0px 100px;
+  }
+  .battery-stats div p:first-child {
+    color: #5b6b83ff;
+    font-size: 0.85rem;
+    padding: 0;
+    margin: 0;
+  }
+  .dark-mode .battery-stats div p:first-child {
+    color: #94a3b8;
+  }
+  .battery-stats div p:last-child {
+    color: var(--color-light);
+    font-weight: bold;
+    font-size: 1.05rem;
+    padding: 0;
+    margin: 6px 0 0 0;
+  }
+  .dark-mode .battery-stats div p:last-child {
+    color: #fff;
+  }
+  .battery-capacity {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .battery-capacity span:first-child {
+    color: #5b6b83ff;
+  }
+  .dark-mode .battery-capacity span:first-child {
+    color: #94a3b8;
+  }
+  .battery-capacity span:last-child {
+    color: var(--color-light);
+    font-weight: 600;
+    margin-left: auto;
+  }
+  .dark-mode .battery-capacity span:last-child {
+    color: #fff;
+  }
+  .battery-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    text-align: center;
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 15px;
+  }
+  .dark-mode .battery-footer {
+    background: #475569;
+    color: #fff;
+  }
+  p.header-3.green {
+    color: #000;
+  }
+
+  .dark-mode p.header-3.green {
+    color: #fff;
+  }
+
+  p.header-3.blue {
+    color: #000;
+  }
+
+  .dark-mode p.header-3.blue {
+    color: #fff;
+  }
+  p.header-3.yellow {
+    color: #000;
+  }
+
+  .dark-mode p.header-3.yellow {
+    color: #fff;
+  }
+  p.header-3.purple {
+    color: #000;
+  }
+  .dark-mode p.header-3.purple {
+    color: #fff;
+  }
+
+  .alarm-list {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .alarm-card {
+    border-radius: 12px;
+    padding: 12px;
+    border: 2px solid #fb923c;
+    background: #7e2d06;
+    color: #fb923c;
+    margin-bottom: 4px;
+  }
+  .alarm-card.medium {
+    border: 1px solid #fff;
+    background: #0048ff10;
+    color: #fde047;
+  }
+  .dark-mode .alarm-card.medium {
+    background: #475569;
+    border: 1px solid #000;
+    color: #fde047;
+  }
+  .alarm-card.high {
+    border: 1px solid #fff;
+    background: #0048ff10;
+    color: #fb923c;
+  }
+  .dark-mode .alarm-card.high {
+    background:  #475569;
+    border: 1px solid #000;
+    color: #fb923c;
+  }
+  .alarm-card.critical {
+    border: 1px solid #fff;
+    background: #0048ff10;
+    color: #ef4444;
+  }
+  .dark-mode .alarm-card.critical {
+    background: #475569;
+    border: 1px solid #000;
+    color: #ef4444;
+  }
+  .alarm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .alarm-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 9px;
+    font-size: 1rem;
+  }
+  .alarm-icon {
+    background: transparent;
+    border: 1px solid #000;
+    color: #000;
+    border-radius: 10px;
+  }
+  .dark-mode .alarm-icon {
+    background: #ea580c33;
+    color: #fff;
+    border-radius: 10px;
+  }
+  .alarm-priority {
+    font-size: 0.89rem;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 10px;
+  }
+  .alarm-priority.high {
+    background: #ebac7aff;
+    color: #fff;
+  }
+  .alarm-priority.medium {
+    background: #ecdd95ff;
+    color: #34495e;
+  }
+  .alarm-priority.critical {
+    background: #e77272ff;
+    color: #fff;
+  }
+  .alarm-status-dot.green {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #22c55e;
+    margin-left: 9px;
+  }
+  .alarm-info {
+    display: flex;
+    justify-content: space-between;
+    color: #000;
+    font-size: 0.87rem;
+  }
+  .dark-mode .alarm-info {
+    color: #94a3b8;
+  }
+  .alarm-info span:last-child {
+    color: #22c55e;
+    margin-left: auto;
+    font-weight: 600;
+  }
+  .alarm-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: center;
+    background: #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 0.97rem;
+  }
+  .dark-mode .alarm-footer {
+    background: #475569;
+  }
+  .footer-status {
+    display: flex;
+    align-items: center;
+    color: #000;
+  }
+  .dark-mode .footer-status {
+    color: #94a3b8;
+  }
+  .footer-alert {
+    display: flex;
+    align-items: center;
+    color: #000;
+  }
+  .dark-mode .footer-alert {
+    color: #94a3b8;
+  }
+  .footer-alert i {
+    color: #00e038ff;
+    margin-right: 7px;
+  }
+</style>
+<div class="min-h-screen bg-gray-900 text-white">
+  <div class="container">
+    <a href="/index">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 18 18"
+        style="vertical-align: middle; margin-right: 7px"
+      >
+        <path
+          d="M12 15l-6-6 6-6"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      Back
+    </a>
+    <!-- Header -->
+    <section class="dashboard-header">
+      <div>
+        <h1 class="dashboard-title">Site Management Dashboard</h1>
+        <p class="dashboard-subtitle">Altius Infra TPIAMS - Site ID: 555844</p>
+      </div>
+      <div class="dashboard-status text-right">
+        <div class="status-pill active">
+          <i class="ri-checkbox-circle-fill"></i>ACTIVE
+        </div>
+        <p class="last-updated">Last Updated: 9/18/2025, 11:40:03 AM</p>
+      </div>
+    </section>
+    <!-- Site Details -->
+    <section class="card">
+      <h2 class="card-title">
+        <i class="ri-information-line"></i>Site Details
+      </h2>
+      <div class="site-details-grid">
+        <!-- Repeat this block for each detail, replacing labels and values -->
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Client Type Name</p>
+            <p class="site-detail-value">Altius Infra TPIAMS</p>
+          </div>
+        </div>
+        <!-- ... repeat for each detail ... -->
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-map-pin-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">State/Circle</p>
+            <p class="site-detail-value">UP East</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-phone-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Site Mobile No.</p>
+            <p class="site-detail-value">5754111158804</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-community-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Cluster</p>
+            <p class="site-detail-value">Varanasi</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-sim-card-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">SIM Serial No.</p>
+            <p class="site-detail-value">8991932410196465799</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-road-map-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">District</p>
+            <p class="site-detail-value">Chandauli</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-smartphone-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">GSM IMEI No.</p>
+            <p class="site-detail-value">862360073875911</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-2-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Site Name</p>
+            <p class="site-detail-value">naubatpur</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-barcode-box-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">System Serial No.</p>
+            <p class="site-detail-value">23070609</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-home-4-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Site Type</p>
+            <p class="site-detail-value">Shelter</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-message-3-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Site ID (As Per SMS)</p>
+            <p class="site-detail-value">Naubatpur</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-global-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Global</p>
+            <p class="site-detail-value">555844</p>
+          </div>
+        </div>
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-code-box-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">System Version Type</p>
+            <p class="site-detail-value">V-6.1</p>
+          </div>
+        </div>
+
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">EB Sanction Load (kVA)</p>
+            <p class="site-detail-value">25 kVA</p>
+          </div>
+        </div>
+
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">AMF Panel Detail</p>
+            <p class="site-detail-value">Model No. 1</p>
+          </div>
+        </div>
+
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">No. of Rectifiers</p>
+            <p class="site-detail-value">3</p>
+          </div>
+        </div>
+
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">No. of Tenants / Operators</p>
+            <p class="site-detail-value">3</p>
+          </div>
+        </div>
+
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Lithium-ion Battery Detail</p>
+            <p class="site-detail-value">3</p>
+          </div>
+        </div>
+
+         <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Max EB Voltage</p>
+            <p class="site-detail-value">3</p>
+          </div>
+        </div>
+
+         <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">Min EB Voltage</p>
+            <p class="site-detail-value">3</p>
+          </div>
+        </div>
+         <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">AVG EB Voltage</p>
+            <p class="site-detail-value">3</p>
+          </div>
+        </div>
+
+
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">BMS</p>
+            <p class="site-detail-value">no data</p>
+          </div>
+        </div>
+
+        <div class="site-detail">
+          <div class="site-detail-icon blue">
+            <i class="ri-building-line"></i>
+          </div>
+          <div>
+            <p class="site-detail-label">VRLA</p>
+            <p class="site-detail-value">no data</p>
+          </div>
+        </div>
+        
+        
+      
+      </div>
+      <!-- Channel Config -->
+      <div class="channel-config">
+        <h3 class="channel-title green">Channel Configuration</h3>
+        <div class="channel-row">
+          <div class="channel-cell"><span>CH1</span><span>JIO</span></div>
+          <div class="channel-cell"><span>CH2</span><span>BSNL</span></div>
+          <div class="channel-cell"><span>CH3</span><span>BSNL</span></div>
+          <div class="channel-cell"><span>CH4</span><span>JIO</span></div>
+          <div class="channel-cell"><span>CH5</span><span>Empty</span></div>
+        </div>
+      </div>
+    </section>
+    <hr />
+    <!-- Contact Details -->
+    <section class="card">
+      <h2 class="card-title">
+        <i class="ri-contacts-line"></i>Site Contact Details
+      </h2>
+      <div class="contact-list">
+        <div class="contact-card levelone">
+          <div class="contact-header">
+            <div class="flex">
+              <div class="contact-photo">
+                <i class="ri-user-line"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Subodh Kumar(UP TPIAMS)</h3>
+                <p class="site-contact">Project Head</p>
+              </div>
+            </div>
+            <span class="contact-level levelone">Level 1</span>
+          </div>
+          <div class="contact-phone">
+            <i class="ri-phone-line"></i><span>Subodh__Kumar</span>
+          </div>
+        </div>
+        <div class="contact-card leveltwo">
+          <div class="contact-header">
+            <div class="flex">
+              <div class="contact-photo purple">
+                <i class="ri-user-line"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Birender Singh</h3>
+                <p class="site-contact">IM</p>
+              </div>
+            </div>
+            <span class="contact-level leveltwo">Level 2</span>
+          </div>
+          <div class="contact-phone">
+            <i class="ri-phone-line"></i><span>7457910751</span>
+          </div>
+        </div>
+        <div class="contact-card levelthree">
+          <div class="contact-header">
+            <div class="flex">
+              <div class="contact-photo purple">
+                <i class="ri-user-line"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Rajnikant Upadhyay</h3>
+                <p class="site-contact">CI</p>
+              </div>
+            </div>
+            <span class="contact-level levelthree">Level 3</span>
+          </div>
+          <div class="contact-phone">
+            <i class="ri-phone-line"></i><span>7497901667</span>
+          </div>
+        </div>
+        <div class="contact-card levelfour">
+          <div class="contact-header">
+            <div class="flex">
+              <div class="contact-photo purple">
+                <i class="ri-user-line"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Amar Nath Singh</h3>
+                <p class="site-contact">CE</p>
+              </div>
+            </div>
+            <span class="contact-level levelfour">Level 4</span>
+          </div>
+          <div class="contact-phone">
+            <i class="ri-phone-line"></i><span>9031155901</span>
+          </div>
+        </div>
+      </div>
+      <!-- Technician Section -->
+      <div class="tech-card">
+        <p class="tech-card-header">Technician Details</p>
+        <div class="tech-header">
+          <div class="tech-icon blue"><i class="ri-tools-line"></i></div>
+          <div>
+            <p class="header-3">Technician/Supervisor</p>
+            <p class="site-contact">Assigned</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <hr />
+    <!-- Escalation Matrix -->
+    <section class="card">
+      <h2 class="card-title">
+        <i class="ri-alarm-warning-line"></i>Escalation Matrix
+      </h2>
+      <div class="escalation-grid">
+        <div class="escalation-card l1">
+          <span class="escalation-level l1">L1</span>
+          <div class="escalation-user">
+            <div class="escalation-photo">
+              <i class="ri-user-star-line"></i>
+            </div>
+            <h3>Manoj YadavArdom</h3>
+            <div class="escalation-phone">
+              <i class="ri-phone-line"></i><span>8127450255</span>
+            </div>
+          </div>
+        </div>
+        <div class="escalation-card l2">
+          <span class="escalation-level l2">L2</span>
+          <div class="escalation-user">
+            <div class="escalation-photo">
+              <i class="ri-user-star-line"></i>
+            </div>
+            <h3>Amar Nath Singh</h3>
+            <div class="escalation-phone">
+              <i class="ri-phone-line"></i><span>9031155901</span>
+            </div>
+          </div>
+        </div>
+        <div class="escalation-card l3">
+          <span class="escalation-level l3">L3</span>
+          <div class="escalation-user">
+            <div class="escalation-photo">
+              <i class="ri-user-star-line"></i>
+            </div>
+            <h3>Kunal Singh</h3>
+            <div class="escalation-phone">
+              <i class="ri-phone-line"></i><span>9936766666</span>
+            </div>
+          </div>
+        </div>
+        <div class="escalation-card l4">
+          <span class="escalation-level l4">L4</span>
+          <div class="escalation-user">
+            <div class="escalation-photo">
+              <i class="ri-user-star-line"></i>
+            </div>
+            <h3>Rajnikant Upadhyay</h3>
+            <div class="escalation-phone">
+              <i class="ri-phone-line"></i><span>7497901667</span>
+            </div>
+          </div>
+        </div>
+        <div class="escalation-card l5">
+          <span class="escalation-level l5">L5</span>
+          <div class="escalation-user">
+            <div class="escalation-photo">
+              <i class="ri-user-star-line"></i>
+            </div>
+            <h3>Birender Singh</h3>
+            <div class="escalation-phone">
+              <i class="ri-phone-line"></i><span>7457910751</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="escalation-info">
+        <div>
+          <i class="ri-time-line"></i>Escalation follows priority sequence L1 →
+          L5
+        </div>
+        <div><i class="ri-phone-fill"></i>24/7 Support Available</div>
+      </div>
+    </section>
+    <hr />
+    <!-- I&C Details -->
+    <section class="card">
+      <h2 class="card-title">
+        <i class="ri-settings-3-line"></i>I&C Details
+      </h2>
+      <div class="inc-grid">
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-check-line"></i>
+            <div>
+              <p class="header-3">System Status</p>
+              <p class="site-contact">Online</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-check-line realtime"></i>
+          </div>
+        </div>
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-signal-wifi-line"></i>
+            <div>
+              <p class="header-3">Communication</p>
+              <p class="site-contact">Active</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-check-line realtime"></i>
+          </div>
+        </div>
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-temp-hot-line"></i>
+            <div>
+              <p class="header-3">Temperature</p>
+              <p class="site-contact">28°C</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-check-line realtime"></i>
+          </div>
+        </div>
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-drop-line"></i>
+            <div>
+              <p class="header-3">Humidity</p>
+              <p class="site-contact">65%</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-alert-line warning"></i>
+          </div>
+        </div>
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-door-closed-line"></i>
+            <div>
+              <p class="header-3">Door Status</p>
+              <p class="site-contact">Closed</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-check-line realtime"></i>
+          </div>
+        </div>
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-fire-line"></i>
+            <div>
+              <p class="header-3">Smoke Detector</p>
+              <p class="site-contact">Normal</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-check-line realtime"></i>
+          </div>
+        </div>
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-run-line"></i>
+            <div>
+              <p class="header-3">Motion Sensor</p>
+              <p class="site-contact">No Movement</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-check-line realtime"></i>
+          </div>
+        </div>
+        <div class="inc-card">
+          <div class="flex">
+            <i class="ri-plug-line"></i>
+            <div>
+              <p class="header-3">Power Supply</p>
+              <p class="site-contact">Mains</p>
+            </div>
+          </div>
+          <div>
+            <i class="ri-check-line realtime"></i>
+          </div>
+        </div>
+      </div>
+      <div class="inc-footer">
+        <div><i class="ri-time-line"></i>Last Updated: 2 minutes ago</div>
+        <div class="realtime">
+          <div class="pulse"></div>
+          Real-time Monitoring
+        </div>
+      </div>
+    </section>
+    <hr />
+    <!-- Battery Bank -->
+    <section class="card">
+      <h2 class="card-title">
+        <i class="ri-battery-charge-line"></i>Battery Bank Details
+      </h2>
+      <div class="contact-list">
+        <div class="battery-card good">
+          <div class="battery-header">
+            <h3>Bank A</h3>
+            <span>GOOD</span>
+          </div>
+          <div class="flex battery-stats">
+            <div>
+              <p>Voltage</p>
+              <p>48.2V</p>
+            </div>
+            <div>
+              <p>Current</p>
+              <p>15.3A</p>
+            </div>
+            <div>
+              <p>Temperature</p>
+              <p>26°C</p>
+            </div>
+            <div>
+              <p>Last Service</p>
+              <p>15-Aug-2024</p>
+            </div>
+          </div>
+          <div class="battery-capacity">
+            <div class="flex">
+              <span>Capacity</span>
+              <span>85%</span>
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar-a"></div>
+            </div>
+          </div>
+        </div>
+        <div class="battery-card good">
+          <div class="battery-header">
+            <h3>Bank B</h3>
+            <span>GOOD</span>
+          </div>
+          <div class="battery-stats">
+            <div>
+              <p>Voltage</p>
+              <p>47.8V</p>
+            </div>
+            <div>
+              <p>Current</p>
+              <p>12.7A</p>
+            </div>
+            <div>
+              <p>Temperature</p>
+              <p>28°C</p>
+            </div>
+            <div>
+              <p>Last Service</p>
+              <p>15-Aug-2024</p>
+            </div>
+          </div>
+          <div class="battery-capacity">
+            <div class="flex">
+              <span>Capacity</span>
+              <span>78%</span>
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar-b"></div>
+            </div>
+          </div>
+        </div>
+        <div class="battery-card">
+          <div class="battery-header">
+            <h3>Bank C</h3>
+            <span>WARNING</span>
+          </div>
+          <div class="battery-stats">
+            <div>
+              <p>Voltage</p>
+              <p>46.5V</p>
+            </div>
+            <div>
+              <p>Current</p>
+              <p>8.2A</p>
+            </div>
+            <div>
+              <p>Temperature</p>
+              <p>32°C</p>
+            </div>
+            <div>
+              <p>Last Service</p>
+              <p>10-Jul-2024</p>
+            </div>
+          </div>
+          <div class="battery-capacity">
+            <div class="flex">
+              <span>Capacity</span>
+              <span>65%</span>
+            </div>
+            <div class="progress-container">
+              <div class="progress-bar-c"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="battery-footer">
+        <div>
+          <p class="site-contact">Total Capacity</p>
+          <p class="header-3 green">76%</p>
+        </div>
+        <div>
+          <p class="site-contact">Runtime</p>
+          <p class="header-3 blue">8.5h</p>
+        </div>
+        <div>
+          <p class="site-contact">Charge Rate</p>
+          <p class="header-3 yellow">2.3A</p>
+        </div>
+        <div>
+          <p class="site-contact">Next Service</p>
+          <p class="header-3 purple">Nov 2024</p>
+        </div>
+      </div>
+    </section>
+    <hr />
+    <!-- Configured Alarms -->
+    <section class="card">
+      <h2 class="card-title">
+        <i class="ri-alarm-line"></i>Configured Alarms
+      </h2>
+      <div class="alarm-list">
+        <div class="alarm-card high">
+          <div class="alarm-header">
+            <div class="flex">
+              <div class="alarm-icon">
+                <i class="ri-error-warning-line"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Door Intrusion</h3>
+                <p class="site-contact">Threshold: Immediate</p>
+              </div>
+            </div>
+            <div class="flex">
+              <span class="alarm-priority high">HIGH</span>
+              <div class="alarm-status-dot green"></div>
+            </div>
+          </div>
+          <div class="alarm-info">
+            <span>Last: Never</span><span>Active</span>
+          </div>
+        </div>
+        <div class="alarm-card medium">
+          <div class="alarm-header">
+            <div class="flex">
+              <div class="alarm-icon">
+                <i class="ri-alert-line"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Temperature</h3>
+                <p class="site-contact">Threshold: &gt; 45°C</p>
+              </div>
+            </div>
+            <div class="flex">
+              <span class="alarm-priority medium">MEDIUM</span>
+              <div class="alarm-status-dot green"></div>
+            </div>
+          </div>
+          <div class="alarm-info">
+            <span>Last: 2 days ago</span><span>Active</span>
+          </div>
+        </div>
+        <div class="alarm-card high">
+          <div class="alarm-header">
+            <div class="flex">
+              <div class="alarm-icon high">
+                <i class="ri-error-warning-line"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Battery Low</h3>
+                <p class="site-contact">Threshold: &lt; 20%</p>
+              </div>
+            </div>
+            <div class="flex">
+              <span class="alarm-priority high">HIGH</span>
+              <div class="alarm-status-dot green"></div>
+            </div>
+          </div>
+          <div class="alarm-info">
+            <span>Last: Never</span><span>Active</span>
+          </div>
+        </div>
+        <div class="alarm-card critical">
+          <div class="alarm-header">
+            <div class="flex">
+              <div class="alarm-icon critical">
+                <i class="ri-alarm-warning-fill"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Power Failure</h3>
+                <p class="site-contact">Threshold: Mains Off</p>
+              </div>
+            </div>
+            <div class="flex">
+              <span class="alarm-priority critical">CRITICAL</span>
+              <div class="alarm-status-dot green"></div>
+            </div>
+          </div>
+          <div class="alarm-info">
+            <span>Last: 1 week ago</span><span>Active</span>
+          </div>
+        </div>
+        <div class="alarm-card critical">
+          <div class="alarm-header">
+            <div class="flex">
+              <div class="alarm-icon critical">
+                <i class="ri-alarm-warning-fill"></i>
+              </div>
+              <div>
+                <h3 class="site-contact">Communication Loss</h3>
+                <p class="site-contact">Threshold: &gt; 5 min</p>
+              </div>
+            </div>
+            <div class="flex">
+              <span class="alarm-priority critical">CRITICAL</span>
+              <div class="alarm-status-dot green"></div>
+            </div>
+          </div>
+          <div class="alarm-info">
+            <span>Last: Never</span><span>Active</span>
+          </div>
+        </div>
+        <div class="alarm-card critical">
+          <div class="alarm-header">
+            <div class="flex">
+              <div class="alarm-icon critical">
+                <i class="ri-alarm-warning-fill"></i>
+              </div>
+              <div>
+                <h3 class="header-3">Smoke Detection</h3>
+                <p class="site-contact">Threshold: Smoke Level 2</p>
+              </div>
+            </div>
+            <div class="flex">
+              <span class="alarm-priority critical">CRITICAL</span>
+              <div class="alarm-status-dot green"></div>
+            </div>
+          </div>
+          <div class="alarm-info">
+            <span>Last: Never</span><span>Active</span>
+          </div>
+        </div>
+      </div>
+      <div class="alarm-footer">
+        <div class="footer-status">
+          <div class="pulse"></div>
+          All alarms operational
+        </div>
+        <div class="footer-alert">
+          <i class="ri-notification-3-line"></i>SMS + Email alerts enabled
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  (function() {
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      let isDark = false;
+
+      if (savedTheme === "dark") {
+        isDark = true;
+      } else if (savedTheme === "light") {
+        isDark = false;
+      } else {
+        if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          isDark = true;
+        }
+      }
+
+      if (isDark) {
+        document.body.classList.add("dark-mode");
+      }
+    } catch (e) {
+      console.error("Theme script error", e);
+    }
+  })();
+</script>
+<script src="script.js"></script>
+
+{% endblock body %}

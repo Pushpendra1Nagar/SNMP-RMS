@@ -1,0 +1,653 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORION — Live Alarms</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #f8f9fa;
+  --surface:   #ffffff;
+  --border:    #e2e8f0;
+  --border2:   #cbd5e1;
+  --text:      #1e293b;
+  --text-muted:#64748b;
+  --text-light:#94a3b8;
+  --primary:   #2563eb;
+  --alarm:     #dc2626;
+  --alarm-bg:  #fef2f2;
+  --alarm-bdr: #fecaca;
+  --ok:        #16a34a;
+  --ok-bg:     #f0fdf4;
+  --ok-bdr:    #bbf7d0;
+  --warn:      #d97706;
+  --warn-bg:   #fffbeb;
+  --mono:      'JetBrains Mono', monospace;
+  --sans:      'Inter', sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.brand { font-weight: 600; font-size: 16px; color: var(--primary); }
+.hdr-divider { width: 1px; height: 24px; background: var(--border); }
+
+.nav-links { display: flex; gap: 2px; }
+.nav-link {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.nav-link:hover { background: var(--bg); color: var(--text); }
+.nav-link.active { background: #eff6ff; color: var(--primary); }
+
+.hdr-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.conn-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.conn-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-light); transition: all 0.3s;
+}
+.conn-dot.live  { background: var(--ok); box-shadow: 0 0 6px var(--ok); animation: pulse 2s infinite; }
+.conn-dot.error { background: var(--alarm); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+.hdr-time { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+
+.btn {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-muted); padding: 6px 14px; border-radius: 6px;
+  font-size: 13px; font-family: var(--sans); cursor: pointer; transition: all 0.15s;
+}
+.btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ── KPI STRIP ── */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.kpi {
+  padding: 16px 20px;
+  border-right: 1px solid var(--border);
+}
+.kpi:last-child { border-right: none; }
+.kpi.alarming { background: var(--alarm-bg); }
+
+.kpi-label {
+  font-size: 11px; font-weight: 500;
+  color: var(--text-light); text-transform: uppercase;
+  letter-spacing: 0.5px; margin-bottom: 8px;
+}
+.kpi-value {
+  font-size: 30px; font-weight: 600;
+  color: var(--text-muted); line-height: 1;
+  transition: color 0.2s;
+}
+.kpi.alarming .kpi-value { color: var(--alarm); }
+.kpi-sub { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+
+/* ── TOOLBAR ── */
+.toolbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  padding: 5px 12px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); color: var(--text-muted);
+  cursor: pointer; transition: all 0.15s;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); }
+.chip.active { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+.chip.c-open { border-color: var(--alarm-bdr); color: var(--alarm); }
+.chip.c-open.active { background: var(--alarm-bg); }
+.chip.c-closed { border-color: var(--ok-bdr); color: var(--ok); }
+.chip.c-closed.active { background: var(--ok-bg); }
+
+.toolbar-right {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.search-input {
+  padding: 6px 12px; font-size: 12px;
+  font-family: var(--sans);
+  border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); color: var(--text);
+  width: 220px; outline: none; transition: border-color 0.15s;
+}
+.search-input:focus { border-color: var(--primary); background: var(--surface); }
+.search-input::placeholder { color: var(--text-light); }
+
+.result-info { font-size: 12px; color: var(--text-light); }
+
+/* ── MAIN TABLE ── */
+.table-wrap { padding: 16px 20px; overflow-x: auto; }
+
+table.live-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+table.live-table th {
+  background: var(--bg);
+  padding: 10px 14px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text-muted);
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.1s;
+}
+table.live-table th:hover { background: var(--border); }
+table.live-table th.sort-asc::after  { content: ' ↑'; color: var(--primary); }
+table.live-table th.sort-desc::after { content: ' ↓'; color: var(--primary); }
+
+table.live-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+table.live-table tr:last-child td { border-bottom: none; }
+table.live-table tr:hover td { background: var(--bg); }
+table.live-table tr.row-open td { background: var(--alarm-bg); }
+table.live-table tr.row-open:hover td { background: #fde8e8; }
+
+/* ── TABLE CELL STYLES ── */
+.badge-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+.badge-open {
+  background: var(--alarm-bg); color: var(--alarm);
+  border: 1px solid var(--alarm-bdr);
+}
+.badge-closed {
+  background: var(--ok-bg); color: var(--ok);
+  border: 1px solid var(--ok-bdr);
+}
+.badge-open::before   { content: '●'; font-size: 8px; animation: blink 1.5s infinite; }
+.badge-closed::before { content: '✓'; font-size: 10px; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.alarm-name { font-weight: 500; color: var(--text); }
+.row-open .alarm-name { color: var(--alarm); }
+
+.table-badge {
+  font-size: 10px; font-weight: 500;
+  padding: 2px 6px; border-radius: 4px;
+  background: var(--bg); color: var(--text-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.val-cell {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+}
+.val-1   { color: var(--alarm); }
+.val-0   { color: var(--ok); }
+.val-nil { color: var(--text-light); font-weight: 400; }
+
+.time-cell { font-family: var(--mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.dur-cell  { font-size: 12px; color: var(--text-muted); white-space: nowrap; font-family: var(--mono); }
+.dur-live  { color: var(--alarm); font-weight: 500; }
+
+/* ── NEW ROW FLASH ── */
+@keyframes rowFlash {
+  0%   { background: #fef9c3; }
+  100% { background: transparent; }
+}
+.row-new { animation: rowFlash 2s ease; }
+
+/* ── EMPTY / LOADING ── */
+.state-row td {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-light);
+  font-size: 13px;
+}
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid var(--border); border-top-color: var(--primary);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+  display: inline-block; margin-right: 8px; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.err-banner {
+  display: none; position: fixed; bottom: 20px; left: 50%;
+  transform: translateX(-50%); z-index: 9999;
+  background: #fff; border: 1px solid var(--alarm-bdr);
+  color: var(--alarm); padding: 10px 20px; border-radius: 8px;
+  font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  max-width: 560px;
+}
+
+.live-tick { font-size: 10px; color: var(--text-light); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">ORION</div>
+  <div class="hdr-divider"></div>
+  <nav class="nav-links">
+    <a href="{% url 'live_dashboad' %}"    class="nav-link">🔔 Alarms</a>
+    <a href="{% url 'dashboard_snmp' %}"   class="nav-link active">🚨 Live Alarms</a>
+    <a href="{% url 'parameters_snmp' %}"  class="nav-link">📊 Parameters</a>
+  </nav>
+  <div class="hdr-right">
+    <div class="hdr-time" id="hdrTime">—</div>
+    <div class="conn-badge">
+      <div class="conn-dot" id="connDot"></div>
+      <span id="connLabel" style="font-size:12px;color:var(--text-muted)">Connecting</span>
+    </div>
+    <button class="btn" onclick="loadAll()">↺ Refresh</button>
+  </div>
+</header>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi" id="kpiOpen">
+    <div class="kpi-label">Open Alarms</div>
+    <div class="kpi-value" id="kpiOpenVal">—</div>
+    <div class="kpi-sub">Currently active</div>
+  </div>
+  <div class="kpi" id="kpiClosed">
+    <div class="kpi-label">Closed Today</div>
+    <div class="kpi-value" id="kpiClosedVal">—</div>
+    <div class="kpi-sub">Resolved since midnight</div>
+  </div>
+  <div class="kpi" id="kpiTotal">
+    <div class="kpi-label">Total Records</div>
+    <div class="kpi-value" id="kpiTotalVal">—</div>
+    <div class="kpi-sub">All time</div>
+  </div>
+  <div class="kpi" id="kpiAvgDur">
+    <div class="kpi-label">Avg Duration</div>
+    <div class="kpi-value" id="kpiAvgDurVal">—</div>
+    <div class="kpi-sub">Closed alarms today</div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <button class="chip active"    onclick="setFilter('all',    this)">All</button>
+  <button class="chip c-open"    onclick="setFilter('OPEN',   this)">● Open</button>
+  <button class="chip c-closed"  onclick="setFilter('CLOSED', this)">✓ Closed</button>
+  <div class="hdr-divider" style="margin:0 4px"></div>
+  <span id="tableChips"></span>
+  <div class="toolbar-right">
+    <span class="result-info" id="resultInfo"></span>
+    <input class="search-input" type="text"
+           placeholder="Search alarm name..."
+           oninput="doSearch(this.value)">
+  </div>
+</div>
+
+<!-- LIVE TABLE -->
+<div class="table-wrap">
+  <table class="live-table" id="liveTable">
+    <thead>
+      <tr>
+        <th onclick="sortBy('status')"      id="th-status">Status</th>
+        <th onclick="sortBy('alarm_name')"  id="th-alarm_name">Alarm Name</th>
+        <th onclick="sortBy('table_name')"  id="th-table_name">Source</th>
+        <th onclick="sortBy('start_value')" id="th-start_value">Start Val</th>
+        <th onclick="sortBy('end_value')"   id="th-end_value">End Val</th>
+        <th onclick="sortBy('start_time')"  id="th-start_time">Start Time</th>
+        <th onclick="sortBy('end_time')"    id="th-end_time">End Time</th>
+        <th onclick="sortBy('duration')"    id="th-duration">Duration</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <tr class="state-row"><td colspan="8">
+        <span class="spinner"></span>Loading live alarms...
+      </td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="err-banner" id="errBanner"></div>
+
+<script>
+/* ── CONFIG: Django API endpoint ── */
+const API_URL = '/api/dashboard/'
+
+/* ── STATE ── */
+let allRows      = []
+let filterStatus = 'all'
+let filterTable  = 'all'
+let searchQ      = ''
+let sortCol      = 'start_time'
+let sortDir      = 'desc'
+let newRowIds    = new Set()
+
+/* ── CLOCK + LIVE DURATIONS ── */
+setInterval(() => {
+  document.getElementById('hdrTime').textContent =
+    new Date().toLocaleTimeString('en-GB') + ' · ' +
+    new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})
+  document.querySelectorAll('.live-dur').forEach(el => {
+    const start = el.dataset.start
+    if (!start) return
+    el.textContent = liveDur(start) + ' ↑'
+  })
+}, 1000)
+
+/* ── HELPERS ── */
+function setConn(s) {
+  const d = document.getElementById('connDot')
+  const l = document.getElementById('connLabel')
+  const m = {
+    live:    { cls:'live',  txt:'Live',       col:'var(--ok)' },
+    error:   { cls:'error', txt:'Error',      col:'var(--alarm)' },
+    loading: { cls:'',      txt:'Syncing...', col:'var(--text-muted)' }
+  }
+  const st = m[s] || m.loading
+  d.className = 'conn-dot ' + st.cls
+  l.textContent = st.txt; l.style.color = st.col
+}
+
+function showErr(msg) {
+  const b = document.getElementById('errBanner')
+  b.textContent = msg; b.style.display = 'block'
+  setTimeout(() => b.style.display = 'none', 7000)
+}
+
+function fmtTime(t) {
+  if (!t) return '—'
+  return new Date(t).toLocaleString('en-GB', {
+    day:'2-digit', month:'short', hour:'2-digit',
+    minute:'2-digit', second:'2-digit'
+  })
+}
+
+function liveDur(startIso) {
+  const secs = Math.max(0, Math.floor((Date.now() - new Date(startIso)) / 1000))
+  if (secs < 60)        return `${secs}s`
+  if (secs < 3600)      return `${Math.floor(secs/60)}m ${secs%60}s`
+  if (secs < 86400)     return `${Math.floor(secs/3600)}h ${Math.floor((secs%3600)/60)}m`
+  return `${Math.floor(secs/86400)}d ${Math.floor((secs%86400)/3600)}h`
+}
+
+function shortTable(tbl) {
+  return (tbl || '').replace('orion_','').replace('_alarms','').replace(/_/g,' ').toUpperCase()
+}
+
+function tableColor(tbl) {
+  const t = tbl || ''
+  if (t.includes('smps_sps'))  return '#dbeafe'
+  if (t.includes('ipms'))      return '#fef3c7'
+  if (t.includes('smps_lib'))  return '#f3e8ff'
+  if (t.includes('lib'))       return '#dcfce7'
+  return '#f1f5f9'
+}
+function tableBorder(tbl) {
+  const t = tbl || ''
+  if (t.includes('smps_sps'))  return '#bfdbfe'
+  if (t.includes('ipms'))      return '#fde68a'
+  if (t.includes('smps_lib'))  return '#d8b4fe'
+  if (t.includes('lib'))       return '#86efac'
+  return '#e2e8f0'
+}
+
+/* ── LOAD DATA from Django API ── */
+async function loadAll() {
+  setConn('loading')
+  try {
+    const res = await fetch(API_URL)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const data = await res.json()
+    if (data.error) throw new Error(data.error)
+
+    const prevIds = new Set(allRows.map(r => r.id))
+    allRows = data.live_alarms || []
+    newRowIds = new Set(allRows.filter(r => !prevIds.has(r.id)).map(r => r.id))
+
+    updateKpis()
+    buildTableChips()
+    renderTable()
+    setConn('live')
+  } catch(e) {
+    setConn('error')
+    showErr('Error loading live alarms: ' + e.message)
+    console.error(e)
+  }
+}
+
+/* ── KPIs ── */
+function updateKpis() {
+  const open   = allRows.filter(r => r.status === 'OPEN')
+  const today  = new Date(); today.setHours(0,0,0,0)
+  const closedToday = allRows.filter(r =>
+    r.status === 'CLOSED' && r.end_time && new Date(r.end_time) >= today
+  )
+
+  let avgDurStr = '—'
+  const withDur = closedToday.filter(r => r.duration && r.duration !== 'unknown')
+  if (withDur.length) {
+    const totalSecs = withDur.reduce((sum, r) => {
+      const d = r.duration || ''
+      let s = 0
+      const hm = d.match(/(\d+)h/)
+      const mm = d.match(/(\d+)m/)
+      const sm = d.match(/^(\d+)s$/)
+      if (hm) s += parseInt(hm[1]) * 3600
+      if (mm) s += parseInt(mm[1]) * 60
+      if (sm) s += parseInt(sm[1])
+      return sum + s
+    }, 0)
+    const avg = Math.floor(totalSecs / withDur.length)
+    if (avg < 60)        avgDurStr = `${avg}s`
+    else if (avg < 3600) avgDurStr = `${Math.floor(avg/60)}m`
+    else                 avgDurStr = `${Math.floor(avg/3600)}h ${Math.floor((avg%3600)/60)}m`
+  }
+
+  document.getElementById('kpiOpenVal').textContent   = open.length
+  document.getElementById('kpiClosedVal').textContent = closedToday.length
+  document.getElementById('kpiTotalVal').textContent  = allRows.length
+  document.getElementById('kpiAvgDurVal').textContent = avgDurStr
+  document.getElementById('kpiOpen').classList.toggle('alarming', open.length > 0)
+}
+
+/* ── TABLE CHIPS ── */
+function buildTableChips() {
+  const tables = [...new Set(allRows.map(r => r.table_name).filter(Boolean))]
+  const container = document.getElementById('tableChips')
+  container.innerHTML = tables.map(t => `
+    <button class="chip ${filterTable === t ? 'active' : ''}"
+            onclick="setTableFilter('${t}', this)"
+            style="border-color:${tableBorder(t)};background:${tableColor(t)};color:var(--text-muted)">
+      ${shortTable(t)}
+    </button>
+  `).join('')
+}
+
+/* ── RENDER TABLE ── */
+function renderTable() {
+  const tbody = document.getElementById('tableBody')
+
+  let data = [...allRows]
+  if (filterStatus !== 'all') data = data.filter(r => r.status === filterStatus)
+  if (filterTable  !== 'all') data = data.filter(r => r.table_name === filterTable)
+  if (searchQ) {
+    const q = searchQ.toLowerCase()
+    data = data.filter(r =>
+      (r.alarm_name  || '').toLowerCase().includes(q) ||
+      (r.column_name || '').toLowerCase().includes(q) ||
+      (r.table_name  || '').toLowerCase().includes(q) ||
+      (r.imei        || '').toLowerCase().includes(q)
+    )
+  }
+
+  data.sort((a, b) => {
+    let av = a[sortCol], bv = b[sortCol]
+    if (av == null) av = ''
+    if (bv == null) bv = ''
+    if (!isNaN(av) && !isNaN(bv)) { av = Number(av); bv = Number(bv) }
+    const cmp = av < bv ? -1 : av > bv ? 1 : 0
+    return sortDir === 'asc' ? cmp : -cmp
+  })
+
+  document.getElementById('resultInfo').textContent =
+    `${data.length} of ${allRows.length} records`
+
+  if (!data.length) {
+    tbody.innerHTML = `<tr class="state-row"><td colspan="8">
+      No records match the current filter</td></tr>`
+    return
+  }
+
+  tbody.innerHTML = data.map(r => {
+    const isOpen  = r.status === 'OPEN'
+    const isNew   = newRowIds.has(r.id)
+    const rowCls  = [isOpen ? 'row-open' : '', isNew ? 'row-new' : ''].join(' ').trim()
+
+    const tblBg  = tableColor(r.table_name)
+    const tblBdr = tableBorder(r.table_name)
+
+    const sv = r.start_value
+    const ev = r.end_value
+
+    const durCell = isOpen
+      ? `<span class="dur-cell live-dur dur-live" data-start="${r.start_time}">
+           ${liveDur(r.start_time)} ↑
+         </span>`
+      : `<span class="dur-cell">${r.duration || '—'}</span>`
+
+    return `<tr class="${rowCls}">
+      <td>
+        <span class="badge-status ${isOpen ? 'badge-open' : 'badge-closed'}">
+          ${isOpen ? 'OPEN' : 'CLOSED'}
+        </span>
+      </td>
+      <td>
+        <div class="alarm-name">${r.alarm_name || '—'}</div>
+        <div style="font-size:10px;color:var(--text-light);margin-top:2px;font-family:var(--mono)">
+          ${r.column_name || ''}
+        </div>
+      </td>
+      <td>
+        <span class="table-badge"
+              style="background:${tblBg};border-color:${tblBdr}">
+          ${shortTable(r.table_name)}
+        </span>
+      </td>
+      <td>
+        <span class="val-cell ${sv=='1'?'val-1':sv=='0'?'val-0':''}">
+          ${sv ?? '—'}
+        </span>
+      </td>
+      <td>
+        <span class="val-cell ${ev=='0'?'val-0':ev=='1'?'val-1':'val-nil'}">
+          ${ev ?? '—'}
+        </span>
+      </td>
+      <td class="time-cell">${fmtTime(r.start_time)}</td>
+      <td class="time-cell">${fmtTime(r.end_time)}</td>
+      <td>${durCell}</td>
+    </tr>`
+  }).join('')
+}
+
+/* ── SORT ── */
+function sortBy(col) {
+  if (sortCol === col) {
+    sortDir = sortDir === 'asc' ? 'desc' : 'asc'
+  } else {
+    sortCol = col; sortDir = col === 'start_time' ? 'desc' : 'asc'
+  }
+  document.querySelectorAll('table.live-table th').forEach(th => {
+    th.classList.remove('sort-asc', 'sort-desc')
+  })
+  const th = document.getElementById(`th-${col}`)
+  if (th) th.classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc')
+  renderTable()
+}
+
+/* ── FILTERS ── */
+function setFilter(val, btn) {
+  filterStatus = val
+  document.querySelectorAll('.toolbar > .chip').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  renderTable()
+  updateKpis()
+}
+
+function setTableFilter(val, btn) {
+  filterTable = filterTable === val ? 'all' : val
+  document.querySelectorAll('#tableChips .chip').forEach(b => b.classList.remove('active'))
+  if (filterTable !== 'all') btn.classList.add('active')
+  renderTable()
+}
+
+function doSearch(val) { searchQ = val; renderTable() }
+
+/* ── AUTO-REFRESH every 30s ── */
+document.getElementById('th-start_time').classList.add('sort-desc')
+loadAll()
+setInterval(loadAll, 30000)
+</script>
+</body>
+</html>
